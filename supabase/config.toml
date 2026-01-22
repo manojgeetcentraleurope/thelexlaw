@@ -1,4 +1,7 @@
 project_id = "gfbtqnwobfhzhqnpcjhd"
 
+[functions.firecrawl-scrape]
+verify_jwt = false
+
 [functions.legal-chat]
 verify_jwt = false

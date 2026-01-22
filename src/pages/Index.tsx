@@ -1,11 +1,11 @@
 import { useRef, useEffect, useState } from 'react';
 import { useLegalChat } from '@/hooks/useLegalChat';
-import { Header } from '@/components/Header';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { TypingIndicator } from '@/components/TypingIndicator';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { useToast } from '@/hooks/use-toast';
+import { PageLayout } from '@/components/layout/PageLayout';
 
 const Index = () => {
   const { 
@@ -58,15 +58,9 @@ const Index = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-background">
-      <Header 
-        onClearChat={clearChat} 
-        hasMessages={messages.length > 0}
-        hasDocument={!!documentContext}
-      />
-      
-      <main className="flex-1 overflow-hidden">
-        <div className="h-full max-w-4xl mx-auto flex flex-col">
+    <PageLayout>
+      <div className="flex flex-col h-[calc(100vh-10rem)]">
+        <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col">
           {messages.length === 0 ? (
             <WelcomeScreen onExampleClick={sendMessage} />
           ) : (
@@ -92,8 +86,8 @@ const Index = () => {
             onClearDocument={handleClearDocument}
           />
         </div>
-      </main>
-    </div>
+      </div>
+    </PageLayout>
   );
 };
 
