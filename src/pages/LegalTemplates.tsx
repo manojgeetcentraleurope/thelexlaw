@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment } from 'react';
 import { Search, FileText, Download, Copy, Check, FileWarning, Handshake, ScrollText, AlertCircle, FileCheck } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { legalTemplates, templateCategories, LegalTemplate } from '@/data/legalTemplates';
+import { HeaderAd, InArticleAd, FooterAd } from '@/components/ads/AdSense';
 
 const categoryIcons: Record<string, React.ReactNode> = {
   'notice': <FileWarning className="w-5 h-5" />,
@@ -81,6 +82,9 @@ const LegalTemplates = () => {
   return (
     <PageLayout>
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Top Ad */}
+        <HeaderAd className="mb-6" />
+
         {/* Header */}
         <div className="mb-8">
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2">
@@ -133,99 +137,113 @@ const LegalTemplates = () => {
             <p className="text-muted-foreground">No templates found matching your criteria.</p>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredTemplates.map((template) => (
-              <Card key={template.id} className="h-full flex flex-col">
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
-                    <Badge variant="secondary" className="mb-2 capitalize">
-                      {template.category}
-                    </Badge>
-                    <span className="text-muted-foreground">
-                      {categoryIcons[template.category]}
-                    </span>
-                  </div>
-                  <CardTitle className="text-lg font-serif">
-                    {template.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="flex-1 flex flex-col">
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {template.description}
-                  </p>
-                  <p className="text-xs text-muted-foreground mb-4 italic">
-                    Use: {template.useCase}
-                  </p>
-                  
-                  <div className="mt-auto flex gap-2">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm" className="flex-1">
-                          <FileText className="w-4 h-4 mr-1" />
-                          View
+          <>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredTemplates.map((template, index) => (
+                <Fragment key={template.id}>
+                  <Card className="h-full flex flex-col">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-start justify-between">
+                        <Badge variant="secondary" className="mb-2 capitalize">
+                          {template.category}
+                        </Badge>
+                        <span className="text-muted-foreground">
+                          {categoryIcons[template.category]}
+                        </span>
+                      </div>
+                      <CardTitle className="text-lg font-serif">
+                        {template.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-1 flex flex-col">
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {template.description}
+                      </p>
+                      <p className="text-xs text-muted-foreground mb-4 italic">
+                        Use: {template.useCase}
+                      </p>
+                      
+                      <div className="mt-auto flex gap-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="outline" size="sm" className="flex-1">
+                              <FileText className="w-4 h-4 mr-1" />
+                              View
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent className="max-w-3xl max-h-[80vh]">
+                            <DialogHeader>
+                              <DialogTitle className="font-serif">{template.title}</DialogTitle>
+                            </DialogHeader>
+                            <ScrollArea className="h-[60vh]">
+                              <pre className="whitespace-pre-wrap text-sm font-mono bg-muted p-4 rounded-lg">
+                                {template.content}
+                              </pre>
+                            </ScrollArea>
+                            <div className="flex gap-2 mt-4">
+                              <Button
+                                onClick={() => copyToClipboard(template)}
+                                className="flex-1"
+                              >
+                                {copiedId === template.id ? (
+                                  <>
+                                    <Check className="w-4 h-4 mr-2" />
+                                    Copied!
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-4 h-4 mr-2" />
+                                    Copy
+                                  </>
+                                )}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                onClick={() => downloadTemplate(template)}
+                              >
+                                <Download className="w-4 h-4 mr-2" />
+                                Download
+                              </Button>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                        
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => copyToClipboard(template)}
+                        >
+                          {copiedId === template.id ? (
+                            <Check className="w-4 h-4" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
                         </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-3xl max-h-[80vh]">
-                        <DialogHeader>
-                          <DialogTitle className="font-serif">{template.title}</DialogTitle>
-                        </DialogHeader>
-                        <ScrollArea className="h-[60vh]">
-                          <pre className="whitespace-pre-wrap text-sm font-mono bg-muted p-4 rounded-lg">
-                            {template.content}
-                          </pre>
-                        </ScrollArea>
-                        <div className="flex gap-2 mt-4">
-                          <Button
-                            onClick={() => copyToClipboard(template)}
-                            className="flex-1"
-                          >
-                            {copiedId === template.id ? (
-                              <>
-                                <Check className="w-4 h-4 mr-2" />
-                                Copied!
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-4 h-4 mr-2" />
-                                Copy
-                              </>
-                            )}
-                          </Button>
-                          <Button
-                            variant="outline"
-                            onClick={() => downloadTemplate(template)}
-                          >
-                            <Download className="w-4 h-4 mr-2" />
-                            Download
-                          </Button>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                    
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => copyToClipboard(template)}
-                    >
-                      {copiedId === template.id ? (
-                        <Check className="w-4 h-4" />
-                      ) : (
-                        <Copy className="w-4 h-4" />
-                      )}
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => downloadTemplate(template)}
-                    >
-                      <Download className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                        
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => downloadTemplate(template)}
+                        >
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* In-article ad after every 3rd template */}
+                  {(index + 1) % 3 === 0 && index < filteredTemplates.length - 1 && (
+                    <div className="md:col-span-2 lg:col-span-3">
+                      <InArticleAd />
+                    </div>
+                  )}
+                </Fragment>
+              ))}
+            </div>
+
+            {/* Bottom ad after templates grid */}
+            <FooterAd className="mt-6" />
+          </>
         )}
 
         {/* SEO Content */}

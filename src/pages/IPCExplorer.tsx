@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Gavel, ChevronRight, Users, Home, Shield, AlertTriangle, Scale } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ipcSections, crpcSections } from '@/data/ipcSections';
+import { HeaderAd, InArticleAd, FooterAd } from '@/components/ads/AdSense';
 
 const categoryIcons: Record<string, React.ReactNode> = {
   'offences-against-body': <AlertTriangle className="w-4 h-4" />,
@@ -50,6 +51,9 @@ const IPCExplorer = () => {
   return (
     <PageLayout>
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Top Ad */}
+        <HeaderAd className="mb-6" />
+
         {/* Header */}
         <div className="mb-8">
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2">
@@ -91,38 +95,49 @@ const IPCExplorer = () => {
                 <p className="text-muted-foreground">No sections found matching your search.</p>
               </Card>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {filteredIPC.map((section) => (
-                  <Link key={section.section} to={`/ipc/${section.section}`}>
-                    <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
-                      <CardHeader className="pb-2">
-                        <div className="flex items-start justify-between">
-                          <Badge variant="secondary" className="mb-2">
-                            Section {section.section}
-                          </Badge>
-                          <span className="text-muted-foreground group-hover:text-secondary transition-colors">
-                            {categoryIcons[section.category]}
-                          </span>
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {filteredIPC.map((section, index) => (
+                    <Fragment key={section.section}>
+                      <Link to={`/ipc/${section.section}`}>
+                        <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-start justify-between">
+                              <Badge variant="secondary" className="mb-2">
+                                Section {section.section}
+                              </Badge>
+                              <span className="text-muted-foreground group-hover:text-secondary transition-colors">
+                                {categoryIcons[section.category]}
+                              </span>
+                            </div>
+                            <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
+                              {section.title}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                              {section.description}
+                            </p>
+                            <div className="flex items-center justify-between">
+                              <Badge variant="outline" className="text-xs">
+                                {section.punishment.slice(0, 30)}...
+                              </Badge>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                      {/* Ad after every 4th section */}
+                      {(index + 1) % 4 === 0 && index < filteredIPC.length - 1 && (
+                        <div className="md:col-span-2">
+                          <InArticleAd />
                         </div>
-                        <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
-                          {section.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                          {section.description}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <Badge variant="outline" className="text-xs">
-                            {section.punishment.slice(0, 30)}...
-                          </Badge>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+                <FooterAd className="mt-6" />
+              </>
             )}
           </TabsContent>
 
@@ -132,38 +147,49 @@ const IPCExplorer = () => {
                 <p className="text-muted-foreground">No sections found matching your search.</p>
               </Card>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2">
-                {filteredCrPC.map((section) => (
-                  <Link key={section.section} to={`/crpc/${section.section}`}>
-                    <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
-                      <CardHeader className="pb-2">
-                        <div className="flex items-start justify-between">
-                          <Badge variant="secondary" className="mb-2">
-                            Section {section.section}
-                          </Badge>
-                          <span className="text-muted-foreground group-hover:text-secondary transition-colors">
-                            {categoryIcons[section.category]}
-                          </span>
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {filteredCrPC.map((section, index) => (
+                    <Fragment key={section.section}>
+                      <Link to={`/crpc/${section.section}`}>
+                        <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-start justify-between">
+                              <Badge variant="secondary" className="mb-2">
+                                Section {section.section}
+                              </Badge>
+                              <span className="text-muted-foreground group-hover:text-secondary transition-colors">
+                                {categoryIcons[section.category]}
+                              </span>
+                            </div>
+                            <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
+                              {section.title}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                              {section.description}
+                            </p>
+                            <div className="flex items-center justify-between">
+                              <Badge variant="outline" className="text-xs capitalize">
+                                {section.category}
+                              </Badge>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                      {/* Ad after every 4th section */}
+                      {(index + 1) % 4 === 0 && index < filteredCrPC.length - 1 && (
+                        <div className="md:col-span-2">
+                          <InArticleAd />
                         </div>
-                        <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
-                          {section.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                          {section.description}
-                        </p>
-                        <div className="flex items-center justify-between">
-                          <Badge variant="outline" className="text-xs capitalize">
-                            {section.category}
-                          </Badge>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+                <FooterAd className="mt-6" />
+              </>
             )}
           </TabsContent>
         </Tabs>
