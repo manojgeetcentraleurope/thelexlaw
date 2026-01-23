@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { firecrawlApi } from '@/lib/api/firecrawl';
+import { HeaderAd, InArticleAd, FooterAd } from '@/components/ads/AdSense';
 
 interface JudgmentSummary {
   id: string;
@@ -118,6 +119,9 @@ const Judgments = () => {
   return (
     <PageLayout>
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Top Ad */}
+        <HeaderAd className="mb-6" />
+
         {/* Header */}
         <div className="flex items-start justify-between gap-4 mb-8">
           <div>
@@ -168,8 +172,9 @@ const Judgments = () => {
           </Card>
         ) : (
           <div className="space-y-6">
-            {filteredJudgments.map((judgment) => (
-              <Card key={judgment.id} className="hover:shadow-elevated transition-shadow">
+            {filteredJudgments.map((judgment, index) => (
+              <div key={judgment.id}>
+                <Card className="hover:shadow-elevated transition-shadow">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-4">
                     <div>
@@ -229,8 +234,16 @@ const Judgments = () => {
                   </div>
                 </CardContent>
               </Card>
-            ))}
-          </div>
+              {/* In-article ad after every 2nd judgment */}
+              {(index + 1) % 2 === 0 && index < filteredJudgments.length - 1 && (
+                <InArticleAd />
+              )}
+            </div>
+          ))}
+          
+          {/* Footer Ad after judgments */}
+          <FooterAd className="mt-6" />
+        </div>
         )}
 
         {/* External Resources */}

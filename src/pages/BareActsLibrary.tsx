@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, BookOpen, ChevronRight, Scale, Gavel, FileText, Users, Home, Building, ShoppingCart, Monitor, Leaf } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { bareActs, actCategories, BareAct } from '@/data/bareActs';
+import { HeaderAd, InArticleAd, FooterAd } from '@/components/ads/AdSense';
 
 const categoryIcons: Record<string, React.ReactNode> = {
   'constitutional': <Scale className="w-5 h-5" />,
@@ -58,6 +59,9 @@ const BareActsLibrary = () => {
   return (
     <PageLayout>
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Top Ad */}
+        <HeaderAd className="mb-6" />
+
         {/* Header */}
         <div className="mb-8">
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-2">
@@ -111,45 +115,55 @@ const BareActsLibrary = () => {
           </Card>
         ) : (
           <div className="space-y-8">
-            {Object.entries(groupedByCategory).map(([category, acts]) => (
-              <div key={category}>
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-secondary">{categoryIcons[category]}</span>
-                  <h2 className="font-serif text-xl font-bold capitalize">
-                    {category.replace(/-/g, ' ')} Laws
-                  </h2>
-                  <Badge variant="outline">{acts.length}</Badge>
-                </div>
+            {Object.entries(groupedByCategory).map(([category, acts], categoryIndex) => (
+              <Fragment key={category}>
+                <div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-secondary">{categoryIcons[category]}</span>
+                    <h2 className="font-serif text-xl font-bold capitalize">
+                      {category.replace(/-/g, ' ')} Laws
+                    </h2>
+                    <Badge variant="outline">{acts.length}</Badge>
+                  </div>
 
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {acts.map((act) => (
-                    <Link key={act.id} to={`/bare-acts/${act.id}`}>
-                      <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
-                        <CardHeader className="pb-2">
-                          <div className="flex items-start justify-between">
-                            <Badge variant="secondary" className="mb-2">
-                              {act.year}
-                            </Badge>
-                            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
-                          </div>
-                          <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
-                            {act.shortTitle}
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-xs text-muted-foreground mb-3">
-                            {act.title}
-                          </p>
-                          <p className="text-sm text-muted-foreground line-clamp-2">
-                            {act.description}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </Link>
-                  ))}
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {acts.map((act) => (
+                      <Link key={act.id} to={`/bare-acts/${act.id}`}>
+                        <Card className="h-full hover:shadow-elevated transition-all duration-300 hover:border-secondary/50 cursor-pointer group">
+                          <CardHeader className="pb-2">
+                            <div className="flex items-start justify-between">
+                              <Badge variant="secondary" className="mb-2">
+                                {act.year}
+                              </Badge>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-secondary transition-colors" />
+                            </div>
+                            <CardTitle className="text-lg font-serif group-hover:text-secondary transition-colors">
+                              {act.shortTitle}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-xs text-muted-foreground mb-3">
+                              {act.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground line-clamp-2">
+                              {act.description}
+                            </p>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
+                
+                {/* Ad after every 2nd category */}
+                {(categoryIndex + 1) % 2 === 0 && categoryIndex < Object.entries(groupedByCategory).length - 1 && (
+                  <InArticleAd />
+                )}
+              </Fragment>
             ))}
+
+            {/* Footer Ad */}
+            <FooterAd className="mt-6" />
           </div>
         )}
 
