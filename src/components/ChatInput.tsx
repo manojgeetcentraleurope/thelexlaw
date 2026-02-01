@@ -16,6 +16,7 @@ interface ChatInputProps {
 }
 
 const placeholders: Record<ChatMode, string> = {
+  beginner: "Describe your case in any way you can... (e.g., 'My client got a cheating case, I have the FIR, what do I do?')",
   practice: "Enter case facts to simulate courtroom debate... (e.g., 'My client is accused under Section 420 IPC for cheating')",
   strategy: "Describe your case for strategic analysis... (e.g., 'What's the best defense for a property dispute case?')",
   quiz: "Ask to test your knowledge... (e.g., 'Quiz me on CrPC provisions for bail')",

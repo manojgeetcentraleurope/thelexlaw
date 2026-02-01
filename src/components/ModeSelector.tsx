@@ -1,7 +1,7 @@
-import { Swords, Target, HelpCircle } from 'lucide-react';
+import { Swords, Target, HelpCircle, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type ChatMode = 'practice' | 'strategy' | 'quiz';
+export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
 interface ModeSelectorProps {
   selectedMode: ChatMode;
@@ -9,6 +9,12 @@ interface ModeSelectorProps {
 }
 
 const modes = [
+  {
+    id: 'beginner' as ChatMode,
+    label: 'Beginner',
+    icon: GraduationCap,
+    description: 'Guided help for new lawyers',
+  },
   {
     id: 'practice' as ChatMode,
     label: 'Practice',
