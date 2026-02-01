@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 
-export type ChatMode = 'practice' | 'strategy' | 'quiz';
+export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
 export interface Message {
   id: string;
@@ -16,7 +16,7 @@ export const useLegalChat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [documentContext, setDocumentContext] = useState<string | null>(null);
-  const [chatMode, setChatMode] = useState<ChatMode>('practice');
+  const [chatMode, setChatMode] = useState<ChatMode>('beginner');
 
   const generateId = () => Math.random().toString(36).substring(2, 15);
 

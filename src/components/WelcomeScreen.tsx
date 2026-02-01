@@ -1,10 +1,20 @@
-import { Scale, Swords, Target, HelpCircle } from 'lucide-react';
+import { Scale, Swords, Target, HelpCircle, GraduationCap } from 'lucide-react';
 
 interface WelcomeScreenProps {
   onExampleClick: (question: string) => void;
 }
 
 const exampleQuestions = [
+  {
+    icon: GraduationCap,
+    category: "Beginner Mode",
+    question: "I got a cheating case, my client is accused and I only have the FIR. What should I do next and how do I prepare?",
+  },
+  {
+    icon: GraduationCap,
+    category: "Beginner Mode",
+    question: "Client came to me with a property dispute. He's confused and I don't have all documents. Help me understand the case.",
+  },
   {
     icon: Swords,
     category: "Practice Mode",
@@ -14,16 +24,6 @@ const exampleQuestions = [
     icon: Target,
     category: "Strategy Mode",
     question: "I have a matrimonial dispute case where my client seeks divorce and maintenance. What's the best legal strategy?",
-  },
-  {
-    icon: HelpCircle,
-    category: "Quiz Mode",
-    question: "Quiz me on bail provisions under CrPC - test my knowledge of anticipatory and regular bail.",
-  },
-  {
-    icon: Swords,
-    category: "Practice Mode",
-    question: "Simulate a cross-examination where I'm defending someone accused of defamation under Section 499 IPC.",
   },
 ];
 
@@ -46,6 +46,10 @@ export const WelcomeScreen = ({ onExampleClick }: WelcomeScreenProps) => {
       {/* Mode Pills */}
       <div className="flex flex-wrap gap-3 justify-center mb-10">
         <div className="flex items-center gap-2 px-4 py-2 bg-secondary/10 rounded-full text-sm text-secondary font-medium">
+          <GraduationCap className="w-4 h-4" />
+          Beginner Mode
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm text-muted-foreground">
           <Swords className="w-4 h-4" />
           Practice Mode
         </div>
