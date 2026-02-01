@@ -1,4 +1,4 @@
-import { Scale, BookOpen, Shield, FileText, Users, Building } from 'lucide-react';
+import { Scale, Swords, Target, HelpCircle } from 'lucide-react';
 
 interface WelcomeScreenProps {
   onExampleClick: (question: string) => void;
@@ -6,24 +6,24 @@ interface WelcomeScreenProps {
 
 const exampleQuestions = [
   {
-    icon: Shield,
-    category: "Criminal Law",
-    question: "Explain Section 302 IPC and its punishment provisions",
+    icon: Swords,
+    category: "Practice Mode",
+    question: "My client is accused under Section 420 IPC for cheating in a property deal. Help me prepare my defense arguments.",
   },
   {
-    icon: FileText,
-    category: "Constitutional Rights",
-    question: "What are my fundamental rights under Article 21?",
+    icon: Target,
+    category: "Strategy Mode",
+    question: "I have a matrimonial dispute case where my client seeks divorce and maintenance. What's the best legal strategy?",
   },
   {
-    icon: Users,
-    category: "Family Law",
-    question: "What is the procedure for divorce under Hindu Marriage Act?",
+    icon: HelpCircle,
+    category: "Quiz Mode",
+    question: "Quiz me on bail provisions under CrPC - test my knowledge of anticipatory and regular bail.",
   },
   {
-    icon: Building,
-    category: "Property Law",
-    question: "Explain the RERA Act and homebuyer protections",
+    icon: Swords,
+    category: "Practice Mode",
+    question: "Simulate a cross-examination where I'm defending someone accused of defamation under Section 499 IPC.",
   },
 ];
 
@@ -36,30 +36,34 @@ export const WelcomeScreen = ({ onExampleClick }: WelcomeScreenProps) => {
           <Scale className="w-10 h-10 text-primary-foreground" />
         </div>
         <h1 className="font-serif text-4xl font-bold text-foreground mb-3">
-          Law-GPT <span className="text-secondary">India</span>
+          LexMentor <span className="text-secondary">AI</span>
         </h1>
         <p className="text-muted-foreground max-w-md mx-auto text-lg">
-          Your AI-powered guide to Indian legal frameworks, procedures, and rights
+          Your AI litigation coach for courtroom practice and case strategy
         </p>
       </div>
 
-      {/* Feature Pills */}
-      <div className="flex flex-wrap gap-2 justify-center mb-10">
-        {['Constitution', 'IPC & CrPC', 'Family Laws', 'Property', 'Consumer Rights', 'Company Law'].map((topic) => (
-          <span 
-            key={topic}
-            className="px-3 py-1.5 bg-muted rounded-full text-sm text-muted-foreground"
-          >
-            {topic}
-          </span>
-        ))}
+      {/* Mode Pills */}
+      <div className="flex flex-wrap gap-3 justify-center mb-10">
+        <div className="flex items-center gap-2 px-4 py-2 bg-secondary/10 rounded-full text-sm text-secondary font-medium">
+          <Swords className="w-4 h-4" />
+          Practice Mode
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm text-muted-foreground">
+          <Target className="w-4 h-4" />
+          Strategy Mode
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-full text-sm text-muted-foreground">
+          <HelpCircle className="w-4 h-4" />
+          Quiz Mode
+        </div>
       </div>
 
       {/* Example Questions */}
       <div className="w-full max-w-2xl">
         <div className="flex items-center gap-2 mb-4">
-          <BookOpen className="w-4 h-4 text-secondary" />
-          <span className="text-sm font-medium text-muted-foreground">Try asking about</span>
+          <Scale className="w-4 h-4 text-secondary" />
+          <span className="text-sm font-medium text-muted-foreground">Try these examples</span>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -90,8 +94,8 @@ export const WelcomeScreen = ({ onExampleClick }: WelcomeScreenProps) => {
       {/* Disclaimer */}
       <div className="mt-10 max-w-lg text-center">
         <p className="text-xs text-muted-foreground leading-relaxed">
-          ⚖️ <strong>Legal Disclaimer:</strong> Law-GPT India provides general legal information for educational purposes only. 
-          This is not legal advice. For matters specific to your situation, please consult a qualified advocate.
+          ⚖️ <strong>Practice Tool:</strong> LexMentor AI is designed for litigation practice and preparation. 
+          Always verify legal positions with primary sources and consult senior advocates for actual cases.
         </p>
       </div>
     </div>

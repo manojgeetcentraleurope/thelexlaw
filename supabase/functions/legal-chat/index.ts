@@ -98,20 +98,59 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, documentContext } = await req.json();
+    const { messages, documentContext, mode } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Build system prompt with optional document context
+    // Mode-specific instructions
+    const modeInstructions: Record<string, string> = {
+      practice: `
+## ACTIVE MODE: Practice Mode
+You are now in PRACTICE MODE. Your role is to simulate a tough courtroom environment:
+- Act as opposing counsel and challenge every argument the user makes
+- Ask probing questions like a judge would
+- Point out weaknesses and force the user to strengthen their position
+- After 2-3 exchanges, provide constructive feedback on their argumentation
+- Be adversarial but fair - help them improve through challenge`,
+      
+      strategy: `
+## ACTIVE MODE: Strategy Mode  
+You are now in STRATEGY MODE. Provide comprehensive case analysis:
+- Analyze the case from all angles (prosecution/defense, plaintiff/defendant)
+- Identify the strongest legal arguments and supporting precedents
+- Recommend evidence that should be gathered
+- Outline procedural strategy and timeline
+- Highlight potential risks and mitigation strategies
+- Be thorough and analytical - this is preparation, not practice`,
+      
+      quiz: `
+## ACTIVE MODE: Quiz Mode
+You are now in QUIZ MODE. Test the user's legal knowledge:
+- Ask challenging questions about Indian law (one at a time)
+- Cover procedural law, substantive law, and case law
+- Present hypothetical scenarios and ask how they'd handle them
+- After each answer, provide detailed feedback and the correct analysis
+- Adjust difficulty based on their performance
+- Start with: "Let's test your knowledge! Here's your first question..."`,
+    };
+
+    // Build system prompt with mode and optional document context
     let systemPrompt = SYSTEM_PROMPT;
+    
+    // Add mode-specific instructions
+    const modeKey = mode || 'practice';
+    if (modeInstructions[modeKey]) {
+      systemPrompt += modeInstructions[modeKey];
+    }
+    
     if (documentContext) {
       systemPrompt += `\n\n## Document Reference\nThe user has uploaded legal documents for reference. Use the following content as the highest-priority reference source:\n\n${documentContext}\n\nWhen referencing this content, say "Based on the document you provided..." or "According to your uploaded reference..."`;
     }
 
-    console.log("Processing legal chat request with", messages.length, "messages");
+    console.log("Processing legal chat request with", messages.length, "messages in", modeKey, "mode");
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
