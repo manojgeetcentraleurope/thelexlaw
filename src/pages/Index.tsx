@@ -17,6 +17,8 @@ const Index = () => {
     documentContext,
     uploadDocument,
     clearDocument,
+    chatMode,
+    setChatMode,
   } = useLegalChat();
   
   const { toast } = useToast();
@@ -84,6 +86,8 @@ const Index = () => {
             hasDocument={!!documentContext}
             documentName={documentName}
             onClearDocument={handleClearDocument}
+            selectedMode={chatMode}
+            onModeChange={setChatMode}
           />
         </div>
       </div>

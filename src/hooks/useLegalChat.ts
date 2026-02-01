@@ -1,5 +1,7 @@
 import { useState, useCallback } from 'react';
 
+export type ChatMode = 'practice' | 'strategy' | 'quiz';
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -14,6 +16,7 @@ export const useLegalChat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [documentContext, setDocumentContext] = useState<string | null>(null);
+  const [chatMode, setChatMode] = useState<ChatMode>('practice');
 
   const generateId = () => Math.random().toString(36).substring(2, 15);
 
@@ -65,6 +68,7 @@ export const useLegalChat = () => {
         body: JSON.stringify({ 
           messages: apiMessages,
           documentContext,
+          mode: chatMode,
         }),
       });
 
@@ -131,7 +135,7 @@ export const useLegalChat = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext]);
+  }, [messages, documentContext, chatMode]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
@@ -155,5 +159,7 @@ export const useLegalChat = () => {
     documentContext,
     uploadDocument,
     clearDocument,
+    chatMode,
+    setChatMode,
   };
 };
