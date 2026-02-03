@@ -1,13 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, BookOpen, FileText, Gavel, ScrollText } from 'lucide-react';
+import { Scale, Menu, X, BookOpen, FileText, Gavel, ScrollText, Library } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
 const navItems = [
   { path: '/', label: 'AI Chat', icon: Scale },
+  { path: '/case-library', label: 'Case Library', icon: Library },
   { path: '/ipc', label: 'IPC Explorer', icon: Gavel },
   { path: '/bare-acts', label: 'Bare Acts', icon: BookOpen },
-  { path: '/templates', label: 'Legal Templates', icon: FileText },
+  { path: '/templates', label: 'Templates', icon: FileText },
   { path: '/judgments', label: 'Judgments', icon: ScrollText },
 ];
 
