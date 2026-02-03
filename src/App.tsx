@@ -11,6 +11,7 @@ import BareActsLibrary from "./pages/BareActsLibrary";
 import BareActDetail from "./pages/BareActDetail";
 import LegalTemplates from "./pages/LegalTemplates";
 import Judgments from "./pages/Judgments";
+import CaseLibrary from "./pages/CaseLibrary";
 
 const queryClient = new QueryClient();
 
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/bare-acts/:actId" element={<BareActDetail />} />
           <Route path="/templates" element={<LegalTemplates />} />
           <Route path="/judgments" element={<Judgments />} />
+          <Route path="/case-library" element={<CaseLibrary />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
