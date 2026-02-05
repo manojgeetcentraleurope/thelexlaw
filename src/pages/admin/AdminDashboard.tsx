@@ -1,0 +1,276 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { 
+  Scale, 
+  FileText, 
+  Users, 
+  Eye, 
+  PlusCircle, 
+  LogOut,
+  LayoutDashboard,
+  FolderOpen
+} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { User } from '@supabase/supabase-js';
+
+interface DashboardStats {
+  totalBlogs: number;
+  publishedBlogs: number;
+  draftBlogs: number;
+  totalViews: number;
+}
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [user, setUser] = useState<User | null>(null);
+  const [stats, setStats] = useState<DashboardStats>({
+    totalBlogs: 0,
+    publishedBlogs: 0,
+    draftBlogs: 0,
+    totalViews: 0,
+  });
+  const [recentBlogs, setRecentBlogs] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuthAndLoadData = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        navigate('/admin');
+        return;
+      }
+
+      // Check admin role
+      const { data: roles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .in('role', ['admin', 'editor']);
+
+      if (!roles || roles.length === 0) {
+        await supabase.auth.signOut();
+        navigate('/admin');
+        return;
+      }
+
+      setUser(session.user);
+
+      // Load stats
+      const { data: blogs } = await supabase
+        .from('blogs')
+        .select('id, status, views_count');
+
+      if (blogs) {
+        setStats({
+          totalBlogs: blogs.length,
+          publishedBlogs: blogs.filter(b => b.status === 'published').length,
+          draftBlogs: blogs.filter(b => b.status === 'draft').length,
+          totalViews: blogs.reduce((sum, b) => sum + (b.views_count || 0), 0),
+        });
+      }
+
+      // Load recent blogs
+      const { data: recent } = await supabase
+        .from('blogs')
+        .select('id, title, status, created_at, views_count')
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (recent) {
+        setRecentBlogs(recent);
+      }
+
+      setIsLoading(false);
+    };
+
+    checkAuthAndLoadData();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        navigate('/admin');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast({
+      title: 'Logged Out',
+      description: 'You have been signed out.',
+    });
+    navigate('/admin');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-secondary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b bg-card sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center">
+              <Scale className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="font-serif font-bold">TheLexLaw Admin</h1>
+              <p className="text-xs text-muted-foreground">{user?.email}</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Link to="/">
+              <Button variant="outline" size="sm">
+                <Eye className="w-4 h-4 mr-2" />
+                View Site
+              </Button>
+            </Link>
+            <Button variant="ghost" size="sm" onClick={handleLogout}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Posts
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalBlogs}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Published
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-green-600">{stats.publishedBlogs}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Drafts
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-amber-600">{stats.draftBlogs}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Views
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalViews.toLocaleString()}</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid md:grid-cols-3 gap-4 mb-8">
+          <Link to="/admin/blogs/new">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <PlusCircle className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Create New Post</h3>
+                <p className="text-sm text-muted-foreground">Write a new blog article</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/blogs">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <FileText className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Manage Posts</h3>
+                <p className="text-sm text-muted-foreground">Edit or delete existing posts</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/categories">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <FolderOpen className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Categories</h3>
+                <p className="text-sm text-muted-foreground">Manage blog categories</p>
+              </CardContent>
+            </Card>
+          </Link>
+        </div>
+
+        {/* Recent Posts */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <LayoutDashboard className="w-5 h-5" />
+              Recent Posts
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {recentBlogs.length === 0 ? (
+              <p className="text-muted-foreground text-center py-8">
+                No posts yet. Create your first post!
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {recentBlogs.map((blog) => (
+                  <div key={blog.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <h4 className="font-medium">{blog.title}</h4>
+                      <p className="text-sm text-muted-foreground">
+                        {new Date(blog.created_at).toLocaleDateString()} • {blog.views_count || 0} views
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`px-2 py-1 text-xs rounded-full ${
+                        blog.status === 'published' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {blog.status}
+                      </span>
+                      <Link to={`/admin/blogs/${blog.id}`}>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
