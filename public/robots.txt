@@ -12,3 +12,9 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+# Sitemap
+Sitemap: https://thelexlaw.lovable.app/sitemap.xml
+
+# Disallow admin pages from indexing
+Disallow: /admin/

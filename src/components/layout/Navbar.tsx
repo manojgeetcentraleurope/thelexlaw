@@ -10,6 +10,7 @@ const navItems = [
   { path: '/bare-acts', label: 'Bare Acts', icon: BookOpen },
   { path: '/templates', label: 'Templates', icon: FileText },
   { path: '/judgments', label: 'Judgments', icon: ScrollText },
+  { path: '/blog', label: 'Blog', icon: FileText },
 ];
 
 export const Navbar = () => {
