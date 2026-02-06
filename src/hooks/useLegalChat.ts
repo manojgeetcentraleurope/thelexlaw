@@ -1,12 +1,21 @@
 import { useState, useCallback } from 'react';
+import { analyzeLegalQuery, shouldShowLawyerRecommendations, type QueryAnalysis } from '@/lib/queryAnalysis';
+import { fetchMatchingLawyers, logReferralEvent, type Lawyer } from '@/lib/lawyerService';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
+
+export interface LawyerRecommendation {
+  lawyers: Lawyer[];
+  analysis: QueryAnalysis;
+  query: string;
+}
 
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  lawyerRecommendation?: LawyerRecommendation;
 }
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/legal-chat`;
@@ -32,16 +41,30 @@ export const useLegalChat = () => {
     setIsLoading(true);
     setError(null);
 
+    // Analyze query for lawyer recommendations (fast, <50ms)
+    const analysis = analyzeLegalQuery(content);
+    const showRecommendations = shouldShowLawyerRecommendations(analysis);
+    
+    // Fetch lawyers in parallel with AI response if needed
+    let lawyersPromise: Promise<Lawyer[]> | null = null;
+    if (showRecommendations) {
+      lawyersPromise = fetchMatchingLawyers(analysis);
+    }
+
     let assistantContent = '';
     const assistantId = generateId();
 
-    const updateAssistant = (chunk: string) => {
+    const updateAssistant = (chunk: string, recommendation?: LawyerRecommendation) => {
       assistantContent += chunk;
       setMessages(prev => {
         const last = prev[prev.length - 1];
         if (last?.role === 'assistant' && last.id === assistantId) {
           return prev.map((m, i) => 
-            i === prev.length - 1 ? { ...m, content: assistantContent } : m
+            i === prev.length - 1 ? { 
+              ...m, 
+              content: assistantContent,
+              lawyerRecommendation: recommendation || m.lawyerRecommendation
+            } : m
           );
         }
         return [...prev, {
@@ -49,6 +72,7 @@ export const useLegalChat = () => {
           role: 'assistant' as const,
           content: assistantContent,
           timestamp: new Date(),
+          lawyerRecommendation: recommendation
         }];
       });
     };
@@ -124,6 +148,32 @@ export const useLegalChat = () => {
             const content = parsed.choices?.[0]?.delta?.content;
             if (content) updateAssistant(content);
           } catch { /* ignore */ }
+        }
+      }
+
+      // Add lawyer recommendations after streaming is complete
+      if (lawyersPromise) {
+        const lawyers = await lawyersPromise;
+        if (lawyers.length > 0 || showRecommendations) {
+          const recommendation: LawyerRecommendation = {
+            lawyers,
+            analysis,
+            query: content
+          };
+          
+          // Update the message with recommendations
+          setMessages(prev => prev.map(m => 
+            m.id === assistantId 
+              ? { ...m, lawyerRecommendation: recommendation }
+              : m
+          ));
+
+          // Log analytics
+          if (lawyers.length > 0) {
+            logReferralEvent(lawyers[0].id, 'ai_referral', content, analysis);
+          } else {
+            logReferralEvent(null, 'ai_referral_no_match', content, analysis);
+          }
         }
       }
 

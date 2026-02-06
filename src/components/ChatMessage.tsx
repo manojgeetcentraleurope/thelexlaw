@@ -1,5 +1,6 @@
 import { User, Scale } from 'lucide-react';
 import type { Message } from '@/hooks/useLegalChat';
+import { LawyerRecommendations } from './LawyerRecommendations';
 
 interface ChatMessageProps {
   message: Message;
@@ -78,6 +79,15 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
         <div className={isUser ? '' : 'prose prose-sm max-w-none'}>
           {formatContent(message.content)}
         </div>
+        
+        {/* Lawyer Recommendations */}
+        {!isUser && message.lawyerRecommendation && (
+          <LawyerRecommendations
+            lawyers={message.lawyerRecommendation.lawyers}
+            userQuery={message.lawyerRecommendation.query}
+            analysis={message.lawyerRecommendation.analysis}
+          />
+        )}
       </div>
 
       {isUser && (

@@ -136,6 +136,116 @@ export type Database = {
           },
         ]
       }
+      chat_analytics: {
+        Row: {
+          created_at: string
+          detected_area: string | null
+          detected_location: string | null
+          event_type: string
+          id: string
+          is_urgent: boolean | null
+          lawyer_id: string | null
+          user_query: string | null
+        }
+        Insert: {
+          created_at?: string
+          detected_area?: string | null
+          detected_location?: string | null
+          event_type: string
+          id?: string
+          is_urgent?: boolean | null
+          lawyer_id?: string | null
+          user_query?: string | null
+        }
+        Update: {
+          created_at?: string
+          detected_area?: string | null
+          detected_location?: string | null
+          event_type?: string
+          id?: string
+          is_urgent?: boolean | null
+          lawyer_id?: string | null
+          user_query?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_analytics_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lawyers: {
+        Row: {
+          ai_referrals: number
+          bar_council_id: string | null
+          bio: string | null
+          city: string
+          consultation_fee: number
+          created_at: string
+          email: string | null
+          experience_years: number
+          id: string
+          is_active: boolean
+          is_premium: boolean
+          is_verified: boolean
+          name: string
+          phone: string | null
+          profile_image: string | null
+          profile_views: number
+          specializations: string[]
+          state: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          ai_referrals?: number
+          bar_council_id?: string | null
+          bio?: string | null
+          city: string
+          consultation_fee?: number
+          created_at?: string
+          email?: string | null
+          experience_years?: number
+          id?: string
+          is_active?: boolean
+          is_premium?: boolean
+          is_verified?: boolean
+          name: string
+          phone?: string | null
+          profile_image?: string | null
+          profile_views?: number
+          specializations?: string[]
+          state: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          ai_referrals?: number
+          bar_council_id?: string | null
+          bio?: string | null
+          city?: string
+          consultation_fee?: number
+          created_at?: string
+          email?: string | null
+          experience_years?: number
+          id?: string
+          is_active?: boolean
+          is_premium?: boolean
+          is_verified?: boolean
+          name?: string
+          phone?: string | null
+          profile_image?: string | null
+          profile_views?: number
+          specializations?: string[]
+          state?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
