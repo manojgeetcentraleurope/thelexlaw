@@ -22,6 +22,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import BlogEditor from "./pages/admin/BlogEditor";
 import BlogList from "./pages/admin/BlogList";
 import LawyersDirectory from "./pages/LawyersDirectory";
+import LawyerProfile from "./pages/LawyerProfile";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +53,7 @@ const App = () => (
               {/* City SEO Landing Pages */}
               <Route path="/lawyers" element={<LawyersDirectory />} />
               <Route path="/lawyers/:city" element={<CityLanding />} />
+              <Route path="/lawyer/:id" element={<LawyerProfile />} />
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminAuth />} />

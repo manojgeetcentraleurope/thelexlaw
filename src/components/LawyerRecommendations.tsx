@@ -1,0 +1,85 @@
+import { Scale, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { LawyerCard } from './LawyerCard';
+import type { Lawyer } from '@/lib/lawyerService';
+import { getDefaultWhatsAppLink, logReferralEvent } from '@/lib/lawyerService';
+import type { QueryAnalysis } from '@/lib/queryAnalysis';
+
+interface LawyerRecommendationsProps {
+  lawyers: Lawyer[];
+  userQuery: string;
+  analysis: QueryAnalysis;
+}
+
+export const LawyerRecommendations = ({ 
+  lawyers, 
+  userQuery,
+  analysis 
+}: LawyerRecommendationsProps) => {
+  const hasPremiumLawyer = lawyers.some(l => l.is_premium);
+
+  const handleContactClick = (lawyer: Lawyer) => {
+    logReferralEvent(lawyer.id, 'whatsapp_click', userQuery, analysis);
+  };
+
+  // Show lawyer cards if we have premium lawyers or verified matches
+  if (lawyers.length > 0 && (hasPremiumLawyer || lawyers.some(l => l.is_verified))) {
+    return (
+      <div className="mt-4 pt-4 border-t border-border">
+        <div className="flex items-center gap-2 mb-3">
+          <Scale className="w-4 h-4 text-primary" />
+          <h4 className="font-semibold text-foreground">Expert Lawyers for Your Case</h4>
+        </div>
+        
+        <div className="space-y-3">
+          {lawyers.map((lawyer) => (
+            <LawyerCard 
+              key={lawyer.id} 
+              lawyer={lawyer} 
+              userQuery={userQuery}
+              onContactClick={() => handleContactClick(lawyer)}
+            />
+          ))}
+        </div>
+
+        <div className="mt-3 text-center">
+          <Link to="/lawyers">
+            <Button variant="link" size="sm" className="text-muted-foreground">
+              <Users className="w-3 h-3 mr-1" />
+              Browse All Lawyers
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Generic referral if no matches but legal context detected
+  if (analysis.legalArea || analysis.needsReferral) {
+    return (
+      <div className="mt-4 pt-4 border-t border-border">
+        <div className="bg-primary/5 rounded-lg p-4">
+          <p className="text-sm text-muted-foreground mb-3">
+            Need personalized legal advice from an expert advocate?
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/lawyers">
+              <Button variant="outline" size="sm">
+                <Users className="w-3 h-3 mr-1" />
+                Browse Lawyers
+              </Button>
+            </Link>
+            <a href={getDefaultWhatsAppLink()} target="_blank" rel="noopener noreferrer">
+              <Button size="sm" className="bg-[#25D366] hover:bg-[#128C7E] text-white">
+                Contact via WhatsApp
+              </Button>
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+};
