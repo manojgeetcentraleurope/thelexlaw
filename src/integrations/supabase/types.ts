@@ -184,6 +184,8 @@ export type Database = {
           bio: string | null
           city: string
           consultation_fee: number
+          contact_clicks: number
+          court_levels: string[] | null
           created_at: string
           email: string | null
           experience_years: number
@@ -191,12 +193,21 @@ export type Database = {
           is_active: boolean
           is_premium: boolean
           is_verified: boolean
+          languages: string[] | null
+          latitude: number | null
+          longitude: number | null
           name: string
+          office_address: string | null
           phone: string | null
+          practice_areas: string | null
+          premium_end_date: string | null
+          premium_plan: string | null
+          premium_start_date: string | null
           profile_image: string | null
           profile_views: number
           specializations: string[]
           state: string
+          state_bar_council: string | null
           updated_at: string
           whatsapp: string | null
         }
@@ -206,6 +217,8 @@ export type Database = {
           bio?: string | null
           city: string
           consultation_fee?: number
+          contact_clicks?: number
+          court_levels?: string[] | null
           created_at?: string
           email?: string | null
           experience_years?: number
@@ -213,12 +226,21 @@ export type Database = {
           is_active?: boolean
           is_premium?: boolean
           is_verified?: boolean
+          languages?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           name: string
+          office_address?: string | null
           phone?: string | null
+          practice_areas?: string | null
+          premium_end_date?: string | null
+          premium_plan?: string | null
+          premium_start_date?: string | null
           profile_image?: string | null
           profile_views?: number
           specializations?: string[]
           state: string
+          state_bar_council?: string | null
           updated_at?: string
           whatsapp?: string | null
         }
@@ -228,6 +250,8 @@ export type Database = {
           bio?: string | null
           city?: string
           consultation_fee?: number
+          contact_clicks?: number
+          court_levels?: string[] | null
           created_at?: string
           email?: string | null
           experience_years?: number
@@ -235,12 +259,21 @@ export type Database = {
           is_active?: boolean
           is_premium?: boolean
           is_verified?: boolean
+          languages?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
           name?: string
+          office_address?: string | null
           phone?: string | null
+          practice_areas?: string | null
+          premium_end_date?: string | null
+          premium_plan?: string | null
+          premium_start_date?: string | null
           profile_image?: string | null
           profile_views?: number
           specializations?: string[]
           state?: string
+          state_bar_council?: string | null
           updated_at?: string
           whatsapp?: string | null
         }

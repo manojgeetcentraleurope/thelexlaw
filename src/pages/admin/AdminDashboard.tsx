@@ -11,7 +11,10 @@ import {
   PlusCircle, 
   LogOut,
   LayoutDashboard,
-  FolderOpen
+  FolderOpen,
+  UserCheck,
+  Diamond,
+  Briefcase
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@supabase/supabase-js';
@@ -21,6 +24,9 @@ interface DashboardStats {
   publishedBlogs: number;
   draftBlogs: number;
   totalViews: number;
+  totalLawyers: number;
+  verifiedLawyers: number;
+  premiumLawyers: number;
 }
 
 const AdminDashboard = () => {
@@ -32,6 +38,9 @@ const AdminDashboard = () => {
     publishedBlogs: 0,
     draftBlogs: 0,
     totalViews: 0,
+    totalLawyers: 0,
+    verifiedLawyers: 0,
+    premiumLawyers: 0,
   });
   const [recentBlogs, setRecentBlogs] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -65,13 +74,28 @@ const AdminDashboard = () => {
         .from('blogs')
         .select('id, status, views_count');
 
+      const { data: lawyers } = await supabase
+        .from('lawyers')
+        .select('id, is_verified, is_premium, is_active')
+        .eq('is_active', true);
+
       if (blogs) {
-        setStats({
+        setStats(prev => ({
+          ...prev,
           totalBlogs: blogs.length,
           publishedBlogs: blogs.filter(b => b.status === 'published').length,
           draftBlogs: blogs.filter(b => b.status === 'draft').length,
           totalViews: blogs.reduce((sum, b) => sum + (b.views_count || 0), 0),
-        });
+        }));
+      }
+
+      if (lawyers) {
+        setStats(prev => ({
+          ...prev,
+          totalLawyers: lawyers.length,
+          verifiedLawyers: lawyers.filter(l => l.is_verified).length,
+          premiumLawyers: lawyers.filter(l => l.is_premium).length,
+        }));
       }
 
       // Load recent blogs
@@ -148,6 +172,7 @@ const AdminDashboard = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Stats Grid */}
+        <h2 className="font-semibold text-lg mb-4">Blog Stats</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <Card>
             <CardHeader className="pb-2">
@@ -167,7 +192,7 @@ const AdminDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats.publishedBlogs}</div>
+              <div className="text-2xl font-bold text-secondary">{stats.publishedBlogs}</div>
             </CardContent>
           </Card>
 
@@ -178,7 +203,7 @@ const AdminDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-amber-600">{stats.draftBlogs}</div>
+              <div className="text-2xl font-bold text-muted-foreground">{stats.draftBlogs}</div>
             </CardContent>
           </Card>
 
@@ -194,8 +219,49 @@ const AdminDashboard = () => {
           </Card>
         </div>
 
+        {/* Lawyer Stats */}
+        <h2 className="font-semibold text-lg mb-4">Lawyer Directory Stats</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <Briefcase className="w-4 h-4" />
+                Total Lawyers
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalLawyers}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <UserCheck className="w-4 h-4" />
+                Verified
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-blue-600">{stats.verifiedLawyers}</div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <Diamond className="w-4 h-4" />
+                Premium
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-amber-600">{stats.premiumLawyers}</div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-4 mb-8">
+        <h2 className="font-semibold text-lg mb-4">Quick Actions</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <Link to="/admin/blogs/new">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
               <CardContent className="pt-6 flex flex-col items-center text-center">
@@ -216,12 +282,22 @@ const AdminDashboard = () => {
             </Card>
           </Link>
 
-          <Link to="/admin/categories">
+          <Link to="/admin/lawyers">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
               <CardContent className="pt-6 flex flex-col items-center text-center">
-                <FolderOpen className="w-10 h-10 text-secondary mb-3" />
-                <h3 className="font-semibold">Categories</h3>
-                <p className="text-sm text-muted-foreground">Manage blog categories</p>
+                <Users className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Manage Lawyers</h3>
+                <p className="text-sm text-muted-foreground">Add, edit, verify lawyers</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/lawyers/new">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <UserCheck className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Add New Lawyer</h3>
+                <p className="text-sm text-muted-foreground">Register a new lawyer</p>
               </CardContent>
             </Card>
           </Link>

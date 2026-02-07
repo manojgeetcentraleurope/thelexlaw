@@ -21,7 +21,10 @@ import AdminAuth from "./pages/admin/AdminAuth";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import BlogEditor from "./pages/admin/BlogEditor";
 import BlogList from "./pages/admin/BlogList";
+import LawyersList from "./pages/admin/LawyersList";
+import LawyerEditor from "./pages/admin/LawyerEditor";
 import LawyersDirectory from "./pages/LawyersDirectory";
+import LawyersDirectoryPage from "./pages/LawyersDirectoryPage";
 import LawyerProfile from "./pages/LawyerProfile";
 
 const queryClient = new QueryClient();
@@ -50,10 +53,13 @@ const App = () => (
               <Route path="/blog" element={<Blog />} />
               <Route path="/blog/:slug" element={<BlogPost />} />
               
-              {/* City SEO Landing Pages */}
-              <Route path="/lawyers" element={<LawyersDirectory />} />
-              <Route path="/lawyers/:city" element={<CityLanding />} />
+              {/* Lawyer Directory Routes */}
+              <Route path="/lawyers" element={<LawyersDirectoryPage />} />
+              <Route path="/lawyers/city/:city" element={<CityLanding />} />
               <Route path="/lawyer/:id" element={<LawyerProfile />} />
+              
+              {/* Legacy city landing pages */}
+              <Route path="/lawyers/:city" element={<CityLanding />} />
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminAuth />} />
@@ -61,6 +67,9 @@ const App = () => (
               <Route path="/admin/blogs" element={<BlogList />} />
               <Route path="/admin/blogs/new" element={<BlogEditor />} />
               <Route path="/admin/blogs/:id" element={<BlogEditor />} />
+              <Route path="/admin/lawyers" element={<LawyersList />} />
+              <Route path="/admin/lawyers/new" element={<LawyerEditor />} />
+              <Route path="/admin/lawyers/:id" element={<LawyerEditor />} />
               
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
