@@ -165,6 +165,29 @@ const LawyerProfile = () => {
         ]}
       />
 
+      {/* Schema.org JSON-LD */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Attorney",
+        "name": lawyer.name,
+        "description": lawyer.bio || `${lawyer.specializations.join(', ')} lawyer in ${lawyer.city}`,
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": lawyer.city,
+          "addressRegion": lawyer.state,
+          "addressCountry": "IN",
+          ...(lawyer.office_address && { "streetAddress": lawyer.office_address })
+        },
+        ...(lawyer.email && { "email": lawyer.email }),
+        ...(lawyer.phone && { "telephone": lawyer.phone }),
+        "knowsAbout": lawyer.specializations,
+        ...(lawyer.consultation_fee > 0 && {
+          "priceRange": `₹${lawyer.consultation_fee}`
+        }),
+        "areaServed": { "@type": "City", "name": lawyer.city },
+        "url": `${window.location.origin}/lawyer/${lawyer.id}`
+      }) }} />
+
       <div className="max-w-4xl mx-auto px-4 py-8">
         <HeaderAd className="mb-6" />
 

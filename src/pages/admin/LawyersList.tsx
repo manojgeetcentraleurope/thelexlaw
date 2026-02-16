@@ -307,6 +307,18 @@ const LawyersList = () => {
                 </SelectContent>
               </Select>
 
+              <Select value={filterSpec} onValueChange={setFilterSpec}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Specialization" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Specializations</SelectItem>
+                  {SPECIALIZATIONS.map((spec) => (
+                    <SelectItem key={spec} value={spec}>{spec}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger>
                   <SelectValue placeholder="Sort" />
