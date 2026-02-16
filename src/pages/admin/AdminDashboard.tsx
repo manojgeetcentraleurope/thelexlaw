@@ -43,6 +43,8 @@ const AdminDashboard = () => {
     premiumLawyers: 0,
   });
   const [recentBlogs, setRecentBlogs] = useState<any[]>([]);
+  const [recentLawyers, setRecentLawyers] = useState<any[]>([]);
+  const [pendingVerification, setPendingVerification] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -107,6 +109,30 @@ const AdminDashboard = () => {
 
       if (recent) {
         setRecentBlogs(recent);
+      }
+
+      // Load recent lawyer registrations
+      const { data: recentLawyerData } = await supabase
+        .from('lawyers')
+        .select('id, name, city, state, is_verified, is_premium, created_at, specializations')
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      if (recentLawyerData) {
+        setRecentLawyers(recentLawyerData);
+      }
+
+      // Load pending verification
+      const { data: pendingData } = await supabase
+        .from('lawyers')
+        .select('id, name, city, state, created_at, specializations')
+        .eq('is_verified', false)
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (pendingData) {
+        setPendingVerification(pendingData);
       }
 
       setIsLoading(false);
@@ -301,6 +327,82 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
           </Link>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          {/* Pending Verification */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <UserCheck className="w-5 h-5" />
+                Pending Verification ({pendingVerification.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {pendingVerification.length === 0 ? (
+                <p className="text-muted-foreground text-center py-6">
+                  No pending verifications 🎉
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {pendingVerification.slice(0, 5).map((lawyer) => (
+                    <div key={lawyer.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <h4 className="font-medium">{lawyer.name}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {lawyer.city}, {lawyer.state} • {lawyer.specializations?.[0] || 'N/A'}
+                        </p>
+                      </div>
+                      <Link to={`/admin/lawyers/${lawyer.id}`}>
+                        <Button size="sm" variant="outline">Review</Button>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Registrations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase className="w-5 h-5" />
+                Recent Registrations
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {recentLawyers.length === 0 ? (
+                <p className="text-muted-foreground text-center py-6">
+                  No lawyers registered yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {recentLawyers.map((lawyer) => (
+                    <div key={lawyer.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <h4 className="font-medium">{lawyer.name}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(lawyer.created_at).toLocaleDateString()} • {lawyer.city}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {lawyer.is_verified && (
+                          <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">Verified</span>
+                        )}
+                        {lawyer.is_premium && (
+                          <span className="px-2 py-1 text-xs rounded-full bg-amber-100 text-amber-800">Premium</span>
+                        )}
+                        <Link to={`/admin/lawyers/${lawyer.id}`}>
+                          <Button size="sm" variant="ghost"><Eye className="w-4 h-4" /></Button>
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
 
         {/* Recent Posts */}
