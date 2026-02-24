@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏰ TICK TOCK ACADEMY — Master the Clock!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;900&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --sun: #FFD700;
+    --orange: #FF7043;
+    --sky: #29B6F6;
+    --mint: #4CAF50;
+    --purple: #9C27B0;
+    --navy: #1A237E;
+    --cream: #FFFDE7;
+    --red: #E53935;
+    --bg: #FFF8E1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: #2d2d2d;
+    overflow-x: hidden;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, #1A237E 0%, #283593 40%, #1565C0 100%);
+    color: white;
+    text-align: center;
+    padding: 60px 20px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 30% 40%, rgba(255,215,0,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(41,182,246,0.1) 0%, transparent 50%);
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from{transform:translate(0,0)} to{transform:translate(20px,10px)} }
+
+  .hero h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(42px, 8vw, 90px);
+    color: var(--sun);
+    text-shadow: 4px 4px 0 #FF6F00, 8px 8px 0 rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 1;
+    line-height: 1.1;
+  }
+  .hero .subtitle {
+    font-size: clamp(18px, 3vw, 28px);
+    color: #B3E5FC;
+    margin-top: 16px;
+    font-weight: 700;
+    position: relative; z-index: 1;
+  }
+  .hero .preacher {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,215,0,0.4);
+    border-radius: 20px;
+    padding: 24px 32px;
+    max-width: 800px;
+    margin: 30px auto 0;
+    font-size: clamp(16px, 2.5vw, 22px);
+    line-height: 1.7;
+    position: relative; z-index: 1;
+    color: #E3F2FD;
+  }
+  .hero .preacher strong { color: var(--sun); }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px 16px;
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .nav-tab {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(13px, 2vw, 18px);
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+  .nav-tab:hover, .nav-tab.active {
+    background: var(--sun);
+    color: var(--navy);
+    transform: scale(1.08);
+  }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 0 16px;
+    display: none;
+  }
+  .section.active { display: block; }
+
+  .card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+    border-top: 6px solid var(--sun);
+    position: relative;
+  }
+  .card.sky { border-top-color: var(--sky); }
+  .card.mint { border-top-color: var(--mint); }
+  .card.purple { border-top-color: var(--purple); }
+  .card.red { border-top-color: var(--red); }
+  .card.orange { border-top-color: var(--orange); }
+
+  .card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(26px, 4vw, 42px);
+    margin-bottom: 16px;
+    color: var(--navy);
+  }
+  .card p, .card li {
+    font-size: clamp(16px, 2.2vw, 20px);
+    line-height: 1.8;
+    color: #444;
+  }
+  .card ul { padding-left: 24px; }
+  .card ul li { margin-bottom: 8px; }
+
+  .preach-box {
+    background: linear-gradient(135deg, #FFF9C4, #FFF3E0);
+    border-left: 6px solid var(--orange);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: clamp(16px, 2vw, 20px);
+    line-height: 1.7;
+  }
+  .preach-box .emoji { font-size: 28px; margin-right: 8px; }
+
+  /* ===== CLOCK CANVAS ===== */
+  canvas {
+    display: block;
+    margin: 20px auto;
+  }
+  .clock-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* ===== DIGITAL DISPLAY ===== */
+  .digital-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(48px, 8vw, 80px);
+    font-weight: bold;
+    background: #0a0a0a;
+    color: #00FF41;
+    padding: 20px 36px;
+    border-radius: 18px;
+    display: inline-block;
+    box-shadow: 0 0 30px rgba(0,255,65,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+    letter-spacing: 6px;
+    border: 3px solid #1a1a1a;
+  }
+  .digital-display.military {
+    color: #FF9800;
+    box-shadow: 0 0 30px rgba(255,152,0,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .digital-display.red-d {
+    color: #FF4444;
+    box-shadow: 0 0 30px rgba(255,68,68,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .digital-ampm {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(24px, 3vw, 36px);
+    color: var(--sky);
+    margin-left: 12px;
+    font-weight: bold;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(16px, 2.5vw, 22px);
+    padding: 14px 32px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+    text-align: center;
+    margin: 8px;
+  }
+  .btn-yellow { background: var(--sun); color: var(--navy); box-shadow: 0 6px 0 #CC8800; }
+  .btn-yellow:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #CC8800; }
+  .btn-yellow:active { transform: translateY(4px); box-shadow: 0 2px 0 #CC8800; }
+  .btn-sky { background: var(--sky); color: white; box-shadow: 0 6px 0 #0277BD; }
+  .btn-sky:hover { transform: translateY(-2px); }
+  .btn-green { background: var(--mint); color: white; box-shadow: 0 6px 0 #2E7D32; }
+  .btn-orange { background: var(--orange); color: white; box-shadow: 0 6px 0 #BF360C; }
+
+  /* ===== QUIZ / EXERCISE ===== */
+  .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 0; }
+  .choice-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(18px, 3vw, 26px);
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: 4px solid #ddd;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 120px;
+  }
+  .choice-btn:hover { border-color: var(--sky); background: #E3F2FD; transform: scale(1.05); }
+  .choice-btn.correct { background: #C8E6C9; border-color: var(--mint); }
+  .choice-btn.wrong { background: #FFCDD2; border-color: var(--red); }
+
+  .feedback {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(22px, 3vw, 32px);
+    text-align: center;
+    min-height: 50px;
+    margin: 16px 0;
+    padding: 14px;
+    border-radius: 14px;
+    transition: all 0.3s;
+  }
+  .feedback.correct { background: #E8F5E9; color: #2E7D32; }
+  .feedback.wrong { background: #FFEBEE; color: #C62828; }
+
+  .score-bar {
+    background: #E8EAF6;
+    border-radius: 50px;
+    height: 24px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--mint), var(--sky));
+    transition: width 0.5s ease;
+  }
+
+  /* ===== TABLES ===== */
+  .time-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(15px, 2vw, 19px);
+    margin: 20px 0;
+  }
+  .time-table th {
+    background: var(--navy);
+    color: white;
+    padding: 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(16px, 2.2vw, 22px);
+  }
+  .time-table td {
+    padding: 12px 16px;
+    border-bottom: 2px solid #EEE;
+    text-align: center;
+  }
+  .time-table tr:nth-child(even) td { background: #F5F5F5; }
+  .time-table tr:hover td { background: #FFF9C4; }
+
+  /* ===== ROMAN NUMERAL SECTION ===== */
+  .roman-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .roman-card {
+    background: linear-gradient(135deg, var(--navy), #283593);
+    color: white;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .roman-card .roman { font-family: 'Fredoka One', cursive; font-size: 32px; color: var(--sun); }
+
+  /* ===== LIVE CLOCKS ===== */
+  .live-clocks-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .live-clock-box {
+    background: white;
+    border-radius: 20px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    text-align: center;
+    min-width: 180px;
+  }
+  .live-clock-box .label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 20px;
+    color: var(--navy);
+    margin-top: 10px;
+  }
+
+  /* ===== PROGRESS TRACKER ===== */
+  .progress-tracker {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: white;
+    border-radius: 50px;
+    padding: 12px 24px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-tracker .star { color: var(--sun); font-size: 22px; }
+
+  /* ===== STARS ANIMATION ===== */
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(0deg); opacity: 0; }
+    50% { transform: scale(1.4) rotate(20deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .star-pop { animation: starPop 0.4s ease; }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--sun), var(--orange));
+    color: var(--navy);
+    font-family: 'Fredoka One', cursive;
+    font-size: 16px;
+    padding: 6px 18px;
+    border-radius: 50px;
+    margin: 4px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight {
+    display: inline-block;
+    background: var(--sun);
+    color: var(--navy);
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+
+  /* ===== FILL-IN EXERCISE ===== */
+  .fill-input {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    width: 160px;
+    padding: 10px 16px;
+    border: 4px solid var(--sky);
+    border-radius: 14px;
+    text-align: center;
+    background: #F0F8FF;
+    outline: none;
+  }
+  .fill-input:focus { border-color: var(--orange); background: #FFF9C4; }
+  .fill-input.correct-input { border-color: var(--mint); background: #E8F5E9; }
+  .fill-input.wrong-input { border-color: var(--red); background: #FFEBEE; }
+
+  /* ===== CONVERSION QUIZ ===== */
+  .conv-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 20px 0;
+    padding: 20px;
+    background: #F8F9FA;
+    border-radius: 16px;
+  }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .card { padding: 20px; }
+    .btn { font-size: 15px; padding: 10px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>⏰ TICK TOCK ACADEMY</h1>
+  <div class="subtitle">The COMPLETE Guide to Reading Every Kind of Clock!</div>
+  <div class="preacher">
+    <strong>🎤 Welcome, young time-master!</strong> Listen up! Time is the ONE thing in this world you can NEVER get back — so you better learn to READ it! From the face of a beautiful analog clock, to the glow of a digital display, to the mighty military 24-hour clock used by armies and pilots — after today, <strong>YOU will be the master of time!</strong> Are you READY? Let's GO! 🚀
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('analog')">🕐 Analog Clock</button>
+  <button class="nav-tab" onclick="showSection('ampm')">☀️ AM & PM</button>
+  <button class="nav-tab" onclick="showSection('digital')">💻 Digital Clock</button>
+  <button class="nav-tab" onclick="showSection('military')">🎖️ 24-Hour / Military</button>
+  <button class="nav-tab" onclick="showSection('roman')">🏛️ Roman Numerals</button>
+  <button class="nav-tab" onclick="showSection('practice')">🎮 Super Practice</button>
+  <button class="nav-tab" onclick="showSection('liveclock')">⏱️ Live Clocks</button>
+</div>
+
+<!-- ===================== SECTION 1: ANALOG ===================== -->
+<div class="section active" id="analog">
+
+  <div class="card">
+    <h2>🕐 What IS an Analog Clock?</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      Imagine a round face staring at you — that's your analog clock! It has <strong>HANDS</strong> that spin around. Most clocks have 3 hands. Your job? Read those hands like a DETECTIVE reading clues!
+    </div>
+    <div class="clock-wrap">
+      <div style="text-align:center;">
+        <canvas id="clock-teach" width="280" height="280"></canvas>
+        <div style="font-size:18px; color:#555; margin-top:8px;">This clock shows <strong style="color:var(--navy);">3:15</strong></div>
+      </div>
+      <div>
+        <table class="time-table" style="max-width:400px;">
+          <tr><th>Hand</th><th>Length</th><th>What it Shows</th></tr>
+          <tr><td>🟫 <strong>Short</strong></td><td>Short & thick</td><td>The HOUR (1–12)</td></tr>
+          <tr><td>⬛ <strong>Long</strong></td><td>Long & thinner</td><td>The MINUTES (0–59)</td></tr>
+          <tr><td>🔴 <strong>Thin</strong></td><td>Very long & thin</td><td>The SECONDS (0–59)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>📖 The 3 BIG Rules</h2>
+    <div class="preach-box">
+      <span class="emoji">📣</span>
+      Write these on your brain RIGHT NOW. These 3 rules will NEVER fail you!
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px; margin-top:16px;">
+      <div style="background:linear-gradient(135deg,#FFF9C4,#FFF3E0);border-radius:20px;padding:24px;text-align:center;">
+        <div style="font-size:48px;">1️⃣</div>
+        <h3 style="font-family:'Fredoka One';color:var(--orange);font-size:22px;margin:8px 0;">ALWAYS read numbers 1–12</h3>
+        <p style="font-size:17px;">The clock only shows 1 through 12. Numbers go clockwise (→ direction).</p>
+      </div>
+      <div style="background:linear-gradient(135deg,#E3F2FD,#E8EAF6);border-radius:20px;padding:24px;text-align:center;">
+        <div style="font-size:48px;">2️⃣</div>
+        <h3 style="font-family:'Fredoka One';color:var(--sky);font-size:22px;margin:8px 0;">SHORT hand = HOUR</h3>
+        <p style="font-size:17px;">Look WHERE it points. Between 3 and 4? It's 3 o'clock something.</p>
+      </div>
+      <div style="background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border-radius:20px;padding:24px;text-align:center;">
+        <div style="font-size:48px;">3️⃣</div>
+        <h3 style="font-family:'Fredoka One';color:var(--mint);font-size:22px;margin:8px 0;">LONG hand = MINUTES</h3>
+        <p style="font-size:17px;">Each number = 5 minutes! 12=0, 1=5, 2=10, 3=15... all the way to 11=55.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mint">
+    <h2>🗓️ The Minute Magic Map</h2>
+    <div class="preach-box">
+      <span class="emoji">✨</span>
+      Here's the SECRET WEAPON every clock genius knows! Every number on the clock = 5 minutes for the LONG hand!
+    </div>
+    <div class="clock-wrap">
+      <canvas id="clock-minute-map" width="300" height="300"></canvas>
+      <table class="time-table" style="max-width:340px;">
+        <tr><th>Pointing at...</th><th>= Minutes</th></tr>
+        <tr><td>12</td><td>:00 (zero!)</td></tr>
+        <tr><td>1</td><td>:05</td></tr>
+        <tr><td>2</td><td>:10</td></tr>
+        <tr><td>3</td><td>:15</td></tr>
+        <tr><td>4</td><td>:20</td></tr>
+        <tr><td>5</td><td>:25</td></tr>
+        <tr><td>6</td><td>:30</td></tr>
+        <tr><td>7</td><td>:35</td></tr>
+        <tr><td>8</td><td>:40</td></tr>
+        <tr><td>9</td><td>:45</td></tr>
+        <tr><td>10</td><td>:50</td></tr>
+        <tr><td>11</td><td>:55</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <h2>🧠 Think Like a Detective! Reading Clocks Step-by-Step</h2>
+    <div class="preach-box">
+      <span class="emoji">🔍</span>
+      Every great detective has a METHOD. Here's yours for reading ANY analog clock:
+    </div>
+    <ol style="font-size:clamp(16px,2vw,20px);line-height:2.2;padding-left:28px;color:#444;">
+      <li><strong style="color:var(--orange);">FIND the short (hour) hand.</strong> Which number is it closest to WITHOUT passing it? That's your hour!</li>
+      <li><strong style="color:var(--sky);">FIND the long (minute) hand.</strong> Which number is it pointing at?</li>
+      <li><strong style="color:var(--mint);">MULTIPLY that number × 5.</strong> That gives you the minutes!</li>
+      <li><strong style="color:var(--purple);">PUT IT TOGETHER!</strong> Hour:Minutes = your answer!</li>
+    </ol>
+    <div style="margin-top:20px; text-align:center;">
+      <div style="font-size:20px;margin-bottom:12px;color:#555;">Practice with these clocks:</div>
+      <div class="clock-wrap" id="step-clocks"></div>
+    </div>
+  </div>
+
+  <!-- Analog Practice Game -->
+  <div class="card" id="analog-practice-card">
+    <h2>🎮 Analog Clock Practice</h2>
+    <p style="font-size:18px;color:#666;margin-bottom:16px;">A random clock appears. Say the time out loud, then check your answer!</p>
+    <div style="text-align:center;">
+      <button class="btn btn-yellow" onclick="newRandomAnalog()">🔄 New Clock</button>
+    </div>
+    <canvas id="randomAnalogClock" width="340" height="340"></canvas>
+    <div id="analogHint" style="text-align:center;margin-top:-10px;margin-bottom:12px;font-size:16px;color:#999;display:none;">
+      💡 Tip: <span id="analogHintText"></span>
+    </div>
+    <div style="text-align:center;">
+      <div class="choices" id="analog-choices"></div>
+      <div class="feedback" id="analog-feedback"></div>
+      <div style="margin-top:8px;">
+        <span style="font-size:18px;">Score: </span>
+        <span id="analog-score" style="font-family:'Fredoka One';font-size:28px;color:var(--navy);">0</span>
+        <span style="font-size:18px;"> / </span>
+        <span id="analog-total" style="font-family:'Fredoka One';font-size:28px;color:var(--orange);">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 2: AM/PM ===================== -->
+<div class="section" id="ampm">
+  <div class="card">
+    <h2>☀️🌙 What Are AM and PM?</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      Here's a MYSTERY: The clock only goes up to 12. But a day has 24 hours! So how do we tell if 7 o'clock is BREAKFAST time or DINNER time? The answer is: <strong>AM and PM!</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;">
+      <div style="background:linear-gradient(135deg,#FFF9C4,#FFFDE7);border-radius:20px;padding:24px;text-align:center;border:3px solid var(--sun);">
+        <div style="font-size:64px;">☀️</div>
+        <h3 style="font-family:'Fredoka One';font-size:28px;color:#FF6F00;">AM</h3>
+        <p style="font-size:16px;color:#555;">Ante Meridiem (Latin)<br><strong>"Before midday"</strong><br>Midnight (12 AM) → Noon (11:59 AM)</p>
+      </div>
+      <div style="background:linear-gradient(135deg,#E8EAF6,#EDE7F6);border-radius:20px;padding:24px;text-align:center;border:3px solid var(--purple);">
+        <div style="font-size:64px;">🌙</div>
+        <h3 style="font-family:'Fredoka One';font-size:28px;color:var(--purple);">PM</h3>
+        <p style="font-size:16px;color:#555;">Post Meridiem (Latin)<br><strong>"After midday"</strong><br>Noon (12 PM) → Midnight (11:59 PM)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>📅 A Day in Your Life — AM vs PM</h2>
+    <table class="time-table">
+      <tr><th>Time</th><th>AM or PM?</th><th>What You're Doing</th></tr>
+      <tr><td>12:00</td><td><span class="badge">12 AM</span> Midnight</td><td>😴 Fast asleep!</td></tr>
+      <tr><td>6:00</td><td><span class="badge">6 AM</span></td><td>🌅 Time to wake up!</td></tr>
+      <tr><td>7:30</td><td><span class="badge">7:30 AM</span></td><td>🍳 Eating breakfast</td></tr>
+      <tr><td>9:00</td><td><span class="badge">9 AM</span></td><td>📚 School starts!</td></tr>
+      <tr><td>12:00</td><td><span class="badge">12 PM</span> Noon</td><td>🍱 Lunchtime!</td></tr>
+      <tr><td>3:00</td><td><span class="badge">3 PM</span></td><td>⚽ After-school play</td></tr>
+      <tr><td>6:00</td><td><span class="badge">6 PM</span></td><td>🍽️ Dinner time!</td></tr>
+      <tr><td>9:00</td><td><span class="badge">9 PM</span></td><td>🌙 Bedtime!</td></tr>
+      <tr><td>11:59</td><td><span class="badge">11:59 PM</span></td><td>💤 Almost midnight</td></tr>
+    </table>
+    <div class="preach-box">
+      <span class="emoji">⚠️</span>
+      <strong>TRICKY!</strong> 12 AM = midnight (darkest part of the night). 12 PM = noon (middle of the day). This trips up ADULTS — but not you! 😄
+    </div>
+  </div>
+
+  <div class="card mint">
+    <h2>🧠 AM/PM Quiz — Think Fast!</h2>
+    <div id="ampm-quiz-area">
+      <div id="ampm-question" style="font-family:'Fredoka One';font-size:clamp(22px,4vw,36px);text-align:center;color:var(--navy);margin:20px 0;padding:20px;background:#F0F8FF;border-radius:16px;"></div>
+      <div class="choices" id="ampm-choices"></div>
+      <div class="feedback" id="ampm-feedback"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <span style="font-size:18px;">Score: </span>
+        <span id="ampm-score" style="font-family:'Fredoka One';font-size:28px;color:var(--navy);">0</span>
+        <span style="font-size:18px;"> / </span>
+        <span id="ampm-total" style="font-family:'Fredoka One';font-size:28px;color:var(--orange);">0</span>
+        <br><button class="btn btn-yellow" style="margin-top:12px;" onclick="nextAmPmQ()">Next Question ➡️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 3: DIGITAL ===================== -->
+<div class="section" id="digital">
+  <div class="card">
+    <h2>💻 Digital Clocks — The Easy Reader!</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      Digital clocks show you the time in NUMBERS — no hands, no circles. Just pure, glowing numbers. Easy to read, BUT you still need to know what those numbers MEAN!
+    </div>
+    <div style="text-align:center;margin:30px 0;">
+      <div style="display:inline-flex;align-items:center;gap:12px;">
+        <span class="digital-display">7:45</span>
+        <span class="digital-ampm">PM</span>
+      </div>
+    </div>
+    <div class="preach-box" style="margin-top:20px;">
+      <strong>Format: HOUR : MINUTES</strong><br>
+      The number before the colon (<strong>:</strong>) = the hour<br>
+      The number after the colon = the minutes<br><br>
+      ✅ <strong>7:45 PM</strong> = 7 hours and 45 minutes, in the evening!
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>🔢 Reading Digital Times — Examples</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:20px 0;">
+      <div style="text-align:center;">
+        <div class="digital-display" style="font-size:40px;padding:14px 24px;">3:00</div>
+        <div style="margin-top:8px;font-size:18px;color:#444;">Three o'clock sharp!</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="digital-display" style="font-size:40px;padding:14px 24px;">6:30</div>
+        <div style="margin-top:8px;font-size:18px;color:#444;">Six thirty — half past 6!</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="digital-display" style="font-size:40px;padding:14px 24px;">11:05</div>
+        <div style="margin-top:8px;font-size:18px;color:#444;">Eleven oh-five! (Note the 0)</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="digital-display" style="font-size:40px;padding:14px 24px;">12:59</div>
+        <div style="margin-top:8px;font-size:18px;color:#444;">Almost 1 o'clock!</div>
+      </div>
+    </div>
+    <div class="preach-box">
+      <span class="emoji">💡</span>
+      <strong>IMPORTANT:</strong> When minutes are less than 10, we always write a <span class="highlight">0</span> in front. So 5 minutes is written <strong>:05</strong> — NOT :5. Remember this ALWAYS!
+    </div>
+  </div>
+
+  <div class="card orange">
+    <h2>🔄 Digital ↔ Words — How to SAY the Time</h2>
+    <table class="time-table">
+      <tr><th>Digital Shows</th><th>You Say...</th><th>Also OK!</th></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">4:00</td><td>"Four o'clock"</td><td>"Four hundred hours" (military)</td></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">4:15</td><td>"Four fifteen"</td><td>"Quarter past four"</td></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">4:30</td><td>"Four thirty"</td><td>"Half past four"</td></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">4:45</td><td>"Four forty-five"</td><td>"Quarter to five"</td></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">11:05</td><td>"Eleven oh-five"</td><td>"Five past eleven"</td></tr>
+      <tr><td class="digital-display" style="font-size:22px;padding:6px 12px;display:inline;">12:00</td><td>"Twelve o'clock NOON"</td><td>"Midday"</td></tr>
+    </table>
+  </div>
+
+  <div class="card mint">
+    <h2>🎮 Digital Clock Fill-In Quiz</h2>
+    <p style="font-size:18px;color:#666;margin-bottom:16px;">Convert the analog clock you see into digital format! Type your answer:</p>
+    <div style="text-align:center;">
+      <canvas id="digitalQuizClock" width="280" height="280"></canvas>
+      <div style="margin:16px 0;display:flex;align-items:center;justify-content:center;gap:12px;">
+        <span style="font-size:24px;font-weight:700;color:var(--navy);">Answer:</span>
+        <input type="text" class="fill-input" id="digitalAnswer" placeholder="__:__" maxlength="5" oninput="this.value=this.value.replace(/[^0-9:]/g,'')">
+        <button class="btn btn-sky" onclick="checkDigitalFill()">Check ✓</button>
+      </div>
+      <div class="feedback" id="digital-fill-feedback"></div>
+      <button class="btn btn-yellow" onclick="newDigitalQuiz()" style="margin-top:10px;">New Clock 🔄</button>
+      <div style="margin-top:8px;font-family:'Fredoka One';font-size:22px;color:var(--navy);">
+        Score: <span id="digital-fill-score">0</span> / <span id="digital-fill-total">0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 4: MILITARY ===================== -->
+<div class="section" id="military">
+  <div class="card">
+    <h2>🎖️ The 24-Hour Clock — Military Time!</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      The military — armies, navies, pilots, doctors — they use a SPECIAL clock. No AM or PM confusion. No mistakes. Time goes from <strong>0000</strong> (midnight) all the way to <strong>2359</strong> (one minute before midnight). 24 hours, straight through!
+    </div>
+    <div style="text-align:center;margin:30px 0;">
+      <div class="digital-display military" style="font-size:clamp(40px,7vw,72px);">1300</div>
+      <div style="margin-top:16px;font-size:22px;color:#555;">This is how soldiers write 1:00 PM!</div>
+    </div>
+    <div class="preach-box">
+      <span class="emoji">🗣️</span>
+      <strong>How do you SAY 1300?</strong> You say: <em>"Thirteen hundred hours"</em><br>
+      You say: 0800 = <em>"Zero eight hundred hours"</em><br>
+      You say: 2145 = <em>"Twenty-one forty-five hours"</em>
+    </div>
+  </div>
+
+  <div class="card orange">
+    <h2>🗂️ The MASTER Conversion Table</h2>
+    <div class="preach-box">
+      <span class="emoji">📣</span>
+      This is the KEY! After 12 noon, just ADD 12 to the regular hour. Simple as that!
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <table class="time-table">
+        <tr><th>Regular Time</th><th>24-Hour</th></tr>
+        <tr><td>12:00 AM (midnight)</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0000</td></tr>
+        <tr><td>1:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0100</td></tr>
+        <tr><td>2:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0200</td></tr>
+        <tr><td>3:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0300</td></tr>
+        <tr><td>4:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0400</td></tr>
+        <tr><td>5:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0500</td></tr>
+        <tr><td>6:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0600</td></tr>
+        <tr><td>7:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0700</td></tr>
+        <tr><td>8:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0800</td></tr>
+        <tr><td>9:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">0900</td></tr>
+        <tr><td>10:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1000</td></tr>
+        <tr><td>11:00 AM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1100</td></tr>
+        <tr><td>12:00 PM (noon)</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1200</td></tr>
+      </table>
+      <table class="time-table">
+        <tr><th>Regular Time</th><th>24-Hour</th></tr>
+        <tr><td>1:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1300</td></tr>
+        <tr><td>2:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1400</td></tr>
+        <tr><td>3:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1500</td></tr>
+        <tr><td>4:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1600</td></tr>
+        <tr><td>5:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1700</td></tr>
+        <tr><td>6:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1800</td></tr>
+        <tr><td>7:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">1900</td></tr>
+        <tr><td>8:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">2000</td></tr>
+        <tr><td>9:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">2100</td></tr>
+        <tr><td>10:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">2200</td></tr>
+        <tr><td>11:00 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">2300</td></tr>
+        <tr><td>11:59 PM</td><td class="digital-display military" style="font-size:18px;padding:4px 12px;display:inline;">2359</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>⚡ The Magic Formula</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0;">
+      <div style="background:linear-gradient(135deg,#E8F5E9,#F1F8E9);border-radius:20px;padding:24px;text-align:center;">
+        <h3 style="font-family:'Fredoka One';color:var(--mint);font-size:22px;">Regular → 24-hour</h3>
+        <p style="font-size:17px;margin:10px 0;">If it's <strong>PM and not 12</strong>:<br>Add 12 to the hour<br><br>Example: 3:30 PM<br>3 + 12 = <strong>15</strong><br>→ <span class="digital-display military" style="font-size:24px;padding:4px 14px;display:inline;">1530</span></p>
+        <p style="font-size:17px;margin-top:12px;">If it's <strong>AM</strong>: Keep the hour same (add 0 in front if single digit)<br>7:15 AM → <span class="digital-display military" style="font-size:24px;padding:4px 14px;display:inline;">0715</span></p>
+      </div>
+      <div style="background:linear-gradient(135deg,#E3F2FD,#E8EAF6);border-radius:20px;padding:24px;text-align:center;">
+        <h3 style="font-family:'Fredoka One';color:var(--sky);font-size:22px;">24-hour → Regular</h3>
+        <p style="font-size:17px;margin:10px 0;">If hour ≥ 13: <strong>Subtract 12</strong> → PM<br><br>Example: 1830<br>18 - 12 = <strong>6</strong><br>→ <strong>6:30 PM</strong></p>
+        <p style="font-size:17px;margin-top:12px;">If hour ≤ 12: It's AM!<br>0915 → <strong>9:15 AM</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card purple">
+    <h2>🎮 Military Time Quiz!</h2>
+    <div id="mil-quiz">
+      <div id="mil-question" style="font-family:'Fredoka One';font-size:clamp(20px,4vw,34px);text-align:center;color:white;background:var(--navy);padding:20px;border-radius:16px;margin:20px 0;"></div>
+      <div class="choices" id="mil-choices"></div>
+      <div class="feedback" id="mil-feedback"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <span style="font-size:18px;">Score: </span>
+        <span id="mil-score" style="font-family:'Fredoka One';font-size:28px;color:var(--navy);">0</span>
+        <span style="font-size:18px;"> / </span>
+        <span id="mil-total" style="font-family:'Fredoka One';font-size:28px;color:var(--orange);">0</span>
+        <br><button class="btn btn-yellow" style="margin-top:12px;" onclick="nextMilQ()">Next Question ➡️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 5: ROMAN NUMERALS ===================== -->
+<div class="section" id="roman">
+  <div class="card">
+    <h2>🏛️ Roman Numeral Clocks — The Ancient Way!</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      Long before digital clocks, the Romans used LETTERS as numbers! Even TODAY, fancy clocks and grandfather clocks use Roman numerals. You MUST know these to read those beautiful clocks!
+    </div>
+    <div class="clock-wrap">
+      <canvas id="romanClock" width="300" height="300"></canvas>
+      <div>
+        <div class="roman-grid">
+          <div class="roman-card"><div class="roman">I</div>= 1</div>
+          <div class="roman-card"><div class="roman">II</div>= 2</div>
+          <div class="roman-card"><div class="roman">III</div>= 3</div>
+          <div class="roman-card"><div class="roman">IV</div>= 4</div>
+          <div class="roman-card"><div class="roman">V</div>= 5</div>
+          <div class="roman-card"><div class="roman">VI</div>= 6</div>
+          <div class="roman-card"><div class="roman">VII</div>= 7</div>
+          <div class="roman-card"><div class="roman">VIII</div>= 8</div>
+          <div class="roman-card"><div class="roman">IX</div>= 9</div>
+          <div class="roman-card"><div class="roman">X</div>= 10</div>
+          <div class="roman-card"><div class="roman">XI</div>= 11</div>
+          <div class="roman-card"><div class="roman">XII</div>= 12</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>🧠 The Roman Rules</h2>
+    <div class="preach-box">
+      <span class="emoji">📣</span>
+      <strong>The building blocks:</strong> I=1, V=5, X=10<br><br>
+      <strong>ADDING rule:</strong> Letters after V or X add UP.<br>
+      VI = V+I = 5+1 = <strong>6</strong>&nbsp;&nbsp;|&nbsp;&nbsp;XI = X+I = 10+1 = <strong>11</strong><br><br>
+      <strong>SUBTRACTING rule:</strong> A smaller letter BEFORE a bigger one subtracts.<br>
+      IV = V-I = 5-1 = <strong>4</strong>&nbsp;&nbsp;|&nbsp;&nbsp;IX = X-I = 10-1 = <strong>9</strong><br><br>
+      <strong>Fun fact:</strong> On clocks, 4 is often written as <strong>IIII</strong> instead of IV — just for looks!
+    </div>
+  </div>
+
+  <div class="card mint">
+    <h2>🎮 Roman Numeral Quiz!</h2>
+    <div id="roman-quiz">
+      <div id="roman-question" style="font-family:'Fredoka One';font-size:clamp(28px,6vw,52px);text-align:center;color:var(--navy);margin:20px 0;padding:20px;background:#F0F8FF;border-radius:16px;"></div>
+      <div class="choices" id="roman-choices"></div>
+      <div class="feedback" id="roman-feedback"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <span style="font-size:18px;">Score: </span>
+        <span id="roman-score" style="font-family:'Fredoka One';font-size:28px;color:var(--navy);">0</span>
+        <span style="font-size:18px;"> / </span>
+        <span id="roman-total" style="font-family:'Fredoka One';font-size:28px;color:var(--orange);">0</span>
+        <br><button class="btn btn-yellow" style="margin-top:12px;" onclick="nextRomanQ()">Next Question ➡️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 6: SUPER PRACTICE ===================== -->
+<div class="section" id="practice">
+  <div class="card">
+    <h2>🏆 Super Practice — All Clock Types!</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      This is the ULTIMATE test! Each question mixes up all the skills you've learned. Every correct answer earns you a ⭐ star. Let's see how many you can collect!
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-family:'Fredoka One';font-size:clamp(20px,3vw,30px);color:var(--navy);">
+        Stars collected: <span id="star-count" style="color:var(--orange);font-size:clamp(28px,4vw,42px);">0</span> ⭐
+      </div>
+      <div class="score-bar" style="max-width:500px;margin:12px auto;">
+        <div class="score-fill" id="star-bar" style="width:0%"></div>
+      </div>
+      <div id="rank-display" style="font-size:20px;color:#666;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <div class="card sky" id="super-practice-card">
+    <div id="super-question-type" style="text-align:center;margin-bottom:16px;"></div>
+    <canvas id="superPracticeClock" width="300" height="300" style="display:none;"></canvas>
+    <div id="super-question-text" style="font-family:'Fredoka One';font-size:clamp(20px,3.5vw,32px);text-align:center;color:var(--navy);margin:16px 0;padding:16px;background:#F0F8FF;border-radius:14px;"></div>
+    <div class="choices" id="super-choices"></div>
+    <div class="feedback" id="super-feedback"></div>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn btn-yellow" id="super-next-btn" onclick="nextSuperQ()" style="display:none;">Next ➡️</button>
+    </div>
+  </div>
+
+  <div class="card mint" id="final-results" style="display:none;text-align:center;">
+    <h2 style="font-family:'Fredoka One';color:var(--navy);">🎉 Amazing Work!</h2>
+    <div style="font-size:72px;margin:20px;">🏆</div>
+    <div id="final-score-text" style="font-family:'Fredoka One';font-size:clamp(24px,4vw,40px);color:var(--orange);"></div>
+    <div id="final-rank" style="font-size:clamp(20px,3vw,32px);margin:16px 0;"></div>
+    <button class="btn btn-yellow" onclick="restartSuper()">Play Again! 🔄</button>
+  </div>
+</div>
+
+<!-- ===================== SECTION 7: LIVE CLOCKS ===================== -->
+<div class="section" id="liveclock">
+  <div class="card">
+    <h2>⏱️ Live Clocks — All Formats, Right Now!</h2>
+    <div class="preach-box">
+      <span class="emoji">🎤</span>
+      Here's the REAL thing! All four clock types showing the ACTUAL current time. Watch them tick together and see how they all say the SAME time in different ways!
+    </div>
+    <div class="live-clocks-row" style="margin-top:24px;">
+      <div class="live-clock-box">
+        <canvas id="live-analog" width="220" height="220"></canvas>
+        <div class="label">🕐 Analog</div>
+      </div>
+      <div class="live-clock-box">
+        <canvas id="live-roman" width="220" height="220"></canvas>
+        <div class="label">🏛️ Roman Numeral</div>
+      </div>
+      <div class="live-clock-box" style="padding:30px 24px;">
+        <div id="live-digital" class="digital-display" style="font-size:36px;padding:14px 20px;"></div>
+        <div class="label">💻 Digital (12h)</div>
+        <br>
+        <div id="live-military" class="digital-display military" style="font-size:36px;padding:14px 20px;margin-top:10px;"></div>
+        <div class="label">🎖️ Military (24h)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sky">
+    <h2>🤔 Critical Thinking Corner</h2>
+    <div class="preach-box">
+      <span class="emoji">🧠</span>
+      Look at the clocks above and answer these questions in your HEAD (or out loud!):
+    </div>
+    <ul style="font-size:clamp(17px,2.2vw,21px);line-height:2.4;color:#444;padding-left:24px;">
+      <li>What is the current hour in <strong>military time</strong>?</li>
+      <li>In <strong>2 hours</strong>, what will the military time show?</li>
+      <li>If the digital clock shows <strong>11:50 AM</strong>, how many minutes until it becomes PM?</li>
+      <li>If the Roman clock shows <strong>IX</strong> as the hour, what time is it?</li>
+      <li>Your flight departs at <strong>1445</strong>. What time is that in regular time?</li>
+      <li>Why do armies use 24-hour time instead of AM/PM? <em>(Think about it!)</em></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Progress Tracker -->
+<div class="progress-tracker">
+  <span class="star">⭐</span>
+  <span id="progress-stars">0</span> Stars
+</div>
+
+<script>
+// ==================== CORE CLOCK DRAWING ====================
+function drawClock(canvasId, hour, minute, showNumbers=true, useRoman=false, showSecond=false, second=0) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  const R = size / 2;
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.translate(R, R);
+
+  // Face
+  const grad = ctx.createRadialGradient(0, 0, R*0.2, 0, 0, R);
+  grad.addColorStop(0, '#FFFEF0');
+  grad.addColorStop(1, '#FFF8DC');
+  ctx.beginPath();
+  ctx.arc(0, 0, R*0.94, 0, 2*Math.PI);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = '#1A237E';
+  ctx.lineWidth = R*0.055;
+  ctx.stroke();
+
+  const romanNums = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  const arabicNums = [12,1,2,3,4,5,6,7,8,9,10,11];
+
+  for (let n = 0; n < 12; n++) {
+    const angle = (n * 30 - 90) * Math.PI / 180;
+    // tick marks
+    const isHour = true;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle)*R*0.82, Math.sin(angle)*R*0.82);
+    ctx.lineTo(Math.cos(angle)*R*0.93, Math.sin(angle)*R*0.93);
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = R*0.03;
+    ctx.stroke();
+    if (showNumbers) {
+      const label = useRoman ? romanNums[n] : arabicNums[n];
+      const fontSize = useRoman ? R*0.14 : R*0.18;
+      ctx.font = `bold ${fontSize}px Fredoka One, cursive`;
+      ctx.fillStyle = '#1A237E';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, Math.cos(angle)*R*0.68, Math.sin(angle)*R*0.68);
+    }
+  }
+
+  // Minute ticks
+  for (let m = 0; m < 60; m++) {
+    if (m % 5 === 0) continue;
+    const angle = (m * 6 - 90) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle)*R*0.88, Math.sin(angle)*R*0.88);
+    ctx.lineTo(Math.cos(angle)*R*0.93, Math.sin(angle)*R*0.93);
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = R*0.012;
+    ctx.stroke();
+  }
+
+  // Hour hand
+  const hourDeg = (hour % 12) * 30 + (minute / 60) * 30;
+  const hourAngle = (hourDeg - 90) * Math.PI / 180;
+  ctx.beginPath();
+  ctx.moveTo(-Math.cos(hourAngle)*R*0.12, -Math.sin(hourAngle)*R*0.12);
+  ctx.lineTo(Math.cos(hourAngle)*R*0.5, Math.sin(hourAngle)*R*0.5);
+  ctx.strokeStyle = '#1A237E';
+  ctx.lineWidth = R*0.075;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Minute hand
+  const minAngle = (minute * 6 - 90) * Math.PI / 180;
+  ctx.beginPath();
+  ctx.moveTo(-Math.cos(minAngle)*R*0.15, -Math.sin(minAngle)*R*0.15);
+  ctx.lineTo(Math.cos(minAngle)*R*0.77, Math.sin(minAngle)*R*0.77);
+  ctx.strokeStyle = '#FF7043';
+  ctx.lineWidth = R*0.048;
+  ctx.stroke();
+
+  // Second hand
+  if (showSecond) {
+    const secAngle = (second * 6 - 90) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(-Math.cos(secAngle)*R*0.2, -Math.sin(secAngle)*R*0.2);
+    ctx.lineTo(Math.cos(secAngle)*R*0.88, Math.sin(secAngle)*R*0.88);
+    ctx.strokeStyle = '#E53935';
+    ctx.lineWidth = R*0.018;
+    ctx.stroke();
+  }
+
+  // Center
+  ctx.beginPath();
+  ctx.arc(0, 0, R*0.04, 0, 2*Math.PI);
+  ctx.fillStyle = '#1A237E';
+  ctx.fill();
+  if (showSecond) {
+    ctx.beginPath();
+    ctx.arc(0, 0, R*0.025, 0, 2*Math.PI);
+    ctx.fillStyle = '#E53935';
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// ==================== INITIAL CLOCKS ====================
+drawClock('clock-teach', 3, 15);
+drawClock('clock-minute-map', 12, 30);
+drawClock('romanClock', 7, 35, true, true);
+
+// Step-by-step clocks
+const stepData = [{h:2,m:0},{h:5,m:30},{h:9,m:45},{h:12,m:15}];
+const stepDiv = document.getElementById('step-clocks');
+stepData.forEach(d => {
+  const wrap = document.createElement('div');
+  wrap.style.textAlign='center';
+  const id = 'stepClock_'+d.h+'_'+d.m;
+  wrap.innerHTML = `<canvas id="${id}" width="180" height="180"></canvas>
+    <div style="margin-top:6px;font-size:17px;color:#555;">What time?</div>
+    <button class="btn btn-sky" style="font-size:15px;padding:8px 18px;margin-top:6px;" onclick="this.style.display='none';this.nextElementSibling.style.display='block'">Reveal</button>
+    <div style="display:none;font-family:'Fredoka One';font-size:22px;color:var(--navy);">${d.h}:${d.m<10?'0'+d.m:d.m}</div>`;
+  stepDiv.appendChild(wrap);
+  setTimeout(()=>drawClock(id,d.h,d.m), 50);
+});
+
+// ==================== STARS SYSTEM ====================
+let totalStars = 0;
+function addStar() {
+  totalStars++;
+  document.getElementById('star-count').textContent = totalStars;
+  document.getElementById('progress-stars').textContent = totalStars;
+  document.getElementById('star-bar').style.width = Math.min(totalStars*5, 100)+'%';
+  const ranks = ['⭐ Just started!','🥉 Getting there!','🥈 Good job!','🥇 Excellent!','💎 Clock Master!','🚀 TIME GENIUS!'];
+  const rankDiv = document.getElementById('rank-display');
+  if (rankDiv) rankDiv.textContent = ranks[Math.min(Math.floor(totalStars/5), ranks.length-1)];
+}
+
+// ==================== ANALOG PRACTICE ====================
+let analogH, analogM, analogScore=0, analogTotal=0;
+
+function newRandomAnalog() {
+  analogH = Math.floor(Math.random()*12)+1;
+  analogM = Math.floor(Math.random()*12)*5;
+  drawClock('randomAnalogClock', analogH, analogM);
+  document.getElementById('analog-feedback').textContent = '';
+  document.getElementById('analog-feedback').className = 'feedback';
+  const correct = `${analogH}:${analogM<10?'0'+analogM:analogM}`;
+  // Generate choices
+  let choices = [correct];
+  while (choices.length < 4) {
+    const fh = Math.floor(Math.random()*12)+1;
+    const fm = Math.floor(Math.random()*12)*5;
+    const fc = `${fh}:${fm<10?'0'+fm:fm}`;
+    if (!choices.includes(fc)) choices.push(fc);
+  }
+  choices.sort(()=>0.5-Math.random());
+  const div = document.getElementById('analog-choices');
+  div.innerHTML = choices.map(c=>`<button class="choice-btn" onclick="checkAnalog('${c}','${correct}')">${c}</button>`).join('');
+}
+
+function checkAnalog(sel, correct) {
+  analogTotal++;
+  document.getElementById('analog-total').textContent = analogTotal;
+  const fb = document.getElementById('analog-feedback');
+  if (sel===correct) {
+    analogScore++;
+    document.getElementById('analog-score').textContent = analogScore;
+    fb.textContent = '🎉 Brilliant! That\'s correct!';
+    fb.className = 'feedback correct';
+    addStar();
+  } else {
+    fb.textContent = `Not quite! The answer was ${correct}. Try again! 💪`;
+    fb.className = 'feedback wrong';
+  }
+  document.querySelectorAll('#analog-choices .choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===sel) b.classList.add('wrong');
+  });
+  setTimeout(()=>newRandomAnalog(), 2200);
+}
+
+newRandomAnalog();
+
+// ==================== AM/PM QUIZ ====================
+const ampmQuestions = [
+  {q:"You wake up for school. The clock says 7:30. Is it AM or PM?", correct:"AM ☀️", wrong:["PM 🌙","Both","Neither"]},
+  {q:"Lunch time! The clock shows 12:00. Is this AM or PM?", correct:"PM 🍱 (Noon is 12 PM!)", wrong:["AM","Night time","Midnight"]},
+  {q:"You're going to bed. The clock shows 9:00. AM or PM?", correct:"PM 🌙", wrong:["AM ☀️","Noon","Midnight"]},
+  {q:"Midnight is the darkest part of the night. Is midnight AM or PM?", correct:"AM (12:00 AM!)", wrong:["PM","Noon","Evening"]},
+  {q:"School starts at 9 in the morning. That is 9 _?_", correct:"AM ☀️", wrong:["PM 🌙","Noon","Midnight"]},
+  {q:"A movie starts at 7 in the evening. That is 7 _?_", correct:"PM 🌙", wrong:["AM ☀️","Noon","Morning"]},
+  {q:"The clock shows 3:15. Your friend says 'see you after lunch'. Is it AM or PM?", correct:"PM 🌙", wrong:["AM ☀️","Could be both","Neither"]},
+  {q:"Doctors start work at 8 in the morning. That's 8:00 _?_", correct:"AM ☀️", wrong:["PM 🌙","Noon","Night"]},
+];
+let ampmIndex=0, ampmScore=0, ampmTotal=0;
+function shuffleAmPm() { ampmQuestions.sort(()=>0.5-Math.random()); ampmIndex=0; }
+shuffleAmPm();
+
+function loadAmPmQ() {
+  if (ampmIndex >= ampmQuestions.length) { shuffleAmPm(); }
+  const q = ampmQuestions[ampmIndex];
+  document.getElementById('ampm-question').textContent = q.q;
+  let choices = [q.correct, ...q.wrong].sort(()=>0.5-Math.random());
+  document.getElementById('ampm-choices').innerHTML = choices.map(c=>`<button class="choice-btn" onclick="checkAmPm('${c}','${q.correct}')">${c}</button>`).join('');
+  document.getElementById('ampm-feedback').textContent='';
+  document.getElementById('ampm-feedback').className='feedback';
+}
+
+function checkAmPm(sel, correct) {
+  ampmTotal++;
+  document.getElementById('ampm-total').textContent=ampmTotal;
+  const fb = document.getElementById('ampm-feedback');
+  if (sel===correct) {
+    ampmScore++;
+    document.getElementById('ampm-score').textContent=ampmScore;
+    fb.textContent='🌟 Correct! You know your AM and PM!';
+    fb.className='feedback correct';
+    addStar();
+  } else {
+    fb.textContent=`Almost! The answer is: ${correct}`;
+    fb.className='feedback wrong';
+  }
+  document.querySelectorAll('#ampm-choices .choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===sel) b.classList.add('wrong');
+  });
+}
+
+function nextAmPmQ() { ampmIndex++; loadAmPmQ(); }
+loadAmPmQ();
+
+// ==================== DIGITAL FILL-IN ====================
+let dqH, dqM, dqScore=0, dqTotal=0;
+
+function newDigitalQuiz() {
+  dqH = Math.floor(Math.random()*12)+1;
+  dqM = Math.floor(Math.random()*12)*5;
+  drawClock('digitalQuizClock', dqH, dqM);
+  document.getElementById('digitalAnswer').value='';
+  document.getElementById('digitalAnswer').className='fill-input';
+  document.getElementById('digital-fill-feedback').textContent='';
+  document.getElementById('digital-fill-feedback').className='feedback';
+}
+
+function checkDigitalFill() {
+  const inp = document.getElementById('digitalAnswer').value.trim();
+  const correct = `${dqH}:${dqM<10?'0'+dqM:dqM}`;
+  dqTotal++;
+  document.getElementById('digital-fill-total').textContent=dqTotal;
+  const fb = document.getElementById('digital-fill-feedback');
+  if (inp===correct) {
+    dqScore++;
+    document.getElementById('digital-fill-score').textContent=dqScore;
+    fb.textContent='✅ Perfect! '+correct+' is exactly right!';
+    fb.className='feedback correct';
+    document.getElementById('digitalAnswer').className='fill-input correct-input';
+    addStar();
+    setTimeout(newDigitalQuiz, 1800);
+  } else {
+    fb.textContent=`Not quite! The answer is ${correct}. Remember: use the : and two digits for minutes!`;
+    fb.className='feedback wrong';
+    document.getElementById('digitalAnswer').className='fill-input wrong-input';
+  }
+}
+
+newDigitalQuiz();
+
+// ==================== MILITARY QUIZ ====================
+function genMilQuestions() {
+  const data = [
+    {q:"What is 3:00 PM in military time?",correct:"1500",wrong:["0300","1300","1530"]},
+    {q:"What is 1800 in regular time?",correct:"6:00 PM",wrong:["8:00 AM","8:00 PM","6:00 AM"]},
+    {q:"What is 12:00 midnight in military time?",correct:"0000",wrong:["2400","1200","0012"]},
+    {q:"A pilot says 'wheels up at 0600'. When is that?",correct:"6:00 AM",wrong:["6:00 PM","12:00 PM","Midnight"]},
+    {q:"What is 7:30 PM in military time?",correct:"1930",wrong:["0730","1730","0730"]},
+    {q:"What is 1330 in regular time?",correct:"1:30 PM",wrong:["1:30 AM","3:30 PM","11:30 AM"]},
+    {q:"What is 11:59 PM in military time?",correct:"2359",wrong:["1159","2399","0001"]},
+    {q:"What is 2100 in regular time?",correct:"9:00 PM",wrong:["9:00 AM","11:00 PM","10:00 PM"]},
+    {q:"What is 12:00 noon in military time?",correct:"1200",wrong:["0000","2400","0012"]},
+    {q:"A soldier says 'meet at 1400'. What time is that?",correct:"2:00 PM",wrong:["2:00 AM","4:00 PM","12:00 PM"]},
+  ];
+  return data.sort(()=>0.5-Math.random());
+}
+let milQs=genMilQuestions(), milIdx=0, milScore=0, milTotal=0;
+
+function loadMilQ() {
+  if (milIdx>=milQs.length) { milQs=genMilQuestions(); milIdx=0; }
+  const q = milQs[milIdx];
+  document.getElementById('mil-question').textContent=q.q;
+  let choices=[q.correct,...q.wrong].sort(()=>0.5-Math.random());
+  document.getElementById('mil-choices').innerHTML=choices.map(c=>`<button class="choice-btn" onclick="checkMil('${c}','${q.correct}')">${c}</button>`).join('');
+  document.getElementById('mil-feedback').textContent='';
+  document.getElementById('mil-feedback').className='feedback';
+}
+
+function checkMil(sel,correct) {
+  milTotal++;
+  document.getElementById('mil-total').textContent=milTotal;
+  const fb=document.getElementById('mil-feedback');
+  if(sel===correct){
+    milScore++;
+    document.getElementById('mil-score').textContent=milScore;
+    fb.textContent='🎖️ Outstanding, soldier! That\'s correct!';
+    fb.className='feedback correct';
+    addStar();
+  } else {
+    fb.textContent=`Not quite! Answer: ${correct}. Remember the formula!`;
+    fb.className='feedback wrong';
+  }
+  document.querySelectorAll('#mil-choices .choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===sel) b.classList.add('wrong');
+  });
+}
+function nextMilQ(){milIdx++;loadMilQ();}
+loadMilQ();
+
+// ==================== ROMAN QUIZ ====================
+const romanMap={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X',11:'XI',12:'XII'};
+const romanRev={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7,'VIII':8,'IX':9,'X':10,'XI':11,'XII':12};
+
+function genRomanQs() {
+  const qs=[];
+  const keys=Object.keys(romanRev);
+  keys.forEach(r=>{
+    qs.push({q:`What number is ${r}?`,correct:String(romanRev[r]),wrong:genWrong(romanRev[r],[1,12])});
+  });
+  Object.keys(romanMap).forEach(n=>{
+    qs.push({q:`What is ${n} in Roman numerals?`,correct:romanMap[n],wrong:genWrongRoman(romanMap[n])});
+  });
+  return qs.sort(()=>0.5-Math.random());
+}
+function genWrong(n,range){
+  const w=new Set();
+  while(w.size<3){const x=Math.floor(Math.random()*(range[1]-range[0]+1))+range[0];if(x!==n)w.add(String(x));}
+  return [...w];
+}
+function genWrongRoman(r){
+  const vals=Object.values(romanMap).filter(x=>x!==r);
+  return vals.sort(()=>0.5-Math.random()).slice(0,3);
+}
+let romanQs=genRomanQs(),romanIdx=0,romanScore=0,romanTotal=0;
+
+function loadRomanQ(){
+  if(romanIdx>=romanQs.length){romanQs=genRomanQs();romanIdx=0;}
+  const q=romanQs[romanIdx];
+  document.getElementById('roman-question').textContent=q.q;
+  let choices=[q.correct,...q.wrong].sort(()=>0.5-Math.random());
+  document.getElementById('roman-choices').innerHTML=choices.map(c=>`<button class="choice-btn" onclick="checkRoman('${c}','${q.correct}')">${c}</button>`).join('');
+  document.getElementById('roman-feedback').textContent='';
+  document.getElementById('roman-feedback').className='feedback';
+}
+function checkRoman(sel,correct){
+  romanTotal++;
+  document.getElementById('roman-total').textContent=romanTotal;
+  const fb=document.getElementById('roman-feedback');
+  if(sel===correct){
+    romanScore++;
+    document.getElementById('roman-score').textContent=romanScore;
+    fb.textContent='🏛️ Maximus! That\'s correct!';
+    fb.className='feedback correct';
+    addStar();
+  } else {
+    fb.textContent=`Not quite! Answer: ${correct}`;
+    fb.className='feedback wrong';
+  }
+  document.querySelectorAll('#roman-choices .choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===sel) b.classList.add('wrong');
+  });
+}
+function nextRomanQ(){romanIdx++;loadRomanQ();}
+loadRomanQ();
+
+// ==================== SUPER PRACTICE ====================
+function buildSuperQs() {
+  const qs=[];
+  // Analog reading
+  for(let i=0;i<5;i++){
+    const h=Math.floor(Math.random()*12)+1, m=Math.floor(Math.random()*12)*5;
+    const correct=`${h}:${m<10?'0'+m:m}`;
+    let wrong=new Set();
+    while(wrong.size<3){const fh=Math.floor(Math.random()*12)+1,fm=Math.floor(Math.random()*12)*5;const fc=`${fh}:${fm<10?'0'+fm:fm}`;if(fc!==correct)wrong.add(fc);}
+    qs.push({type:'analog',h,m,correct,wrong:[...wrong],label:'📍 Read the Analog Clock!'});
+  }
+  // Military
+  const milQ=[
+    {q:"What is 4:00 PM in military time?",correct:"1600",wrong:["0400","1400","1640"]},
+    {q:"What is 0930 in regular time?",correct:"9:30 AM",wrong:["9:30 PM","3:30 AM","9:00 AM"]},
+    {q:"What is 2:15 AM in military time?",correct:"0215",wrong:["1415","0215 PM","0200"]},
+    {q:"Convert 2200 to regular time.",correct:"10:00 PM",wrong:["10:00 AM","12:00 AM","2:00 PM"]},
+    {q:"Flight departs at 1545. When is that?",correct:"3:45 PM",wrong:["5:45 PM","3:45 AM","5:45 AM"]},
+  ];
+  milQ.forEach(q=>qs.push({...q,type:'text',label:'🎖️ Military Time!'}));
+  // AM/PM
+  [
+    {q:"School lunch is at 12:00. Is it AM or PM?",correct:"PM",wrong:["AM","Both","Neither"]},
+    {q:"You sleep at 10:00. Is it AM or PM?",correct:"PM",wrong:["AM","Noon","Midnight"]},
+    {q:"Birds start singing at 5:00 in the morning. That's 5:00 ___",correct:"AM",wrong:["PM","Noon","Night"]},
+  ].forEach(q=>qs.push({...q,type:'text',label:'☀️ AM or PM?'}));
+  // Roman
+  ['IV','IX','XI','VII','XII'].forEach(r=>{
+    qs.push({type:'text',label:'🏛️ Roman Numerals!',q:`What is ${r}?`,correct:String(romanRev[r]),wrong:genWrong(romanRev[r],[1,12])});
+  });
+  return qs.sort(()=>0.5-Math.random());
+}
+
+let superQs=[], superIdx=0, superScore=0;
+
+function startSuper(){
+  superQs=buildSuperQs(); superIdx=0; superScore=0;
+  document.getElementById('final-results').style.display='none';
+  document.getElementById('super-practice-card').style.display='block';
+  loadSuperQ();
+}
+function loadSuperQ(){
+  if(superIdx>=superQs.length){showFinalResult();return;}
+  const q=superQs[superIdx];
+  document.getElementById('super-question-type').innerHTML=`<span class="badge" style="font-size:18px;">${q.label}</span> <span style="font-size:18px;color:#888;">Question ${superIdx+1} of ${superQs.length}</span>`;
+  const clockCanvas=document.getElementById('superPracticeClock');
+  if(q.type==='analog'){
+    clockCanvas.style.display='block';
+    drawClock('superPracticeClock',q.h,q.m);
+    document.getElementById('super-question-text').textContent='What time does this clock show?';
+  } else {
+    clockCanvas.style.display='none';
+    document.getElementById('super-question-text').textContent=q.q;
+  }
+  let choices=[q.correct,...q.wrong].sort(()=>0.5-Math.random());
+  document.getElementById('super-choices').innerHTML=choices.map(c=>`<button class="choice-btn" onclick="checkSuper('${c}','${q.correct}')">${c}</button>`).join('');
+  document.getElementById('super-feedback').textContent='';
+  document.getElementById('super-feedback').className='feedback';
+  document.getElementById('super-next-btn').style.display='none';
+}
+function checkSuper(sel,correct){
+  const fb=document.getElementById('super-feedback');
+  if(sel===correct){
+    superScore++;
+    fb.textContent='⭐ FANTASTIC! Correct!';
+    fb.className='feedback correct';
+    addStar();
+  } else {
+    fb.textContent=`Not quite! Answer: ${correct}. Keep going! 💪`;
+    fb.className='feedback wrong';
+  }
+  document.querySelectorAll('#super-choices .choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct) b.classList.add('correct');
+    else if(b.textContent===sel) b.classList.add('wrong');
+  });
+  document.getElementById('super-next-btn').style.display='inline-block';
+}
+function nextSuperQ(){superIdx++;loadSuperQ();}
+function showFinalResult(){
+  document.getElementById('super-practice-card').style.display='none';
+  const el=document.getElementById('final-results');
+  el.style.display='block';
+  const pct=Math.round(superScore/superQs.length*100);
+  let rank='';
+  if(pct>=90) rank='🚀 TIME GENIUS! You are INCREDIBLE!';
+  else if(pct>=70) rank='🥇 Clock Master! Amazing work!';
+  else if(pct>=50) rank='🥈 Good effort! Keep practicing!';
+  else rank='💪 Great start! Review the lessons and try again!';
+  document.getElementById('final-score-text').textContent=`You got ${superScore} out of ${superQs.length} — ${pct}%!`;
+  document.getElementById('final-rank').textContent=rank;
+}
+function restartSuper(){startSuper();}
+startSuper();
+
+// ==================== LIVE CLOCK ====================
+function updateLiveClocks(){
+  const now=new Date();
+  const h=now.getHours(), m=now.getMinutes(), s=now.getSeconds();
+  drawClock('live-analog',h,m,true,false,true,s);
+  drawClock('live-roman',h,m,true,true,true,s);
+  const h12=h%12||12;
+  const ampm=h<12?'AM':'PM';
+  const mStr=m<10?'0'+m:m;
+  document.getElementById('live-digital').textContent=`${h12}:${mStr} ${ampm}`;
+  const hStr=h<10?'0'+h:h;
+  document.getElementById('live-military').textContent=`${hStr}${mStr}`;
+}
+updateLiveClocks();
+setInterval(updateLiveClocks,1000);
+
+// ==================== NAV ====================
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
