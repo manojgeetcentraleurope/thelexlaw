@@ -1,21 +1,30 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, BookOpen, FileText, Gavel, ScrollText, Library } from 'lucide-react';
+import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 
-const navItems = [
-  { path: '/', label: 'AI Chat', icon: Scale },
-  { path: '/case-library', label: 'Case Library', icon: Library },
-  { path: '/ipc', label: 'IPC Explorer', icon: Gavel },
-  { path: '/bare-acts', label: 'Bare Acts', icon: BookOpen },
-  { path: '/templates', label: 'Templates', icon: FileText },
-  { path: '/judgments', label: 'Judgments', icon: ScrollText },
-  { path: '/blog', label: 'Blog', icon: FileText },
+const toolsDropdown = [
+  { path: '/tools/cheque-bounce-notice', label: 'Cheque Bounce Notice' },
+  { path: '/tools/bail-checker', label: 'Bail Checker' },
+  { path: '/tools/fir-explainer', label: 'FIR Explainer' },
+  { path: '/tools/rti-generator', label: 'RTI Generator' },
+  { path: '/tools', label: 'View All Tools' },
+];
+
+const resourcesDropdown = [
+  { path: '/bare-acts', label: 'Bare Acts' },
+  { path: '/ipc', label: 'IPC Explorer' },
+  { path: '/case-library', label: 'Case Library' },
+  { path: '/templates', label: 'Templates' },
+  { path: '/blog', label: 'Blog' },
 ];
 
 export const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <nav className="border-b bg-card/95 backdrop-blur-sm sticky top-0 z-50">
@@ -35,59 +44,115 @@ export const Navbar = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link key={item.path} to={item.path}>
-                  <Button
-                    variant={isActive ? 'secondary' : 'ghost'}
-                    size="sm"
-                    className={isActive ? 'bg-secondary/20 text-secondary' : ''}
-                  >
-                    <Icon className="w-4 h-4 mr-1.5" />
-                    {item.label}
-                  </Button>
-                </Link>
-              );
-            })}
+          <div className="hidden lg:flex items-center gap-1">
+            <Link to="/chat">
+              <Button variant={isActive('/chat') ? 'secondary' : 'ghost'} size="sm" className={isActive('/chat') ? 'bg-secondary/20 text-secondary' : ''}>
+                <Zap className="w-4 h-4 mr-1.5" /> AI Chat
+              </Button>
+            </Link>
+
+            <Link to="/lawyers">
+              <Button variant={isActive('/lawyers') ? 'secondary' : 'ghost'} size="sm" className={isActive('/lawyers') ? 'bg-secondary/20 text-secondary' : ''}>
+                <Users className="w-4 h-4 mr-1.5" /> Find Lawyers
+              </Button>
+            </Link>
+
+            {/* Legal Tools Dropdown */}
+            <div className="relative" onMouseEnter={() => setOpenDropdown('tools')} onMouseLeave={() => setOpenDropdown(null)}>
+              <Button variant="ghost" size="sm">
+                <Wrench className="w-4 h-4 mr-1.5" /> Legal Tools <ChevronDown className="w-3 h-3 ml-1" />
+              </Button>
+              {openDropdown === 'tools' && (
+                <div className="absolute top-full left-0 mt-1 w-56 bg-card border rounded-lg shadow-elevated py-2 z-50">
+                  {toolsDropdown.map((item) => (
+                    <Link key={item.path} to={item.path} className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Resources Dropdown */}
+            <div className="relative" onMouseEnter={() => setOpenDropdown('resources')} onMouseLeave={() => setOpenDropdown(null)}>
+              <Button variant="ghost" size="sm">
+                <BookOpen className="w-4 h-4 mr-1.5" /> Resources <ChevronDown className="w-3 h-3 ml-1" />
+              </Button>
+              {openDropdown === 'resources' && (
+                <div className="absolute top-full left-0 mt-1 w-48 bg-card border rounded-lg shadow-elevated py-2 z-50">
+                  {resourcesDropdown.map((item) => (
+                    <Link key={item.path} to={item.path} className="block px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Link to="/pricing">
+              <Button variant={isActive('/pricing') ? 'secondary' : 'ghost'} size="sm">
+                Pricing
+              </Button>
+            </Link>
+          </div>
+
+          {/* Right Side */}
+          <div className="hidden lg:flex items-center gap-2">
+            <Link to="/for-lawyers">
+              <Button variant="outline" size="sm" className="border-secondary text-secondary hover:bg-secondary/10">
+                For Lawyers
+              </Button>
+            </Link>
+            <Link to="/chat">
+              <Button size="sm" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                Get Started
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
         </div>
 
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t animate-fade-in">
-            <div className="flex flex-col gap-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname === item.path;
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <Button
-                      variant={isActive ? 'secondary' : 'ghost'}
-                      className={`w-full justify-start ${isActive ? 'bg-secondary/20 text-secondary' : ''}`}
-                    >
-                      <Icon className="w-4 h-4 mr-2" />
-                      {item.label}
-                    </Button>
-                  </Link>
-                );
-              })}
+          <div className="lg:hidden py-4 border-t animate-fade-in">
+            <div className="flex flex-col gap-1">
+              <Link to="/chat" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant={isActive('/chat') ? 'secondary' : 'ghost'} className="w-full justify-start">
+                  <Zap className="w-4 h-4 mr-2" /> AI Chat
+                </Button>
+              </Link>
+              <Link to="/lawyers" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant={isActive('/lawyers') ? 'secondary' : 'ghost'} className="w-full justify-start">
+                  <Users className="w-4 h-4 mr-2" /> Find Lawyers
+                </Button>
+              </Link>
+
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 pt-3 pb-1">Legal Tools</p>
+              {toolsDropdown.map((item) => (
+                <Link key={item.path} to={item.path} onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start text-sm">{item.label}</Button>
+                </Link>
+              ))}
+
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-4 pt-3 pb-1">Resources</p>
+              {resourcesDropdown.map((item) => (
+                <Link key={item.path} to={item.path} onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start text-sm">{item.label}</Button>
+                </Link>
+              ))}
+
+              <div className="border-t mt-3 pt-3 flex flex-col gap-2">
+                <Link to="/for-lawyers" onClick={() => setMobileMenuOpen(false)}>
+                  <Button variant="outline" className="w-full border-secondary text-secondary">For Lawyers</Button>
+                </Link>
+                <Link to="/chat" onClick={() => setMobileMenuOpen(false)}>
+                  <Button className="w-full bg-secondary text-secondary-foreground">Get Started</Button>
+                </Link>
+              </div>
             </div>
           </div>
         )}

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { AdProvider } from "@/contexts/AdContext";
 import Index from "./pages/Index";
+import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
 import IPCExplorer from "./pages/IPCExplorer";
 import { IPCSectionDetail, CrPCSectionDetail } from "./pages/SectionDetail";
@@ -26,6 +27,18 @@ import LawyerEditor from "./pages/admin/LawyerEditor";
 import LawyersDirectory from "./pages/LawyersDirectory";
 import LawyersDirectoryPage from "./pages/LawyersDirectoryPage";
 import LawyerProfile from "./pages/LawyerProfile";
+import ToolsLanding from "./pages/tools/ToolsLanding";
+import ChequeBounceNotice from "./pages/tools/ChequeBounceNotice";
+import BailChecker from "./pages/tools/BailChecker";
+import FIRExplainer from "./pages/tools/FIRExplainer";
+import RTIGenerator from "./pages/tools/RTIGenerator";
+import ForLawyers from "./pages/ForLawyers";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Pricing from "./pages/Pricing";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import Disclaimer from "./pages/Disclaimer";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +53,7 @@ const App = () => (
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<Index />} />
+              <Route path="/chat" element={<Chat />} />
               <Route path="/ipc" element={<IPCExplorer />} />
               <Route path="/ipc/:section" element={<IPCSectionDetail />} />
               <Route path="/crpc/:section" element={<CrPCSectionDetail />} />
@@ -57,9 +71,23 @@ const App = () => (
               <Route path="/lawyers" element={<LawyersDirectoryPage />} />
               <Route path="/lawyers/city/:city" element={<CityLanding />} />
               <Route path="/lawyer/:id" element={<LawyerProfile />} />
-              
-              {/* Legacy city landing pages */}
               <Route path="/lawyers/:city" element={<CityLanding />} />
+              
+              {/* Legal Tools */}
+              <Route path="/tools" element={<ToolsLanding />} />
+              <Route path="/tools/cheque-bounce-notice" element={<ChequeBounceNotice />} />
+              <Route path="/tools/bail-checker" element={<BailChecker />} />
+              <Route path="/tools/fir-explainer" element={<FIRExplainer />} />
+              <Route path="/tools/rti-generator" element={<RTIGenerator />} />
+              
+              {/* Info Pages */}
+              <Route path="/for-lawyers" element={<ForLawyers />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/pricing" element={<Pricing />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/terms-of-service" element={<TermsOfService />} />
+              <Route path="/disclaimer" element={<Disclaimer />} />
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminAuth />} />
