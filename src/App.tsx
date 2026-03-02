@@ -33,6 +33,7 @@ import BailChecker from "./pages/tools/BailChecker";
 import FIRExplainer from "./pages/tools/FIRExplainer";
 import RTIGenerator from "./pages/tools/RTIGenerator";
 import ForLawyers from "./pages/ForLawyers";
+import RegisterLawyer from "./pages/RegisterLawyer";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import Pricing from "./pages/Pricing";
@@ -82,6 +83,7 @@ const App = () => (
               
               {/* Info Pages */}
               <Route path="/for-lawyers" element={<ForLawyers />} />
+              <Route path="/register-lawyer" element={<RegisterLawyer />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/pricing" element={<Pricing />} />

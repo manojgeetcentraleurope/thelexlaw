@@ -177,6 +177,162 @@ export type Database = {
           },
         ]
       }
+      contacts: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          phone: string | null
+          replied_at: string | null
+          status: string
+          subject: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          phone?: string | null
+          replied_at?: string | null
+          status?: string
+          subject?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          replied_at?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
+      document_generations: {
+        Row: {
+          document_type: string
+          downloaded: boolean | null
+          generated_at: string
+          id: string
+          inputs: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          document_type: string
+          downloaded?: boolean | null
+          generated_at?: string
+          id?: string
+          inputs?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          document_type?: string
+          downloaded?: boolean | null
+          generated_at?: string
+          id?: string
+          inputs?: Json | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      lawyer_registrations: {
+        Row: {
+          bar_council_number: string
+          bio: string | null
+          certificate_url: string | null
+          city: string
+          consultation_fee: number | null
+          court_levels: Json | null
+          email: string
+          experience_years: number
+          id: string
+          is_premium: boolean | null
+          languages: Json | null
+          name: string
+          office_address: string | null
+          phone: string
+          premium_end_date: string | null
+          premium_plan: string | null
+          premium_start_date: string | null
+          profile_photo_url: string | null
+          rejection_reason: string | null
+          sanad_url: string | null
+          specializations: Json
+          state: string
+          state_bar_council: string | null
+          status: string
+          submitted_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          bar_council_number: string
+          bio?: string | null
+          certificate_url?: string | null
+          city: string
+          consultation_fee?: number | null
+          court_levels?: Json | null
+          email: string
+          experience_years?: number
+          id?: string
+          is_premium?: boolean | null
+          languages?: Json | null
+          name: string
+          office_address?: string | null
+          phone: string
+          premium_end_date?: string | null
+          premium_plan?: string | null
+          premium_start_date?: string | null
+          profile_photo_url?: string | null
+          rejection_reason?: string | null
+          sanad_url?: string | null
+          specializations?: Json
+          state: string
+          state_bar_council?: string | null
+          status?: string
+          submitted_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          bar_council_number?: string
+          bio?: string | null
+          certificate_url?: string | null
+          city?: string
+          consultation_fee?: number | null
+          court_levels?: Json | null
+          email?: string
+          experience_years?: number
+          id?: string
+          is_premium?: boolean | null
+          languages?: Json | null
+          name?: string
+          office_address?: string | null
+          phone?: string
+          premium_end_date?: string | null
+          premium_plan?: string | null
+          premium_start_date?: string | null
+          profile_photo_url?: string | null
+          rejection_reason?: string | null
+          sanad_url?: string | null
+          specializations?: Json
+          state?: string
+          state_bar_council?: string | null
+          status?: string
+          submitted_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       lawyers: {
         Row: {
           ai_referrals: number
@@ -276,6 +432,33 @@ export type Database = {
           state_bar_council?: string | null
           updated_at?: string
           whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      tool_usage: {
+        Row: {
+          created_at: string
+          id: string
+          inputs: Json | null
+          session_id: string | null
+          tool_name: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inputs?: Json | null
+          session_id?: string | null
+          tool_name: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inputs?: Json | null
+          session_id?: string | null
+          tool_name?: string
+          user_id?: string | null
         }
         Relationships: []
       }
