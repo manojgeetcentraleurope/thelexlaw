@@ -1,0 +1,311 @@
+import { useState } from 'react';
+import { PageLayout } from '@/components/layout/PageLayout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { SPECIALIZATIONS, COURT_LEVELS, LANGUAGES, INDIAN_STATES, STATE_BAR_COUNCILS } from '@/data/lawyerOptions';
+import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
+const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
+
+const RegisterLawyer = () => {
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  const [form, setForm] = useState({
+    name: '', email: '', phone: '+91', city: '', state: '', office_address: '',
+    experience_years: 0, consultation_fee: 500,
+    bar_council_number: '', state_bar_council: '',
+    specializations: [] as string[], court_levels: [] as string[], languages: ['English', 'Hindi'] as string[],
+    bio: '',
+    agree_accurate: false, agree_terms: false,
+  });
+
+  const [certificateFile, setCertificateFile] = useState<File | null>(null);
+  const [sanadFile, setSanadFile] = useState<File | null>(null);
+
+  const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const toggleArray = (key: 'specializations' | 'court_levels' | 'languages', val: string) => {
+    setForm(prev => ({
+      ...prev,
+      [key]: prev[key].includes(val) ? prev[key].filter(v => v !== val) : [...prev[key], val],
+    }));
+  };
+
+  const uploadFile = async (file: File, path: string) => {
+    const { data, error } = await supabase.storage.from('lawyer-documents').upload(path, file);
+    if (error) throw error;
+    return data.path;
+  };
+
+  const validateStep = () => {
+    if (step === 0) {
+      if (!form.name.trim() || !form.email.trim() || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
+        toast({ title: 'Missing Fields', description: 'Please fill all required fields. Phone must be +91 followed by 10 digits.', variant: 'destructive' });
+        return false;
+      }
+    }
+    if (step === 1) {
+      if (!form.bar_council_number.trim() || form.specializations.length === 0 || form.languages.length === 0) {
+        toast({ title: 'Missing Fields', description: 'Bar Council number, at least one specialization and language are required.', variant: 'destructive' });
+        return false;
+      }
+    }
+    if (step === 2) {
+      if (!certificateFile) {
+        toast({ title: 'Certificate Required', description: 'Please upload your Bar Council certificate.', variant: 'destructive' });
+        return false;
+      }
+      if (!form.agree_accurate || !form.agree_terms) {
+        toast({ title: 'Agreement Required', description: 'Please check both agreement boxes.', variant: 'destructive' });
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (validateStep()) setStep(s => s + 1);
+  };
+
+  const handleSubmit = async () => {
+    if (!validateStep()) return;
+    setLoading(true);
+    try {
+      const timestamp = Date.now();
+      let certificate_url = '';
+      let sanad_url = '';
+
+      if (certificateFile) {
+        certificate_url = await uploadFile(certificateFile, `certificates/${timestamp}_${certificateFile.name}`);
+      }
+      if (sanadFile) {
+        sanad_url = await uploadFile(sanadFile, `sanads/${timestamp}_${sanadFile.name}`);
+      }
+
+      const { error } = await supabase.from('lawyer_registrations').insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        bar_council_number: form.bar_council_number.trim(),
+        state_bar_council: form.state_bar_council || null,
+        city: form.city.trim(),
+        state: form.state,
+        experience_years: form.experience_years,
+        specializations: form.specializations,
+        court_levels: form.court_levels,
+        languages: form.languages,
+        consultation_fee: form.consultation_fee,
+        bio: form.bio.trim() || null,
+        office_address: form.office_address.trim() || null,
+        certificate_url: certificate_url || null,
+        sanad_url: sanad_url || null,
+        status: 'pending',
+      } as any);
+
+      if (error) throw error;
+      setStep(3);
+    } catch (err: any) {
+      toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <PageLayout>
+      <div className="max-w-3xl mx-auto px-4 py-12">
+        <h1 className="font-serif text-3xl font-bold text-foreground mb-2">Register as a Lawyer</h1>
+        <p className="text-muted-foreground mb-8">Join TheLexLaw and get discovered by clients through AI-powered referrals.</p>
+
+        {/* Progress Bar */}
+        <div className="flex items-center mb-10">
+          {STEPS.map((label, i) => (
+            <div key={label} className="flex items-center flex-1">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
+                i < step ? 'bg-green-500 text-white' : i === step ? 'bg-secondary text-secondary-foreground' : 'bg-muted text-muted-foreground'
+              }`}>
+                {i < step ? <CheckCircle className="w-5 h-5" /> : i + 1}
+              </div>
+              <span className="ml-2 text-xs hidden sm:inline">{label}</span>
+              {i < STEPS.length - 1 && <div className={`flex-1 h-0.5 mx-2 ${i < step ? 'bg-green-500' : 'bg-muted'}`} />}
+            </div>
+          ))}
+        </div>
+
+        {/* Step 1: Basic Info */}
+        {step === 0 && (
+          <Card>
+            <CardContent className="pt-6 space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div><Label>Full Name *</Label><Input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Adv. Rajesh Kumar" /></div>
+                <div><Label>Email *</Label><Input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" /></div>
+                <div><Label>Phone / WhatsApp *</Label><Input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" /></div>
+                <div><Label>Years of Experience</Label><Input type="number" min={0} max={60} value={form.experience_years} onChange={e => update('experience_years', parseInt(e.target.value) || 0)} /></div>
+                <div><Label>City *</Label><Input value={form.city} onChange={e => update('city', e.target.value)} placeholder="Delhi" /></div>
+                <div>
+                  <Label>State *</Label>
+                  <Select value={form.state} onValueChange={v => update('state', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select State" /></SelectTrigger>
+                    <SelectContent>{INDIAN_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+                <div><Label>Consultation Fee (₹)</Label><Input type="number" min={0} value={form.consultation_fee} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} /></div>
+              </div>
+              <div><Label>Office Address</Label><Textarea value={form.office_address} onChange={e => update('office_address', e.target.value)} rows={2} /></div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Step 2: Professional Details */}
+        {step === 1 && (
+          <Card>
+            <CardContent className="pt-6 space-y-6">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div><Label>Bar Council Registration No. *</Label><Input value={form.bar_council_number} onChange={e => update('bar_council_number', e.target.value)} placeholder="D/1234/2020" /></div>
+                <div>
+                  <Label>State Bar Council</Label>
+                  <Select value={form.state_bar_council} onValueChange={v => update('state_bar_council', v)}>
+                    <SelectTrigger><SelectValue placeholder="Select Bar Council" /></SelectTrigger>
+                    <SelectContent>{STATE_BAR_COUNCILS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label>Specializations * (select at least one)</Label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                  {SPECIALIZATIONS.map(spec => (
+                    <div key={spec} className="flex items-center gap-2">
+                      <Checkbox checked={form.specializations.includes(spec)} onCheckedChange={() => toggleArray('specializations', spec)} />
+                      <span className="text-sm">{spec}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label>Court Levels</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                  {COURT_LEVELS.map(level => (
+                    <div key={level} className="flex items-center gap-2">
+                      <Checkbox checked={form.court_levels.includes(level)} onCheckedChange={() => toggleArray('court_levels', level)} />
+                      <span className="text-sm">{level}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label>Languages * (select at least one)</Label>
+                <div className="grid grid-cols-3 md:grid-cols-4 gap-2 mt-2">
+                  {LANGUAGES.map(lang => (
+                    <div key={lang} className="flex items-center gap-2">
+                      <Checkbox checked={form.languages.includes(lang)} onCheckedChange={() => toggleArray('languages', lang)} />
+                      <span className="text-sm">{lang}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <Label>Bio / About ({form.bio.length}/500)</Label>
+                <Textarea value={form.bio} onChange={e => { if (e.target.value.length <= 500) update('bio', e.target.value); }} rows={4} placeholder="Describe your experience, achievements..." />
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Step 3: Verification */}
+        {step === 2 && (
+          <Card>
+            <CardContent className="pt-6 space-y-6">
+              <div>
+                <Label>Bar Council Certificate * (PDF or Image, max 5MB)</Label>
+                <div className="mt-2">
+                  <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
+                    <Upload className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">{certificateFile ? certificateFile.name : 'Click to upload certificate'}</span>
+                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertificateFile(e.target.files?.[0] || null)} />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <Label>Sanad / Enrollment Certificate (Optional)</Label>
+                <div className="mt-2">
+                  <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
+                    <Upload className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">{sanadFile ? sanadFile.name : 'Click to upload sanad'}</span>
+                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setSanadFile(e.target.files?.[0] || null)} />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-4 border-t">
+                <div className="flex items-start gap-2">
+                  <Checkbox checked={form.agree_accurate} onCheckedChange={v => update('agree_accurate', !!v)} />
+                  <span className="text-sm">I confirm all information provided is accurate and I am a practicing advocate enrolled with a State Bar Council.</span>
+                </div>
+                <div className="flex items-start gap-2">
+                  <Checkbox checked={form.agree_terms} onCheckedChange={v => update('agree_terms', !!v)} />
+                  <span className="text-sm">I agree to <a href="/terms-of-service" target="_blank" className="text-secondary underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" className="text-secondary underline">Privacy Policy</a>.</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Step 4: Success */}
+        {step === 3 && (
+          <Card>
+            <CardContent className="pt-10 pb-10 text-center space-y-6">
+              <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto">
+                <CheckCircle className="w-12 h-12 text-green-500" />
+              </div>
+              <h2 className="font-serif text-2xl font-bold text-foreground">Profile Submitted Successfully!</h2>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                We will verify your credentials within 24-48 hours. You'll receive a confirmation email at <strong>{form.email}</strong>.
+              </p>
+              <p className="text-sm text-muted-foreground">While you wait, explore our platform:</p>
+              <div className="flex justify-center gap-4">
+                <Button variant="outline" onClick={() => navigate('/')}>Browse as User</Button>
+                <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => navigate('/pricing')}>View Pricing Plans</Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Navigation Buttons */}
+        {step < 3 && (
+          <div className="flex justify-between mt-8">
+            <Button variant="outline" onClick={() => setStep(s => s - 1)} disabled={step === 0}>
+              <ArrowLeft className="w-4 h-4 mr-2" /> Previous
+            </Button>
+            {step < 2 ? (
+              <Button onClick={handleNext} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                Next <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            ) : (
+              <Button onClick={handleSubmit} disabled={loading} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting...</> : 'Submit Registration'}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </PageLayout>
+  );
+};
+
+export default RegisterLawyer;

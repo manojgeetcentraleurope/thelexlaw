@@ -21,10 +21,22 @@ const Contact = () => {
       return;
     }
     setLoading(true);
-    // For now, show success - contacts table will be created later
-    toast({ title: 'Message Sent!', description: 'We will get back to you within 24 hours.' });
-    setForm({ name: '', email: '', phone: '', subject: 'General Query', message: '' });
-    setLoading(false);
+    try {
+      const { error } = await supabase.from('contacts').insert({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || null,
+        subject: form.subject,
+        message: form.message.trim(),
+      } as any);
+      if (error) throw error;
+      toast({ title: 'Message Sent!', description: 'We will get back to you within 24 hours.' });
+      setForm({ name: '', email: '', phone: '', subject: 'General Query', message: '' });
+    } catch (err: any) {
+      toast({ title: 'Error', description: err.message || 'Failed to send. Please try again.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
