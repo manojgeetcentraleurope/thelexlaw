@@ -4,17 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
-  Scale, 
-  FileText, 
-  Users, 
-  Eye, 
-  PlusCircle, 
-  LogOut,
-  LayoutDashboard,
-  FolderOpen,
-  UserCheck,
-  Diamond,
-  Briefcase
+  Scale, FileText, Users, Eye, PlusCircle, LogOut,
+  LayoutDashboard, FolderOpen, UserCheck, Diamond, Briefcase,
+  MessageSquare, ClipboardList
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@supabase/supabase-js';
@@ -27,6 +19,8 @@ interface DashboardStats {
   totalLawyers: number;
   verifiedLawyers: number;
   premiumLawyers: number;
+  pendingRegistrations: number;
+  newContacts: number;
 }
 
 const AdminDashboard = () => {
@@ -41,6 +35,8 @@ const AdminDashboard = () => {
     totalLawyers: 0,
     verifiedLawyers: 0,
     premiumLawyers: 0,
+    pendingRegistrations: 0,
+    newContacts: 0,
   });
   const [recentBlogs, setRecentBlogs] = useState<any[]>([]);
   const [recentLawyers, setRecentLawyers] = useState<any[]>([]);
@@ -134,6 +130,15 @@ const AdminDashboard = () => {
       if (pendingData) {
         setPendingVerification(pendingData);
       }
+
+      // Load registration and contact counts
+      const { count: regCount } = await supabase.from('lawyer_registrations').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+      const { count: contactCount } = await supabase.from('contacts').select('*', { count: 'exact', head: true }).eq('status', 'new');
+      setStats(prev => ({
+        ...prev,
+        pendingRegistrations: regCount || 0,
+        newContacts: contactCount || 0,
+      }));
 
       setIsLoading(false);
     };
@@ -324,6 +329,26 @@ const AdminDashboard = () => {
                 <UserCheck className="w-10 h-10 text-secondary mb-3" />
                 <h3 className="font-semibold">Add New Lawyer</h3>
                 <p className="text-sm text-muted-foreground">Register a new lawyer</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/registrations">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <ClipboardList className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Registrations</h3>
+                <p className="text-sm text-muted-foreground">{stats.pendingRegistrations} pending</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/contacts">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <MessageSquare className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Contacts</h3>
+                <p className="text-sm text-muted-foreground">{stats.newContacts} new</p>
               </CardContent>
             </Card>
           </Link>
