@@ -37,6 +37,7 @@ import RTIGenerator from "./pages/tools/RTIGenerator";
 import ForLawyers from "./pages/ForLawyers";
 import LawyerDashboard from "./pages/LawyerDashboard";
 import StudentHub from "./pages/StudentHub";
+import EnterprisePage from "./pages/EnterprisePage";
 import RegisterLawyer from "./pages/RegisterLawyer";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
