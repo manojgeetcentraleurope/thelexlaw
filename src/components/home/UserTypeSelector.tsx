@@ -1,67 +1,98 @@
-import { Link } from 'react-router-dom';
-import { Scale, BookOpen, Building, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
-const userTypes = [
+const personas = [
   {
-    icon: Scale,
-    emoji: '👨‍⚖️',
-    title: 'Practicing Advocate',
-    description: 'Case strategy, bail drafts, court prep, legal research',
-    cta: 'Start Practicing',
-    link: '/chat',
+    emoji: '👤',
+    title: 'Individual / Client',
+    description: 'Get help with legal questions in simple language',
+    target: 'For: General public, individuals with legal issues',
+    cta: 'Get Legal Help →',
+    route: '/chat',
+    bgColor: 'bg-green-100',
+    btnColor: 'bg-green-600 hover:bg-green-700',
+    hoverBorder: 'hover:border-green-500',
   },
   {
-    icon: BookOpen,
+    emoji: '⚖️',
+    title: 'Practicing Lawyer',
+    description: 'Practice arguments, simulate courtroom, strategize cases',
+    target: 'For: Advocates, legal practitioners',
+    cta: 'Enter Practice Arena →',
+    route: '/chat',
+    bgColor: 'bg-blue-100',
+    btnColor: 'bg-blue-600 hover:bg-blue-700',
+    hoverBorder: 'hover:border-blue-500',
+  },
+  {
     emoji: '📚',
     title: 'Law Student',
     description: 'Moot court prep, judgment summaries, exam help',
-    cta: 'Start Learning',
-    link: '/chat',
+    target: 'For: Law school students, exam preparation',
+    cta: 'Start Learning →',
+    route: '/chat',
+    bgColor: 'bg-orange-100',
+    btnColor: 'bg-orange-600 hover:bg-orange-700',
+    hoverBorder: 'hover:border-orange-500',
   },
   {
-    icon: Building,
     emoji: '🏢',
     title: 'Law Firm / Corporate',
     description: 'Team workspace, compliance calendar, bulk research',
-    cta: 'Explore Plans',
-    link: '/pricing',
-  },
-  {
-    icon: User,
-    emoji: '👤',
-    title: 'Individual / Public',
-    description: 'Understand your rights, draft notices, find lawyers',
-    cta: 'Get Help Now',
-    link: '/chat',
+    target: 'For: Law firms, corporate legal teams',
+    cta: 'Explore Plans →',
+    route: '/pricing',
+    bgColor: 'bg-purple-100',
+    btnColor: 'bg-purple-600 hover:bg-purple-700',
+    hoverBorder: 'hover:border-purple-500',
   },
 ];
 
 export const UserTypeSelector = () => {
+  const navigate = useNavigate();
+
   return (
-    <section className="py-16 md:py-24 bg-muted/50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-14">
-          <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Built for <span className="text-secondary">Everyone</span> in the Legal Ecosystem
+    <section className="py-12 md:py-16 bg-background">
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="text-center mb-12">
+          <h2 className="font-bold text-3xl md:text-4xl text-foreground mb-4">
+            Who are you today?
           </h2>
+          <p className="text-lg text-muted-foreground">
+            Choose your role to get started with personalized legal assistance
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {userTypes.map((type, index) => (
-            <div
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {personas.map((persona, index) => (
+            <Card
               key={index}
-              className="legal-card hover:border-secondary/50 transition-all duration-300 hover:shadow-elevated flex flex-col"
+              onClick={() => navigate(persona.route)}
+              className={`p-6 md:p-8 border-2 border-transparent ${persona.hoverBorder} hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 cursor-pointer bg-card active:scale-[0.98] touch-manipulation`}
             >
-              <div className="text-4xl mb-4">{type.emoji}</div>
-              <h3 className="font-serif text-lg font-bold text-foreground mb-2">{type.title}</h3>
-              <p className="text-sm text-muted-foreground mb-6 flex-1">{type.description}</p>
-              <Link to={type.link}>
-                <Button variant="outline" size="sm" className="w-full">
-                  {type.cta}
-                </Button>
-              </Link>
-            </div>
+              <div className={`w-20 h-20 ${persona.bgColor} rounded-2xl flex items-center justify-center mb-4`}>
+                <span className="text-4xl md:text-5xl">{persona.emoji}</span>
+              </div>
+              <h3 className="font-bold text-2xl md:text-3xl text-foreground mb-2">
+                {persona.title}
+              </h3>
+              <p className="text-base md:text-lg text-muted-foreground mb-2">
+                {persona.description}
+              </p>
+              <p className="text-sm text-muted-foreground italic mb-6">
+                {persona.target}
+              </p>
+              <Button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(persona.route);
+                }}
+                className={`w-full py-3 md:py-4 min-h-[48px] ${persona.btnColor} text-white rounded-lg font-medium transition-all duration-300`}
+              >
+                {persona.cta}
+              </Button>
+            </Card>
           ))}
         </div>
       </div>
