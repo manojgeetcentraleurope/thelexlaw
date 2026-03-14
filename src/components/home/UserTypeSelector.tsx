@@ -31,7 +31,7 @@ const personas = [
     description: 'Moot court prep, judgment summaries, exam help',
     target: 'For: Law school students, exam preparation',
     cta: 'Start Learning →',
-    route: '/chat',
+    route: '/student-hub',
     bgColor: 'bg-orange-100',
     btnColor: 'bg-orange-600 hover:bg-orange-700',
     hoverBorder: 'hover:border-orange-500',
