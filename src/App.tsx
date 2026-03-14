@@ -86,6 +86,7 @@ const App = () => (
               
               {/* Info Pages */}
               <Route path="/for-lawyers" element={<ForLawyers />} />
+              <Route path="/lawyer-dashboard" element={<LawyerDashboard />} />
               <Route path="/register-lawyer" element={<RegisterLawyer />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
