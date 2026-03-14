@@ -37,6 +37,7 @@ import RTIGenerator from "./pages/tools/RTIGenerator";
 import ForLawyers from "./pages/ForLawyers";
 import LawyerDashboard from "./pages/LawyerDashboard";
 import StudentHub from "./pages/StudentHub";
+import EnterprisePage from "./pages/EnterprisePage";
 import RegisterLawyer from "./pages/RegisterLawyer";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -89,6 +90,7 @@ const App = () => (
               <Route path="/for-lawyers" element={<ForLawyers />} />
               <Route path="/lawyer-dashboard" element={<LawyerDashboard />} />
               <Route path="/student-hub" element={<StudentHub />} />
+              <Route path="/enterprise" element={<EnterprisePage />} />
               <Route path="/register-lawyer" element={<RegisterLawyer />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />

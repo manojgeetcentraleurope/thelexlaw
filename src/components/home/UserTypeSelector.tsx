@@ -42,7 +42,7 @@ const personas = [
     description: 'Team workspace, compliance calendar, bulk research',
     target: 'For: Law firms, corporate legal teams',
     cta: 'Explore Plans →',
-    route: '/pricing',
+    route: '/enterprise',
     bgColor: 'bg-purple-100',
     btnColor: 'bg-purple-600 hover:bg-purple-700',
     hoverBorder: 'hover:border-purple-500',
