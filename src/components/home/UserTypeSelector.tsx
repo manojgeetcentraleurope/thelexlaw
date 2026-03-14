@@ -20,7 +20,7 @@ const personas = [
     description: 'Practice arguments, simulate courtroom, strategize cases',
     target: 'For: Advocates, legal practitioners',
     cta: 'Enter Practice Arena →',
-    route: '/chat',
+    route: '/lawyer-dashboard',
     bgColor: 'bg-blue-100',
     btnColor: 'bg-blue-600 hover:bg-blue-700',
     hoverBorder: 'hover:border-blue-500',
