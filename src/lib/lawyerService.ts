@@ -44,8 +44,9 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
       );
     }
 
-    // Order by: Premium first, then experience
+    // Order by: priority first, then premium, then experience
     const { data: lawyers, error } = await query
+      .order('priority_order', { ascending: false })
       .order('is_premium', { ascending: false })
       .order('experience_years', { ascending: false })
       .limit(3);
