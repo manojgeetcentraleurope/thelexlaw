@@ -41,6 +41,9 @@ import {
   ChevronRight,
   Download,
   LogOut,
+  ArrowUp,
+  ArrowDown,
+  GraduationCap,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { INDIAN_STATES, SPECIALIZATIONS } from '@/data/lawyerOptions';
