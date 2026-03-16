@@ -60,6 +60,7 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
   } catch (err) {
     console.error('Failed to fetch lawyers:', err);
     return [];
+  }
 }
 
 /**
@@ -86,7 +87,6 @@ export async function fetchMentorLawyers(): Promise<Lawyer[]> {
     console.error('Failed to fetch mentors:', err);
     return [];
   }
-}
 }
 
 /**
