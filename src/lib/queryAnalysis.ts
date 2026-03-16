@@ -171,11 +171,11 @@ export function analyzeLegalQuery(userQuery: string): QueryAnalysis {
 export function shouldShowLawyerRecommendations(analysis: QueryAnalysis): boolean {
   // Show recommendations if:
   // 1. User explicitly asked for a lawyer
-  // 2. Legal area was detected AND it's urgent
+  // 2. Any legal area was detected (always show location-wise lawyers)
   // 3. User mentioned a specific location with legal context
   return (
     analysis.needsReferral ||
-    (analysis.legalArea !== null && analysis.isUrgent) ||
+    analysis.legalArea !== null ||
     (analysis.location !== null && analysis.legalArea !== null)
   );
 }
