@@ -17,6 +17,8 @@ export interface Lawyer {
   profile_image: string | null;
   is_verified: boolean;
   is_premium: boolean;
+  priority_order?: number;
+  is_mentor?: boolean;
 }
 
 /**
