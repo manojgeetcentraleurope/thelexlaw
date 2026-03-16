@@ -174,6 +174,68 @@ const StudentHub = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* Mentor Lawyers Section */}
+        {mentors.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+            className="mt-16"
+          >
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-1.5 rounded-full text-sm font-medium mb-4">
+                <GraduationCap className="w-4 h-4" />
+                Expert Mentors
+              </div>
+              <h2 className="font-bold text-2xl md:text-3xl text-foreground mb-2">
+                Learn from Practicing Advocates
+              </h2>
+              <p className="text-muted-foreground">
+                Get guidance from experienced lawyers who mentor law students
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {mentors.map((mentor) => (
+                <Card key={mentor.id} className="p-5 border bg-card hover:shadow-lg transition-all duration-300">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      {mentor.profile_image ? (
+                        <img src={mentor.profile_image} alt={mentor.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="text-lg font-bold text-primary">{mentor.name.charAt(0)}</span>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-foreground truncate">Adv. {mentor.name}</h3>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {mentor.specializations.slice(0, 2).map((s, i) => (
+                          <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full capitalize">{s}</span>
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{mentor.city}</span>
+                        <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" />{mentor.experience_years} yrs</span>
+                      </div>
+                    </div>
+                  </div>
+                  {mentor.bio && (
+                    <p className="text-xs text-muted-foreground mt-3 line-clamp-2 italic">"{mentor.bio}"</p>
+                  )}
+                  <Button
+                    className="w-full mt-4 gap-1.5 bg-green-600 hover:bg-green-700 text-white"
+                    size="sm"
+                    onClick={() => window.open(generateWhatsAppLink(mentor, 'I am a law student looking for mentorship guidance'), '_blank')}
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    Get Mentorship
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          </motion.div>
+        )}
       </main>
     </motion.div>
   );
