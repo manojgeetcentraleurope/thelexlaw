@@ -2,6 +2,7 @@ import { Scale, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LawyerCard } from './LawyerCard';
+import { FeaturedLawyerCard } from './FeaturedLawyerCard';
 import type { Lawyer } from '@/lib/lawyerService';
 import { getDefaultWhatsAppLink, logReferralEvent } from '@/lib/lawyerService';
 import type { QueryAnalysis } from '@/lib/queryAnalysis';
