@@ -60,7 +60,33 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
   } catch (err) {
     console.error('Failed to fetch lawyers:', err);
     return [];
+}
+
+/**
+ * Fetch lawyers available for student mentorship
+ */
+export async function fetchMentorLawyers(): Promise<Lawyer[]> {
+  try {
+    const { data, error } = await supabase
+      .from('lawyers')
+      .select('*')
+      .eq('is_active', true)
+      .eq('is_verified', true)
+      .eq('is_mentor', true)
+      .order('priority_order', { ascending: false })
+      .order('experience_years', { ascending: false })
+      .limit(3);
+
+    if (error) {
+      console.error('Error fetching mentors:', error);
+      return [];
+    }
+    return (data || []) as Lawyer[];
+  } catch (err) {
+    console.error('Failed to fetch mentors:', err);
+    return [];
   }
+}
 }
 
 /**
