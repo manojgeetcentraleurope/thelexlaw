@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, GraduationCap, MapPin, Briefcase, MessageCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { fetchMentorLawyers, generateWhatsAppLink, type Lawyer } from '@/lib/lawyerService';
 
 const choices = [
   {
