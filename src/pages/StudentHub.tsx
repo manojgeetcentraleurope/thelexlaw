@@ -77,6 +77,11 @@ const cardVariants = {
 
 const StudentHub = () => {
   const navigate = useNavigate();
+  const [mentors, setMentors] = useState<Lawyer[]>([]);
+
+  useEffect(() => {
+    fetchMentorLawyers().then(setMentors);
+  }, []);
 
   return (
     <motion.div
