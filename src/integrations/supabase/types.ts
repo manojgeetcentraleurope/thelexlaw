@@ -347,6 +347,7 @@ export type Database = {
           experience_years: number
           id: string
           is_active: boolean
+          is_mentor: boolean
           is_premium: boolean
           is_verified: boolean
           languages: string[] | null
@@ -359,6 +360,7 @@ export type Database = {
           premium_end_date: string | null
           premium_plan: string | null
           premium_start_date: string | null
+          priority_order: number
           profile_image: string | null
           profile_views: number
           specializations: string[]
@@ -380,6 +382,7 @@ export type Database = {
           experience_years?: number
           id?: string
           is_active?: boolean
+          is_mentor?: boolean
           is_premium?: boolean
           is_verified?: boolean
           languages?: string[] | null
@@ -392,6 +395,7 @@ export type Database = {
           premium_end_date?: string | null
           premium_plan?: string | null
           premium_start_date?: string | null
+          priority_order?: number
           profile_image?: string | null
           profile_views?: number
           specializations?: string[]
@@ -413,6 +417,7 @@ export type Database = {
           experience_years?: number
           id?: string
           is_active?: boolean
+          is_mentor?: boolean
           is_premium?: boolean
           is_verified?: boolean
           languages?: string[] | null
@@ -425,6 +430,7 @@ export type Database = {
           premium_end_date?: string | null
           premium_plan?: string | null
           premium_start_date?: string | null
+          priority_order?: number
           profile_image?: string | null
           profile_views?: number
           specializations?: string[]

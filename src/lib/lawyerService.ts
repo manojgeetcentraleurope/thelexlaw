@@ -17,6 +17,8 @@ export interface Lawyer {
   profile_image: string | null;
   is_verified: boolean;
   is_premium: boolean;
+  priority_order?: number;
+  is_mentor?: boolean;
 }
 
 /**
@@ -42,8 +44,9 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
       );
     }
 
-    // Order by: Premium first, then experience
+    // Order by: priority first, then premium, then experience
     const { data: lawyers, error } = await query
+      .order('priority_order', { ascending: false })
       .order('is_premium', { ascending: false })
       .order('experience_years', { ascending: false })
       .limit(3);
@@ -56,6 +59,32 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
     return (lawyers || []) as Lawyer[];
   } catch (err) {
     console.error('Failed to fetch lawyers:', err);
+    return [];
+  }
+}
+
+/**
+ * Fetch lawyers available for student mentorship
+ */
+export async function fetchMentorLawyers(): Promise<Lawyer[]> {
+  try {
+    const { data, error } = await supabase
+      .from('lawyers')
+      .select('*')
+      .eq('is_active', true)
+      .eq('is_verified', true)
+      .eq('is_mentor', true)
+      .order('priority_order', { ascending: false })
+      .order('experience_years', { ascending: false })
+      .limit(3);
+
+    if (error) {
+      console.error('Error fetching mentors:', error);
+      return [];
+    }
+    return (data || []) as Lawyer[];
+  } catch (err) {
+    console.error('Failed to fetch mentors:', err);
     return [];
   }
 }

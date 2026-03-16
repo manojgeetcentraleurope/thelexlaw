@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table,
@@ -40,6 +41,9 @@ import {
   ChevronRight,
   Download,
   LogOut,
+  ArrowUp,
+  ArrowDown,
+  GraduationCap,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { INDIAN_STATES, SPECIALIZATIONS } from '@/data/lawyerOptions';
@@ -375,7 +379,7 @@ const LawyersList = () => {
                   <TableHead>Lawyer</TableHead>
                   <TableHead>Specialization</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead>Experience</TableHead>
+                  <TableHead>Priority</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -425,7 +429,47 @@ const LawyersList = () => {
                       <TableCell>
                         {lawyer.city}, {lawyer.state}
                       </TableCell>
-                      <TableCell>{lawyer.experience_years} yrs</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <span className="text-sm font-medium w-6 text-center">{(lawyer as any).priority_order || 0}</span>
+                          <div className="flex flex-col">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-5 w-5"
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                await supabase.from('lawyers').update({ priority_order: ((lawyer as any).priority_order || 0) + 1 }).eq('id', lawyer.id);
+                                loadLawyers();
+                              }}
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-5 w-5"
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                await supabase.from('lawyers').update({ priority_order: Math.max(0, ((lawyer as any).priority_order || 0) - 1) }).eq('id', lawyer.id);
+                                loadLawyers();
+                              }}
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </Button>
+                          </div>
+                          <div className="ml-2 flex items-center gap-1">
+                            <Switch
+                              checked={(lawyer as any).is_mentor || false}
+                              onCheckedChange={async (checked) => {
+                                await supabase.from('lawyers').update({ is_mentor: checked }).eq('id', lawyer.id);
+                                loadLawyers();
+                              }}
+                            />
+                            <GraduationCap className={`w-3.5 h-3.5 ${(lawyer as any).is_mentor ? 'text-blue-500' : 'text-muted-foreground/40'}`} />
+                          </div>
+                        </div>
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {lawyer.is_verified ? (
