@@ -379,7 +379,7 @@ const LawyersList = () => {
                   <TableHead>Lawyer</TableHead>
                   <TableHead>Specialization</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead>Experience</TableHead>
+                  <TableHead>Priority</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
