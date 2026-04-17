@@ -25,38 +25,60 @@ export interface Lawyer {
  * Fetch matching lawyers based on query analysis
  */
 export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Lawyer[]> {
-  try {
-    let query = supabase
+  const baseSelect = () =>
+    supabase
       .from('lawyers')
       .select('*')
       .eq('is_verified', true)
       .eq('is_active', true);
 
-    // Filter by specialization if legal area detected
-    if (analysis.legalArea) {
-      query = query.contains('specializations', [analysis.legalArea]);
-    }
-
-    // Filter by location if mentioned
-    if (analysis.location) {
-      query = query.or(
-        `city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`
-      );
-    }
-
-    // Order by: priority first, then premium, then experience
-    const { data: lawyers, error } = await query
+  const orderAndLimit = (q: ReturnType<typeof baseSelect>) =>
+    q
       .order('priority_order', { ascending: false })
       .order('is_premium', { ascending: false })
       .order('experience_years', { ascending: false })
       .limit(3);
 
+  const run = async (q: ReturnType<typeof baseSelect>): Promise<Lawyer[]> => {
+    const { data, error } = await orderAndLimit(q);
     if (error) {
       console.error('Error fetching lawyers:', error);
       return [];
     }
+    return (data || []) as Lawyer[];
+  };
 
-    return (lawyers || []) as Lawyer[];
+  try {
+    // Tier 1: specialization + location (most specific)
+    if (analysis.legalArea && analysis.location) {
+      const tier1 = await run(
+        baseSelect()
+          .contains('specializations', [analysis.legalArea])
+          .or(`city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`)
+      );
+      if (tier1.length > 0) return tier1;
+    }
+
+    // Tier 2: location only (any specialization in user's city/state)
+    if (analysis.location) {
+      const tier2 = await run(
+        baseSelect().or(
+          `city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`
+        )
+      );
+      if (tier2.length > 0) return tier2;
+    }
+
+    // Tier 3: specialization only
+    if (analysis.legalArea) {
+      const tier3 = await run(
+        baseSelect().contains('specializations', [analysis.legalArea])
+      );
+      if (tier3.length > 0) return tier3;
+    }
+
+    // Tier 4: any verified lawyers (so something always shows for legal queries)
+    return await run(baseSelect());
   } catch (err) {
     console.error('Failed to fetch lawyers:', err);
     return [];
