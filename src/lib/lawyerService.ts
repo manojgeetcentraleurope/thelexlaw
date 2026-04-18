@@ -1,6 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { QueryAnalysis } from "./queryAnalysis";
 
+export type MatchTier = 'area_location' | 'location' | 'area' | 'any' | 'none';
+
+export interface LawyerMatchResult {
+  lawyers: Lawyer[];
+  tier: MatchTier;
+}
+
 export interface Lawyer {
   id: string;
   name: string;
@@ -22,9 +29,11 @@ export interface Lawyer {
 }
 
 /**
- * Fetch matching lawyers based on query analysis
+ * Fetch matching lawyers based on query analysis.
+ * Returns the lawyers along with the tier that produced the match,
+ * so the UI can communicate why these results were chosen.
  */
-export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Lawyer[]> {
+export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<LawyerMatchResult> {
   const baseSelect = () =>
     supabase
       .from('lawyers')
@@ -56,7 +65,7 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
           .contains('specializations', [analysis.legalArea])
           .or(`city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`)
       );
-      if (tier1.length > 0) return tier1;
+      if (tier1.length > 0) return { lawyers: tier1, tier: 'area_location' };
     }
 
     // Tier 2: location only (any specialization in user's city/state)
@@ -66,7 +75,7 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
           `city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`
         )
       );
-      if (tier2.length > 0) return tier2;
+      if (tier2.length > 0) return { lawyers: tier2, tier: 'location' };
     }
 
     // Tier 3: specialization only
@@ -74,14 +83,48 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
       const tier3 = await run(
         baseSelect().contains('specializations', [analysis.legalArea])
       );
-      if (tier3.length > 0) return tier3;
+      if (tier3.length > 0) return { lawyers: tier3, tier: 'area' };
     }
 
     // Tier 4: any verified lawyers (so something always shows for legal queries)
-    return await run(baseSelect());
+    const any = await run(baseSelect());
+    return { lawyers: any, tier: any.length > 0 ? 'any' : 'none' };
   } catch (err) {
     console.error('Failed to fetch lawyers:', err);
-    return [];
+    return { lawyers: [], tier: 'none' };
+  }
+}
+
+/**
+ * Build a human-friendly label explaining why these lawyers were recommended.
+ * Returns null when no contextual label is needed (exact match or no results).
+ */
+export function getMatchTierLabel(
+  tier: MatchTier,
+  analysis: QueryAnalysis
+): string | null {
+  const area = analysis.legalArea;
+  const location = analysis.location;
+  const areaText = area ? `top ${area} lawyers` : 'top lawyers';
+
+  switch (tier) {
+    case 'area_location':
+      return null; // exact match — no disclaimer needed
+    case 'location':
+      return area
+        ? `No verified ${area} specialist in ${location} yet — showing top lawyers in ${location}.`
+        : null;
+    case 'area':
+      return location
+        ? `No exact match in ${location} — showing ${areaText} nationwide.`
+        : null;
+    case 'any':
+      return area || location
+        ? `Showing top verified lawyers — refine your query for more specific matches.`
+        : null;
+    case 'none':
+    default:
+      return null;
   }
 }
 

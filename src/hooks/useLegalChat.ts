@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { analyzeLegalQuery, shouldShowLawyerRecommendations, type QueryAnalysis } from '@/lib/queryAnalysis';
-import { fetchMatchingLawyers, logReferralEvent, type Lawyer } from '@/lib/lawyerService';
+import { fetchMatchingLawyers, logReferralEvent, type Lawyer, type MatchTier, type LawyerMatchResult } from '@/lib/lawyerService';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
@@ -8,6 +8,7 @@ export interface LawyerRecommendation {
   lawyers: Lawyer[];
   analysis: QueryAnalysis;
   query: string;
+  tier: MatchTier;
 }
 
 export interface Message {
@@ -46,7 +47,7 @@ export const useLegalChat = () => {
     const showRecommendations = shouldShowLawyerRecommendations(analysis);
     
     // Fetch lawyers in parallel with AI response if needed
-    let lawyersPromise: Promise<Lawyer[]> | null = null;
+    let lawyersPromise: Promise<LawyerMatchResult> | null = null;
     if (showRecommendations) {
       lawyersPromise = fetchMatchingLawyers(analysis);
     }
@@ -153,17 +154,18 @@ export const useLegalChat = () => {
 
       // Add lawyer recommendations after streaming is complete
       if (lawyersPromise) {
-        const lawyers = await lawyersPromise;
+        const { lawyers, tier } = await lawyersPromise;
         if (lawyers.length > 0 || showRecommendations) {
           const recommendation: LawyerRecommendation = {
             lawyers,
             analysis,
-            query: content
+            query: content,
+            tier,
           };
-          
+
           // Update the message with recommendations
-          setMessages(prev => prev.map(m => 
-            m.id === assistantId 
+          setMessages(prev => prev.map(m =>
+            m.id === assistantId
               ? { ...m, lawyerRecommendation: recommendation }
               : m
           ));

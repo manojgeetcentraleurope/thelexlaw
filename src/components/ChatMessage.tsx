@@ -55,6 +55,7 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
             lawyers={message.lawyerRecommendation.lawyers}
             userQuery={message.lawyerRecommendation.query}
             analysis={message.lawyerRecommendation.analysis}
+            tier={message.lawyerRecommendation.tier}
           />
         )}
 
