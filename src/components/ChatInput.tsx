@@ -3,6 +3,7 @@ import { Send, Paperclip, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ModeSelector, ChatMode } from './ModeSelector';
+import { getPersonaConfig, type Persona } from '@/config/personas';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -13,28 +14,26 @@ interface ChatInputProps {
   onClearDocument?: () => void;
   selectedMode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
+  persona?: Persona;
 }
 
-const placeholders: Record<ChatMode, string> = {
-  beginner: "Describe your case in any way you can... (e.g., 'My client got a cheating case, I have the FIR, what do I do?')",
-  practice: "Enter case facts to simulate courtroom debate... (e.g., 'My client is accused under Section 420 IPC for cheating')",
-  strategy: "Describe your case for strategic analysis... (e.g., 'What's the best defense for a property dispute case?')",
-  quiz: "Ask to test your knowledge... (e.g., 'Quiz me on CrPC provisions for bail')",
-};
-
-export const ChatInput = ({ 
-  onSend, 
-  isLoading, 
+export const ChatInput = ({
+  onSend,
+  isLoading,
   onFileUpload,
   hasDocument,
   documentName,
   onClearDocument,
   selectedMode,
   onModeChange,
+  persona = 'client',
 }: ChatInputProps) => {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const config = getPersonaConfig(persona);
+  const showModeSelector = config.modes.length > 0;
+  const placeholder = config.placeholders[selectedMode] ?? config.defaultPlaceholder;
 
   const handleSubmit = () => {
     if (input.trim() && !isLoading) {
@@ -61,7 +60,6 @@ export const ChatInput = ({
       console.error('Failed to read file:', err);
     }
 
-    // Reset file input
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -78,16 +76,18 @@ export const ChatInput = ({
 
   return (
     <div className="border-t bg-card/80 backdrop-blur-sm p-4">
-      {/* Mode Selector */}
-      <div className="flex items-center justify-between mb-3">
-        <ModeSelector selectedMode={selectedMode} onModeChange={onModeChange} />
-      </div>
+      {/* Mode Selector — hidden for personas with no modes (client, firm has minimal) */}
+      {showModeSelector && (
+        <div className="flex items-center justify-between mb-3">
+          <ModeSelector selectedMode={selectedMode} onModeChange={onModeChange} availableModes={config.modes} />
+        </div>
+      )}
 
       {hasDocument && (
         <div className="mb-3 flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 rounded-lg px-3 py-2">
           <Paperclip className="w-4 h-4 text-secondary" />
           <span className="flex-1 truncate">Reference: {documentName}</span>
-          <button 
+          <button
             onClick={onClearDocument}
             className="p-1 hover:bg-muted rounded transition-colors"
           >
@@ -95,7 +95,7 @@ export const ChatInput = ({
           </button>
         </div>
       )}
-      
+
       <div className="flex gap-3 items-end">
         <input
           ref={fileInputRef}
@@ -104,7 +104,7 @@ export const ChatInput = ({
           onChange={handleFileChange}
           className="hidden"
         />
-        
+
         <Button
           variant="outline"
           size="icon"
@@ -122,7 +122,7 @@ export const ChatInput = ({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={placeholders[selectedMode]}
+            placeholder={placeholder}
             className="min-h-[44px] max-h-[150px] resize-none pr-4 py-3"
             disabled={isLoading}
             rows={1}
@@ -138,9 +138,9 @@ export const ChatInput = ({
           <Send className="w-4 h-4" />
         </Button>
       </div>
-      
+
       <p className="text-xs text-muted-foreground mt-2 text-center">
-        LexMentor AI helps you practice and prepare. Always verify with primary sources.
+        {config.inputFooter}
       </p>
     </div>
   );

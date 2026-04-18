@@ -9,7 +9,7 @@ const personas = [
     description: 'Get help with legal questions in simple language',
     target: 'For: General public, individuals with legal issues',
     cta: 'Get Legal Help →',
-    route: '/chat',
+    route: '/chat?as=client',
     bgColor: 'bg-green-100',
     btnColor: 'bg-green-600 hover:bg-green-700',
     hoverBorder: 'hover:border-green-500',

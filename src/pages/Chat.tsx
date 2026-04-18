@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLegalChat } from '@/hooks/useLegalChat';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -8,24 +9,29 @@ import { useToast } from '@/hooks/use-toast';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
 import { MessageSquarePlus, Sparkles, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { usePersona } from '@/hooks/usePersona';
+import { getPersonaConfig } from '@/config/personas';
+import type { ChatMode } from '@/components/ModeSelector';
 
-const QUICK_PROMPTS = [
-  "Help me with a cheque bounce case",
-  "What are my rights as a tenant?",
-  "How do I file for divorce?",
-  "Explain anticipatory bail",
-  "My employer hasn't paid salary",
-  "What to do after receiving an FIR?",
-  "How to file a consumer complaint?",
-  "What is Section 498A IPC?",
-];
+const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz'];
 
 const Chat = () => {
-  const { 
+  const { persona } = usePersona();
+  const [searchParams] = useSearchParams();
+  const config = getPersonaConfig(persona);
+
+  // Read mode from URL on first mount; only honor it if the persona allows that mode
+  const urlMode = searchParams.get('mode');
+  const initialMode: ChatMode | undefined =
+    urlMode && (VALID_MODES as string[]).includes(urlMode) && config.modes.includes(urlMode as ChatMode)
+      ? (urlMode as ChatMode)
+      : undefined;
+
+  const {
     messages, isLoading, error, sendMessage, clearChat,
     documentContext, uploadDocument, clearDocument, chatMode, setChatMode,
-  } = useLegalChat();
-  
+  } = useLegalChat(persona, initialMode);
+
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [documentName, setDocumentName] = useState('');
@@ -37,20 +43,20 @@ const Chat = () => {
 
   useEffect(() => {
     if (error) {
-      toast({ title: "Error", description: error, variant: "destructive" });
+      toast({ title: 'Error', description: error, variant: 'destructive' });
     }
   }, [error, toast]);
 
   const handleFileUpload = (content: string, filename: string) => {
     uploadDocument(content);
     setDocumentName(filename);
-    toast({ title: "Document Loaded", description: `"${filename}" is now available as a reference.` });
+    toast({ title: 'Document Loaded', description: `"${filename}" is now available as a reference.` });
   };
 
   const handleClearDocument = () => {
     clearDocument();
     setDocumentName('');
-    toast({ title: "Document Removed", description: "Reference document has been cleared." });
+    toast({ title: 'Document Removed', description: 'Reference document has been cleared.' });
   };
 
   return (
@@ -59,8 +65,11 @@ const Chat = () => {
         {/* Sidebar - Desktop */}
         <div className={`hidden md:flex flex-col border-r bg-card/50 transition-all duration-300 ${sidebarOpen ? 'w-72' : 'w-0 overflow-hidden'}`}>
           <div className="p-4 border-b flex items-center justify-between">
-            <h3 className="font-serif font-bold text-sm">AI Legal Chat</h3>
-            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSidebarOpen(false)}>
+            <div className="min-w-0">
+              <h3 className="font-serif font-bold text-sm truncate">{config.brandTitle}</h3>
+              <p className="text-xs text-muted-foreground truncate">{config.brandSubtitle}</p>
+            </div>
+            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={() => setSidebarOpen(false)}>
               <PanelLeftClose className="w-4 h-4" />
             </Button>
           </div>
@@ -71,12 +80,12 @@ const Chat = () => {
             </Button>
           </div>
 
-          <div className="px-3 pb-2">
+          <div className="px-3 pb-2 overflow-y-auto">
             <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
               <Sparkles className="w-3 h-3" /> Quick Prompts
             </p>
             <div className="space-y-1">
-              {QUICK_PROMPTS.map((prompt) => (
+              {config.quickPrompts.map((prompt) => (
                 <button
                   key={prompt}
                   onClick={() => sendMessage(prompt)}
@@ -103,7 +112,7 @@ const Chat = () => {
 
           <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col">
             {messages.length === 0 ? (
-              <WelcomeScreen onExampleClick={sendMessage} />
+              <WelcomeScreen onExampleClick={sendMessage} persona={persona} />
             ) : (
               <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
                 {messages.map((message) => (
@@ -115,9 +124,9 @@ const Chat = () => {
                 <div ref={messagesEndRef} />
               </div>
             )}
-            
-            <ChatInput 
-              onSend={sendMessage} 
+
+            <ChatInput
+              onSend={sendMessage}
               isLoading={isLoading}
               onFileUpload={handleFileUpload}
               hasDocument={!!documentContext}
@@ -125,6 +134,7 @@ const Chat = () => {
               onClearDocument={handleClearDocument}
               selectedMode={chatMode}
               onModeChange={setChatMode}
+              persona={persona}
             />
           </div>
         </div>

@@ -1,6 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { analyzeLegalQuery, shouldShowLawyerRecommendations, type QueryAnalysis } from '@/lib/queryAnalysis';
 import { fetchMatchingLawyers, logReferralEvent, type Lawyer, type MatchTier, type LawyerMatchResult } from '@/lib/lawyerService';
+import { getPersonaConfig, type Persona } from '@/config/personas';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
@@ -21,12 +22,21 @@ export interface Message {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/legal-chat`;
 
-export const useLegalChat = () => {
+export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [documentContext, setDocumentContext] = useState<string | null>(null);
-  const [chatMode, setChatMode] = useState<ChatMode>('beginner');
+  const personaDefaultMode = getPersonaConfig(persona).defaultMode;
+  const [chatMode, setChatMode] = useState<ChatMode>(initialMode ?? personaDefaultMode);
+
+  // When persona changes, reset to that persona's default mode (unless an initialMode override is supplied)
+  useEffect(() => {
+    if (!initialMode) {
+      setChatMode(getPersonaConfig(persona).defaultMode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persona]);
 
   const generateId = () => Math.random().toString(36).substring(2, 15);
 
@@ -44,8 +54,9 @@ export const useLegalChat = () => {
 
     // Analyze query for lawyer recommendations (fast, <50ms)
     const analysis = analyzeLegalQuery(content);
-    const showRecommendations = shouldShowLawyerRecommendations(analysis);
-    
+    const personaAllowsRecs = getPersonaConfig(persona).showLawyerRecommendations;
+    const showRecommendations = personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
+
     // Fetch lawyers in parallel with AI response if needed
     let lawyersPromise: Promise<LawyerMatchResult> | null = null;
     if (showRecommendations) {
@@ -90,10 +101,11 @@ export const useLegalChat = () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           messages: apiMessages,
           documentContext,
           mode: chatMode,
+          persona,
         }),
       });
 
@@ -187,7 +199,7 @@ export const useLegalChat = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext, chatMode]);
+  }, [messages, documentContext, chatMode, persona]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
