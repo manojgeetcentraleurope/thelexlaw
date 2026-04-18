@@ -1,24 +1,27 @@
-import { Scale, Users } from 'lucide-react';
+import { Scale, Users, Info } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { LawyerCard } from './LawyerCard';
 import { FeaturedLawyerCard } from './FeaturedLawyerCard';
-import type { Lawyer } from '@/lib/lawyerService';
-import { getDefaultWhatsAppLink, logReferralEvent } from '@/lib/lawyerService';
+import type { Lawyer, MatchTier } from '@/lib/lawyerService';
+import { getDefaultWhatsAppLink, getMatchTierLabel, logReferralEvent } from '@/lib/lawyerService';
 import type { QueryAnalysis } from '@/lib/queryAnalysis';
 
 interface LawyerRecommendationsProps {
   lawyers: Lawyer[];
   userQuery: string;
   analysis: QueryAnalysis;
+  tier?: MatchTier;
 }
 
-export const LawyerRecommendations = ({ 
-  lawyers, 
+export const LawyerRecommendations = ({
+  lawyers,
   userQuery,
-  analysis 
+  analysis,
+  tier,
 }: LawyerRecommendationsProps) => {
   const hasPremiumLawyer = lawyers.some(l => l.is_premium);
+  const tierLabel = tier ? getMatchTierLabel(tier, analysis) : null;
 
   const handleContactClick = (lawyer: Lawyer) => {
     logReferralEvent(lawyer.id, 'whatsapp_click', userQuery, analysis);
@@ -31,12 +34,19 @@ export const LawyerRecommendations = ({
 
     return (
       <div className="mt-4 pt-4 border-t border-border">
-        <div className="flex items-center gap-2 mb-3">
+        <div className="flex items-center gap-2 mb-2">
           <Scale className="w-4 h-4 text-primary" />
           <h4 className="font-semibold text-foreground">
             {premiumLawyers.length > 0 ? '💼 Recommended Specialist' : 'Expert Lawyers for Your Case'}
           </h4>
         </div>
+
+        {tierLabel && (
+          <div className="flex items-start gap-2 mb-3 px-3 py-2 rounded-md bg-muted/60 border border-border/60">
+            <Info className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+            <p className="text-xs text-muted-foreground leading-relaxed">{tierLabel}</p>
+          </div>
+        )}
         
         {/* Featured cards for premium lawyers */}
         {premiumLawyers.length > 0 && (
