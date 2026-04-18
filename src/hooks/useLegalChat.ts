@@ -54,8 +54,9 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
 
     // Analyze query for lawyer recommendations (fast, <50ms)
     const analysis = analyzeLegalQuery(content);
-    const showRecommendations = shouldShowLawyerRecommendations(analysis);
-    
+    const personaAllowsRecs = getPersonaConfig(persona).showLawyerRecommendations;
+    const showRecommendations = personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
+
     // Fetch lawyers in parallel with AI response if needed
     let lawyersPromise: Promise<LawyerMatchResult> | null = null;
     if (showRecommendations) {
@@ -100,10 +101,11 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
           'Content-Type': 'application/json',
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           messages: apiMessages,
           documentContext,
           mode: chatMode,
+          persona,
         }),
       });
 
