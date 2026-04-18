@@ -199,7 +199,7 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext, chatMode]);
+  }, [messages, documentContext, chatMode, persona]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
