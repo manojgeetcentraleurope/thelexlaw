@@ -5,10 +5,12 @@ import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { TypingIndicator } from '@/components/TypingIndicator';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
+import { ChatHistorySidebar } from '@/components/ChatHistorySidebar';
+import { MobilePromptDrawer } from '@/components/MobilePromptDrawer';
 import { useToast } from '@/hooks/use-toast';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
-import { MessageSquarePlus, Sparkles, PanelLeftClose, PanelLeft } from 'lucide-react';
+import { MessageSquarePlus, Sparkles, PanelLeftClose, PanelLeft, History } from 'lucide-react';
 import { usePersona } from '@/hooks/usePersona';
 import { getPersonaConfig } from '@/config/personas';
 import type { ChatMode } from '@/components/ModeSelector';
@@ -20,7 +22,6 @@ const Chat = () => {
   const [searchParams] = useSearchParams();
   const config = getPersonaConfig(persona);
 
-  // Read mode from URL on first mount; only honor it if the persona allows that mode
   const urlMode = searchParams.get('mode');
   const initialMode: ChatMode | undefined =
     urlMode && (VALID_MODES as string[]).includes(urlMode) && config.modes.includes(urlMode as ChatMode)
@@ -30,6 +31,7 @@ const Chat = () => {
   const {
     messages, isLoading, error, sendMessage, clearChat,
     documentContext, uploadDocument, clearDocument, chatMode, setChatMode,
+    activeSessionId, loadSession, historyVersion,
   } = useLegalChat(persona, initialMode);
 
   const { toast } = useToast();
@@ -80,21 +82,34 @@ const Chat = () => {
             </Button>
           </div>
 
-          <div className="px-3 pb-2 overflow-y-auto">
-            <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Quick Prompts
-            </p>
-            <div className="space-y-1">
-              {config.quickPrompts.map((prompt) => (
-                <button
-                  key={prompt}
-                  onClick={() => sendMessage(prompt)}
-                  disabled={isLoading}
-                  className="w-full text-left text-xs px-3 py-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground disabled:opacity-50"
-                >
-                  {prompt}
-                </button>
-              ))}
+          <div className="px-3 pb-2 overflow-y-auto flex-1 space-y-4">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> Quick Prompts
+              </p>
+              <div className="space-y-1">
+                {config.quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt}
+                    onClick={() => sendMessage(prompt)}
+                    disabled={isLoading}
+                    className="w-full text-left text-xs px-3 py-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground disabled:opacity-50"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+                <History className="w-3 h-3" /> Recent Chats
+              </p>
+              <ChatHistorySidebar
+                activeSessionId={activeSessionId}
+                onSelectSession={(id) => id ? loadSession(id) : clearChat()}
+                refreshKey={historyVersion}
+              />
             </div>
           </div>
         </div>
@@ -124,6 +139,24 @@ const Chat = () => {
                 <div ref={messagesEndRef} />
               </div>
             )}
+
+            {/* Mobile actions row above input */}
+            <div className="md:hidden flex items-center gap-2 px-4 pt-2">
+              <MobilePromptDrawer
+                prompts={config.quickPrompts}
+                onSelect={sendMessage}
+                disabled={isLoading}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs h-8"
+                onClick={clearChat}
+              >
+                <MessageSquarePlus className="w-3.5 h-3.5" />
+                New
+              </Button>
+            </div>
 
             <ChatInput
               onSend={sendMessage}

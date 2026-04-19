@@ -1,7 +1,12 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { analyzeLegalQuery, shouldShowLawyerRecommendations, type QueryAnalysis } from '@/lib/queryAnalysis';
 import { fetchMatchingLawyers, logReferralEvent, type Lawyer, type MatchTier, type LawyerMatchResult } from '@/lib/lawyerService';
 import { getPersonaConfig, type Persona } from '@/config/personas';
+import {
+  createChatSession,
+  saveChatMessage,
+  loadChatSessionMessages,
+} from '@/lib/chatHistory';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
@@ -29,6 +34,9 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
   const [documentContext, setDocumentContext] = useState<string | null>(null);
   const personaDefaultMode = getPersonaConfig(persona).defaultMode;
   const [chatMode, setChatMode] = useState<ChatMode>(initialMode ?? personaDefaultMode);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const shownLegalAreasRef = useRef<Set<string>>(new Set());
 
   // When persona changes, reset to that persona's default mode (unless an initialMode override is supplied)
   useEffect(() => {
@@ -52,10 +60,29 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     setIsLoading(true);
     setError(null);
 
+    // Create or reuse a chat session for persistence
+    let sessionId = activeSessionId;
+    if (!sessionId) {
+      sessionId = await createChatSession(persona, chatMode, content);
+      if (sessionId) {
+        setActiveSessionId(sessionId);
+        setHistoryVersion(v => v + 1);
+      }
+    }
+    if (sessionId) {
+      // fire-and-forget — persistence shouldn't block UX
+      saveChatMessage(sessionId, 'user', content).catch(() => {});
+    }
+
     // Analyze query for lawyer recommendations (fast, <50ms)
     const analysis = analyzeLegalQuery(content);
     const personaAllowsRecs = getPersonaConfig(persona).showLawyerRecommendations;
-    const showRecommendations = personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
+    const baseShould = personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
+
+    // De-duplicate: only show one lawyer card per legalArea per session
+    const areaKey = analysis.legalArea ?? '__generic__';
+    const alreadyShown = shownLegalAreasRef.current.has(areaKey);
+    const showRecommendations = baseShould && !alreadyShown;
 
     // Fetch lawyers in parallel with AI response if needed
     let lawyersPromise: Promise<LawyerMatchResult> | null = null;
@@ -138,8 +165,8 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
 
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) updateAssistant(content);
+            const cnt = parsed.choices?.[0]?.delta?.content;
+            if (cnt) updateAssistant(cnt);
           } catch {
             buffer = line + '\n' + buffer;
             break;
@@ -158,8 +185,8 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
           if (jsonStr === '[DONE]') continue;
           try {
             const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) updateAssistant(content);
+            const cnt = parsed.choices?.[0]?.delta?.content;
+            if (cnt) updateAssistant(cnt);
           } catch { /* ignore */ }
         }
       }
@@ -174,6 +201,8 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
             query: content,
             tier,
           };
+
+          shownLegalAreasRef.current.add(areaKey);
 
           // Update the message with recommendations
           setMessages(prev => prev.map(m =>
@@ -191,6 +220,11 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
         }
       }
 
+      // Persist assistant message
+      if (sessionId && assistantContent) {
+        saveChatMessage(sessionId, 'assistant', assistantContent).catch(() => {});
+      }
+
     } catch (err) {
       console.error('Chat error:', err);
       setError(err instanceof Error ? err.message : 'Failed to send message');
@@ -199,12 +233,33 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext, chatMode, persona]);
+  }, [messages, documentContext, chatMode, persona, activeSessionId]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
     setError(null);
+    setActiveSessionId(null);
+    shownLegalAreasRef.current = new Set();
   }, []);
+
+  const loadSession = useCallback(async (sessionId: string) => {
+    if (!sessionId) {
+      clearChat();
+      return;
+    }
+    setIsLoading(true);
+    const rows = await loadChatSessionMessages(sessionId);
+    const loaded: Message[] = rows.map(r => ({
+      id: r.id,
+      role: r.role,
+      content: r.content,
+      timestamp: new Date(r.created_at),
+    }));
+    setMessages(loaded);
+    setActiveSessionId(sessionId);
+    shownLegalAreasRef.current = new Set();
+    setIsLoading(false);
+  }, [clearChat]);
 
   const uploadDocument = useCallback((content: string) => {
     setDocumentContext(content);
@@ -225,5 +280,8 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     clearDocument,
     chatMode,
     setChatMode,
+    activeSessionId,
+    loadSession,
+    historyVersion,
   };
 };

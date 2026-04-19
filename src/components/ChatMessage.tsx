@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { User, Scale, ThumbsUp, ThumbsDown, Copy, Check } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import type { Message } from '@/hooks/useLegalChat';
 import { LawyerRecommendations } from './LawyerRecommendations';
 import { Button } from '@/components/ui/button';
@@ -19,24 +21,6 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const formatContent = (content: string) => {
-    if (isUser) return content;
-    return content.split('\n').map((line, i) => {
-      if (line.startsWith('### ')) return <h4 key={i} className="font-serif font-bold text-foreground mt-4 mb-2 text-base">{line.slice(4)}</h4>;
-      if (line.startsWith('## ')) return <h3 key={i} className="font-serif font-bold text-foreground mt-5 mb-2 text-lg">{line.slice(3)}</h3>;
-      if (line.startsWith('# ')) return <h2 key={i} className="font-serif font-bold text-foreground mt-6 mb-3 text-xl">{line.slice(2)}</h2>;
-      if (line.includes('**')) {
-        const parts = line.split(/\*\*(.+?)\*\*/g);
-        return <p key={i} className="mb-2 leading-relaxed">{parts.map((part, j) => j % 2 === 1 ? <strong key={j} className="font-semibold text-foreground">{part}</strong> : part)}</p>;
-      }
-      if (line.startsWith('- ') || line.startsWith('• ')) return <li key={i} className="ml-4 mb-1 list-disc list-inside text-muted-foreground">{line.slice(2)}</li>;
-      const numberedMatch = line.match(/^(\d+)\.\s(.+)/);
-      if (numberedMatch) return <li key={i} className="ml-4 mb-1 list-decimal list-inside text-muted-foreground">{numberedMatch[2]}</li>;
-      if (line.trim() === '') return <div key={i} className="h-2" />;
-      return <p key={i} className="mb-2 leading-relaxed">{line}</p>;
-    });
-  };
-
   return (
     <div className={`flex gap-3 animate-fade-in ${isUser ? 'justify-end' : 'justify-start'}`}>
       {!isUser && (
@@ -46,9 +30,15 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
       )}
       
       <div className={`max-w-[80%] ${isUser ? 'chat-bubble-user' : 'chat-bubble-assistant'}`}>
-        <div className={isUser ? '' : 'prose prose-sm max-w-none'}>
-          {formatContent(message.content)}
-        </div>
+        {isUser ? (
+          <div className="whitespace-pre-wrap">{message.content}</div>
+        ) : (
+          <div className="prose prose-sm max-w-none prose-headings:font-serif prose-headings:text-foreground prose-p:text-foreground prose-p:leading-relaxed prose-strong:text-foreground prose-strong:font-semibold prose-li:text-foreground prose-a:text-primary prose-a:underline prose-code:text-foreground prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none prose-table:text-sm prose-th:bg-muted prose-th:text-foreground prose-th:font-semibold prose-td:border prose-th:border prose-th:p-2 prose-td:p-2">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
         
         {!isUser && message.lawyerRecommendation && (
           <LawyerRecommendations
