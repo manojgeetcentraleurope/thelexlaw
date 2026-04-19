@@ -6,6 +6,7 @@ import { FeaturedLawyerCard } from './FeaturedLawyerCard';
 import type { Lawyer, MatchTier } from '@/lib/lawyerService';
 import { getDefaultWhatsAppLink, getMatchTierLabel, logReferralEvent } from '@/lib/lawyerService';
 import type { QueryAnalysis } from '@/lib/queryAnalysis';
+import { logKpiEvent } from '@/lib/kpi';
 
 interface LawyerRecommendationsProps {
   lawyers: Lawyer[];
@@ -25,6 +26,11 @@ export const LawyerRecommendations = ({
 
   const handleContactClick = (lawyer: Lawyer) => {
     logReferralEvent(lawyer.id, 'whatsapp_click', userQuery, analysis);
+    logKpiEvent('lawyer_card_click', {
+      lawyerId: lawyer.id,
+      legalArea: analysis.legalArea,
+      location: analysis.location,
+    });
   };
 
   // Show lawyer cards if we have premium lawyers or verified matches
