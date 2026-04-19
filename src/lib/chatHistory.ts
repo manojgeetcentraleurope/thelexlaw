@@ -67,12 +67,12 @@ export const saveChatMessage = async (
   content: string,
   metadata?: Record<string, unknown>,
 ): Promise<void> => {
-  const { error } = await supabase.from('chat_messages').insert({
+  const { error } = await supabase.from('chat_messages').insert([{
     session_id: sessionId,
     role,
     content,
-    metadata: metadata ?? null,
-  });
+    metadata: (metadata ?? null) as never,
+  }]);
   if (error) console.error('saveChatMessage failed:', error);
 
   // Bump updated_at on the session
