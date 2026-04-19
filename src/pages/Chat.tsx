@@ -20,7 +20,7 @@ import type { ChatMode } from '@/components/ModeSelector';
 const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz'];
 
 const Chat = () => {
-  const { persona } = usePersona();
+  const { persona, setPersona } = usePersona();
   const [searchParams] = useSearchParams();
   const config = getPersonaConfig(persona);
 
@@ -119,13 +119,21 @@ const Chat = () => {
         {/* Main Chat Area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top bar with sidebar toggle */}
-          {!sidebarOpen && (
-            <div className="hidden md:flex items-center px-4 py-2 border-b">
-              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSidebarOpen(true)}>
-                <PanelLeft className="w-4 h-4" />
-              </Button>
+          <div className="hidden md:flex items-center justify-between px-4 py-2 border-b">
+            <div className="flex items-center gap-2">
+              {!sidebarOpen && (
+                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSidebarOpen(true)}>
+                  <PanelLeft className="w-4 h-4" />
+                </Button>
+              )}
+              {!sidebarOpen && <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />}
             </div>
-          )}
+            <ShareExportMenu messages={messages} persona={persona} />
+          </div>
+          {/* Mobile share button */}
+          <div className="md:hidden flex items-center justify-end px-4 py-1 border-b">
+            <ShareExportMenu messages={messages} persona={persona} />
+          </div>
 
           <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col">
             {messages.length === 0 ? (
