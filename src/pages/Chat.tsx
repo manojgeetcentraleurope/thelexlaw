@@ -7,6 +7,8 @@ import { TypingIndicator } from '@/components/TypingIndicator';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { ChatHistorySidebar } from '@/components/ChatHistorySidebar';
 import { MobilePromptDrawer } from '@/components/MobilePromptDrawer';
+import { PersonaSwitcher } from '@/components/PersonaSwitcher';
+import { ShareExportMenu } from '@/components/ShareExportMenu';
 import { useToast } from '@/hooks/use-toast';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
