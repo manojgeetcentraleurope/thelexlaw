@@ -7,6 +7,7 @@ import {
   saveChatMessage,
   loadChatSessionMessages,
 } from '@/lib/chatHistory';
+import { logActivationOnce, logKpiEvent } from '@/lib/kpi';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
 
@@ -59,6 +60,9 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
     setError(null);
+
+    // KPI: chat activation (once per persona per session)
+    logActivationOnce(persona);
 
     // Create or reuse a chat session for persistence
     let sessionId = activeSessionId;
@@ -214,6 +218,12 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
           // Log analytics
           if (lawyers.length > 0) {
             logReferralEvent(lawyers[0].id, 'ai_referral', content, analysis);
+            logKpiEvent('lawyer_card_shown', {
+              persona,
+              legalArea: analysis.legalArea,
+              location: analysis.location,
+              lawyerId: lawyers[0].id,
+            });
           } else {
             logReferralEvent(null, 'ai_referral_no_match', content, analysis);
           }
