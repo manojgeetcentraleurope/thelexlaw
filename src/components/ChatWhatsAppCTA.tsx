@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import type { Persona } from '@/config/personas';
+import { logKpiEvent } from '@/lib/kpi';
 
 const PHONE_NUMBER = '919910508972';
 const DELAY_MS = 30_000;
@@ -20,7 +21,10 @@ export const ChatWhatsAppCTA = ({ persona }: ChatWhatsAppCTAProps) => {
 
   useEffect(() => {
     if (persona !== 'client') return;
-    const t = setTimeout(() => setVisible(true), DELAY_MS);
+    const t = setTimeout(() => {
+      setVisible(true);
+      logKpiEvent('whatsapp_cta_shown', { persona });
+    }, DELAY_MS);
     return () => clearTimeout(t);
   }, [persona]);
 
@@ -44,7 +48,8 @@ export const ChatWhatsAppCTA = ({ persona }: ChatWhatsAppCTAProps) => {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white px-4 py-3 rounded-full shadow-elevated transition-all"
+        onClick={() => logKpiEvent('whatsapp_cta_click', { persona })}
+        className="flex items-center gap-2 bg-[#25D366] hover:bg-[#128C7E] text-white px-4 py-3 rounded-full shadow-elevated transition-all min-h-[44px]"
       >
         <MessageCircle className="w-5 h-5" />
         <span className="text-sm font-medium whitespace-nowrap">Talk to a lawyer</span>
