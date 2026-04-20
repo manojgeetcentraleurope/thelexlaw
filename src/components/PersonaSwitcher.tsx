@@ -29,7 +29,7 @@ export const PersonaSwitcher = ({ current, onChange }: PersonaSwitcherProps) => 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7 gap-1.5 px-2 -ml-1 text-xs font-medium hover:bg-muted">
+        <Button variant="ghost" size="sm" className="h-11 md:h-7 gap-1.5 px-2 -ml-1 text-xs font-medium hover:bg-muted">
           <Icon className="w-3.5 h-3.5 text-primary" />
           <span className="capitalize">{current}</span>
           <ChevronDown className="w-3 h-3 opacity-60" />

@@ -66,7 +66,7 @@ export const ShareExportMenu = ({ messages, persona, disabled }: ShareExportMenu
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8"
+          className="h-11 w-11 md:h-8 md:w-8"
           disabled={disabled || empty}
           aria-label="Share or export chat"
           title={empty ? 'Start a chat to share or export' : 'Share or export'}

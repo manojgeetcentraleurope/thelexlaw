@@ -80,7 +80,7 @@ export const MobileHistoryDrawer = ({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8 md:hidden" aria-label="Open chat history">
+        <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Open chat history">
           <Menu className="w-4 h-4" />
         </Button>
       </SheetTrigger>
