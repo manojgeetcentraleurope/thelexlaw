@@ -66,8 +66,8 @@ const Chat = () => {
   };
 
   return (
-    <PageLayout>
-      <div className="flex h-[calc(100vh-10rem)]">
+    <PageLayout hideFooter>
+      <div className="flex h-[calc(100dvh-4rem)] md:h-[calc(100dvh-4rem)]">
         {/* Sidebar - Desktop */}
         <div className={`hidden md:flex flex-col border-r bg-card/50 transition-all duration-300 ${sidebarOpen ? 'w-72' : 'w-0 overflow-hidden'}`}>
           <div className="p-4 border-b flex items-center justify-between">
@@ -149,11 +149,11 @@ const Chat = () => {
             <ShareExportMenu messages={messages} persona={persona} />
           </div>
 
-          <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col">
+          <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col min-h-0">
             {messages.length === 0 ? (
               <WelcomeScreen onExampleClick={sendMessage} persona={persona} />
             ) : (
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 min-h-0">
                 {messages.map((message) => (
                   <ChatMessage key={message.id} message={message} />
                 ))}

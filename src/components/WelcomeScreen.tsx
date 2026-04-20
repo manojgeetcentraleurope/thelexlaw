@@ -52,7 +52,7 @@ export const WelcomeScreen = ({ onExampleClick, persona = 'client' }: WelcomeScr
           <span className="text-sm font-medium text-muted-foreground">Try these examples</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {config.examples.map((item, index) => {
             const Icon = item.icon;
             return (

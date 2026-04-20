@@ -21,7 +21,9 @@ export type KpiEvent =
   | 'mentorship_click'
   | 'firm_demo_click'
   | 'persona_switched'
-  | 'chat_exported';
+  | 'chat_exported'
+  | 'whatsapp_cta_shown'
+  | 'whatsapp_cta_click';
 
 interface KpiContext {
   persona?: Persona;
