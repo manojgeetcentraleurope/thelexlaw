@@ -7,8 +7,10 @@ import { TypingIndicator } from '@/components/TypingIndicator';
 import { WelcomeScreen } from '@/components/WelcomeScreen';
 import { ChatHistorySidebar } from '@/components/ChatHistorySidebar';
 import { MobilePromptDrawer } from '@/components/MobilePromptDrawer';
+import { MobileHistoryDrawer } from '@/components/MobileHistoryDrawer';
 import { PersonaSwitcher } from '@/components/PersonaSwitcher';
 import { ShareExportMenu } from '@/components/ShareExportMenu';
+import { ChatWhatsAppCTA } from '@/components/ChatWhatsAppCTA';
 import { useToast } from '@/hooks/use-toast';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
@@ -130,8 +132,20 @@ const Chat = () => {
             </div>
             <ShareExportMenu messages={messages} persona={persona} />
           </div>
-          {/* Mobile share button */}
-          <div className="md:hidden flex items-center justify-end px-4 py-1 border-b">
+          {/* Mobile sticky header: history + persona switcher + share */}
+          <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+            <div className="flex items-center gap-1 min-w-0">
+              <MobileHistoryDrawer
+                config={config}
+                activeSessionId={activeSessionId}
+                onSelectSession={(id) => id ? loadSession(id) : clearChat()}
+                onClearChat={clearChat}
+                onSendPrompt={sendMessage}
+                isLoading={isLoading}
+                refreshKey={historyVersion}
+              />
+              <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />
+            </div>
             <ShareExportMenu messages={messages} persona={persona} />
           </div>
 
@@ -182,6 +196,7 @@ const Chat = () => {
           </div>
         </div>
       </div>
+      <ChatWhatsAppCTA persona={persona} />
     </PageLayout>
   );
 };
