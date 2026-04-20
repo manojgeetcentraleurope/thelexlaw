@@ -20,7 +20,11 @@ export const WhatsAppButton = () => {
   const [showTooltip, setShowTooltip] = useState(false);
   const location = useLocation();
 
+  // Hidden inside /chat — the chat screen has its own contextual CTA (ChatWhatsAppCTA)
+  const isChatRoute = location.pathname === '/chat';
+
   useEffect(() => {
+    if (isChatRoute) return;
     const timer = setTimeout(() => setVisible(true), 30000);
     const handleScroll = () => {
       const scrolled = window.scrollY / (document.body.scrollHeight - window.innerHeight);
@@ -28,7 +32,7 @@ export const WhatsAppButton = () => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => { clearTimeout(timer); window.removeEventListener('scroll', handleScroll); };
-  }, []);
+  }, [isChatRoute]);
 
   useEffect(() => {
     if (visible && !tooltipShown) {
@@ -39,7 +43,7 @@ export const WhatsAppButton = () => {
     }
   }, [visible, tooltipShown]);
 
-  if (!visible) return null;
+  if (isChatRoute || !visible) return null;
 
   const message = encodeURIComponent(getContextMessage(location.pathname));
   const url = `https://wa.me/${PHONE_NUMBER}?text=${message}`;
