@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   Scale, FileText, Users, Eye, PlusCircle, LogOut,
   LayoutDashboard, FolderOpen, UserCheck, Diamond, Briefcase,
-  MessageSquare, ClipboardList, BarChart3
+  MessageSquare, ClipboardList, BarChart3, IndianRupee
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@supabase/supabase-js';
@@ -359,6 +359,16 @@ const AdminDashboard = () => {
                 <BarChart3 className="w-10 h-10 text-secondary mb-3" />
                 <h3 className="font-semibold">KPI Dashboard</h3>
                 <p className="text-sm text-muted-foreground">Activations, CTR, exports</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link to="/admin/payments">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <IndianRupee className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Payments</h3>
+                <p className="text-sm text-muted-foreground">Verify UPI / Razorpay</p>
               </CardContent>
             </Card>
           </Link>

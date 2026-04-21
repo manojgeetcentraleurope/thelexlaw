@@ -27,6 +27,7 @@ import LawyerEditor from "./pages/admin/LawyerEditor";
 import ContactsList from "./pages/admin/ContactsList";
 import RegistrationsQueue from "./pages/admin/RegistrationsQueue";
 import KpiDashboard from "./pages/admin/KpiDashboard";
+import PaymentsAdmin from "./pages/admin/PaymentsAdmin";
 import LawyersDirectory from "./pages/LawyersDirectory";
 import LawyersDirectoryPage from "./pages/LawyersDirectoryPage";
 import LawyerProfile from "./pages/LawyerProfile";
@@ -112,6 +113,7 @@ const App = () => (
               <Route path="/admin/contacts" element={<ContactsList />} />
               <Route path="/admin/registrations" element={<RegistrationsQueue />} />
               <Route path="/admin/kpis" element={<KpiDashboard />} />
+              <Route path="/admin/payments" element={<PaymentsAdmin />} />
               
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />

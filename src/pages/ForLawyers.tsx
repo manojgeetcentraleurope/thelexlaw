@@ -2,34 +2,35 @@ import { Link } from 'react-router-dom';
 import { CheckCircle, Star, Zap, BarChart3, Shield, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
+import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
+import type { ProductSlug } from '@/lib/payments';
 
-const plans = [
+const plans: Array<{
+  name: string;
+  price: string;
+  period: string;
+  badge: string | null;
+  features: string[];
+  slug: ProductSlug;
+  highlight: boolean;
+}> = [
   {
     name: 'Monthly',
     price: '₹999',
     period: '/month',
     badge: null,
-    features: ['AI Referrals', 'Priority Sort in Search', 'Premium Badge', 'Analytics Dashboard'],
-    cta: 'Get Started',
+    features: ['AI Referrals', 'Priority Sort in Search', 'Premium Badge', 'Leads Dashboard'],
+    slug: 'lawyer_premium_monthly',
     highlight: false,
   },
   {
-    name: 'Quarterly',
-    price: '₹2,499',
-    period: '/quarter',
-    badge: '⭐ Best Value',
-    features: ['All Monthly benefits', 'Save 17%', 'Quarterly review call', 'Priority support'],
-    cta: 'Best Value',
-    highlight: true,
-  },
-  {
-    name: 'Annual',
-    price: '₹8,999',
+    name: 'Yearly',
+    price: '₹9,999',
     period: '/year',
-    badge: null,
-    features: ['All Quarterly benefits', 'Save 25%', 'Priority support', 'Profile video'],
-    cta: 'Get Started',
-    highlight: false,
+    badge: '⭐ Best Value',
+    features: ['All Monthly benefits', 'Save 17%', 'Priority support', 'Profile video'],
+    slug: 'lawyer_premium_yearly',
+    highlight: true,
   },
 ];
 
@@ -89,9 +90,9 @@ const ForLawyers = () => {
       <section className="py-16 bg-muted/50">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="font-serif text-2xl md:text-3xl font-bold text-foreground text-center mb-12">Premium Plans</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {plans.map((plan, i) => (
-              <div key={i} className={`legal-card flex flex-col ${plan.highlight ? 'border-secondary ring-2 ring-secondary/20' : ''}`}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            {plans.map((plan) => (
+              <div key={plan.slug} className={`legal-card flex flex-col ${plan.highlight ? 'border-secondary ring-2 ring-secondary/20' : ''}`}>
                 {plan.badge && <span className="text-xs font-bold text-secondary mb-2">{plan.badge}</span>}
                 <h3 className="font-serif text-xl font-bold text-foreground">{plan.name}</h3>
                 <p className="text-3xl font-bold text-foreground mt-2">{plan.price}<span className="text-base font-normal text-muted-foreground">{plan.period}</span></p>
@@ -102,9 +103,15 @@ const ForLawyers = () => {
                     </li>
                   ))}
                 </ul>
-                <Button className={`w-full mt-6 ${plan.highlight ? 'bg-secondary text-secondary-foreground hover:bg-secondary/90' : ''}`}>
-                  {plan.cta}
-                </Button>
+                <CheckoutDialog
+                  productSlug={plan.slug}
+                  title={`Subscribe — ${plan.name}`}
+                  trigger={
+                    <Button className={`w-full mt-6 ${plan.highlight ? 'bg-secondary text-secondary-foreground hover:bg-secondary/90' : ''}`}>
+                      Subscribe via UPI
+                    </Button>
+                  }
+                />
               </div>
             ))}
           </div>
