@@ -130,7 +130,7 @@ export const UpiCheckout = ({
   if (step === 'done') {
     return (
       <div className="text-center py-8 space-y-3">
-        <CheckCircle2 className="w-14 h-14 mx-auto text-green-600" />
+        <CheckCircle2 className="w-14 h-14 mx-auto text-primary" />
         <h3 className="font-serif text-xl font-bold">Payment received — pending verification</h3>
         <p className="text-sm text-muted-foreground max-w-sm mx-auto">
           We&apos;ll verify your UTR within a few hours and notify you on{' '}
