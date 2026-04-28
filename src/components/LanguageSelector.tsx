@@ -34,10 +34,9 @@ export const LanguageSelector = ({
       }}
     >
       <DialogContent
-        className="max-w-md p-0 gap-0 overflow-hidden"
+        className="max-w-md p-0 gap-0 overflow-hidden [&>button[aria-label='Close']]:hidden"
         onInteractOutside={(e) => required && e.preventDefault()}
         onEscapeKeyDown={(e) => required && e.preventDefault()}
-        hideClose={required}
       >
         <DialogHeader className="px-5 pt-5 pb-3 border-b">
           <div className="flex items-center gap-2 mb-1">
