@@ -74,8 +74,15 @@ export const ChatInput = ({
     }
   }, [input]);
 
+  // Autofocus on desktop so users can type immediately without picking an example
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+      textareaRef.current?.focus();
+    }
+  }, []);
+
   return (
-    <div className="border-t bg-card/80 backdrop-blur-sm p-4">
+    <div className="border-t bg-card/80 backdrop-blur-sm px-3 py-2.5 sm:p-4">
       {/* Mode Selector — hidden for personas with no modes (client, firm has minimal) */}
       {showModeSelector && (
         <div className="flex items-center justify-between mb-3">
