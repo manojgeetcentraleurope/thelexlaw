@@ -1,9 +1,7 @@
-import { Scale, Building2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { getPersonaConfig, type Persona } from '@/config/personas';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { PersonaPillBar } from './PersonaPillBar';
-import { usePersona } from '@/hooks/usePersona';
 
 interface WelcomeScreenProps {
   onExampleClick: (question: string) => void;
@@ -13,71 +11,65 @@ interface WelcomeScreenProps {
 export const WelcomeScreen = ({ onExampleClick, persona = 'client' }: WelcomeScreenProps) => {
   const config = getPersonaConfig(persona);
   const BrandIcon = config.brandIcon;
-  const { setPersona } = usePersona();
 
   return (
-    <div className="flex-1 flex flex-col items-center p-4 sm:p-6 animate-fade-in">
-      {/* Persona selector — first thing users see, makes all 4 user types discoverable */}
-      <div className="w-full max-w-2xl pt-2 pb-4 sm:hidden">
-        <PersonaPillBar current={persona} onChange={setPersona} />
-      </div>
-
-      {/* Compact hero — fits above the fold on 393×581 */}
-      <div className="text-center mb-6 sm:mb-10">
-        <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl gradient-hero flex items-center justify-center mx-auto mb-3 sm:mb-6 shadow-elevated">
-          <BrandIcon className="w-7 h-7 sm:w-10 sm:h-10 text-primary-foreground" />
+    <div className="flex flex-col items-center px-4 pt-4 pb-2 sm:px-6 sm:pt-8 animate-fade-in">
+      {/* Compact hero */}
+      <div className="text-center mb-5 sm:mb-8">
+        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl gradient-hero flex items-center justify-center mx-auto mb-3 sm:mb-5 shadow-elevated">
+          <BrandIcon className="w-6 h-6 sm:w-8 sm:h-8 text-primary-foreground" />
         </div>
-        <h1 className="font-serif text-2xl sm:text-4xl font-bold text-foreground mb-2 sm:mb-3 px-2 leading-tight">
+        <h1 className="font-serif text-xl sm:text-3xl font-bold text-foreground mb-1.5 sm:mb-2 px-2 leading-tight">
           {config.welcomeTitle}
         </h1>
-        <p className="text-muted-foreground max-w-md mx-auto text-sm sm:text-lg px-2">
+        <p className="text-muted-foreground max-w-md mx-auto text-xs sm:text-base px-2 leading-snug">
           {config.welcomeSubtitle}
         </p>
       </div>
 
       {/* Firm-only demo banner */}
       {config.showDemoBanner && (
-        <div className="w-full max-w-2xl mb-6 rounded-xl border border-secondary/30 bg-secondary/5 p-4 flex items-start gap-3">
+        <div className="w-full max-w-2xl mb-4 rounded-xl border border-secondary/30 bg-secondary/5 p-3 flex items-start gap-3">
           <Building2 className="w-5 h-5 text-secondary mt-0.5 shrink-0" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-foreground">You are previewing the team assistant</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              Multi-user workspace, compliance calendar, and bulk research available with Enterprise.
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-foreground">Team assistant preview</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Multi-user workspace & compliance calendar with Enterprise.
             </p>
           </div>
           <Link to="/enterprise">
-            <Button size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground">
+            <Button size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground h-8 text-xs">
               Demo
             </Button>
           </Link>
         </div>
       )}
 
-      {/* Example Questions */}
+      {/* Suggestions label */}
       <div className="w-full max-w-2xl">
-        <div className="flex items-center gap-2 mb-3">
-          <Scale className="w-4 h-4 text-secondary" />
-          <span className="text-sm font-medium text-muted-foreground">Try these examples</span>
-        </div>
+        <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground mb-2 px-1">
+          Suggestions
+        </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        {/* Example cards — scroll naturally with the page */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
           {config.examples.map((item, index) => {
             const Icon = item.icon;
             return (
               <button
                 key={index}
                 onClick={() => onExampleClick(item.question)}
-                className="group legal-card text-left hover:border-secondary/50 transition-all duration-200 hover:shadow-elevated min-h-[72px]"
+                className="group text-left rounded-xl border border-border bg-card hover:border-secondary/50 hover:bg-accent/30 transition-all duration-200 px-3 py-2.5 active:scale-[0.99]"
               >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-secondary/20 transition-colors">
-                    <Icon className="w-5 h-5 text-secondary" />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-secondary/20 transition-colors">
+                    <Icon className="w-4 h-4 text-secondary" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="inline-block text-[11px] font-semibold text-secondary bg-secondary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-semibold text-secondary uppercase tracking-wide">
                       {item.category}
                     </span>
-                    <p className="text-sm text-foreground mt-1.5 leading-snug line-clamp-2">
+                    <p className="text-[13px] text-foreground leading-snug line-clamp-2">
                       {item.question}
                     </p>
                   </div>
@@ -86,13 +78,6 @@ export const WelcomeScreen = ({ onExampleClick, persona = 'client' }: WelcomeScr
             );
           })}
         </div>
-      </div>
-
-      {/* Disclaimer */}
-      <div className="mt-6 sm:mt-10 max-w-lg text-center px-2">
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {config.disclaimer}
-        </p>
       </div>
     </div>
   );
