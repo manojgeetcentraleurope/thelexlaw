@@ -141,9 +141,15 @@ const Chat = () => {
               )}
               {!sidebarOpen && <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />}
             </div>
-            <ShareExportMenu messages={messages} persona={persona} />
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => setLangOpen(true)}>
+                <Globe className="w-3.5 h-3.5" />
+                {lang.native}
+              </Button>
+              <ShareExportMenu messages={messages} persona={persona} />
+            </div>
           </div>
-          {/* Mobile sticky header: history + persona switcher + share */}
+          {/* Mobile sticky header: history + persona switcher + language + share */}
           <div className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
             <div className="flex items-center gap-1 min-w-0">
               <MobileHistoryDrawer
@@ -157,7 +163,19 @@ const Chat = () => {
               />
               <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />
             </div>
-            <ShareExportMenu messages={messages} persona={persona} />
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-11 gap-1 px-2 text-xs"
+                onClick={() => setLangOpen(true)}
+                aria-label="Change language"
+              >
+                <Globe className="w-4 h-4" />
+                <span className="max-w-[60px] truncate">{lang.native}</span>
+              </Button>
+              <ShareExportMenu messages={messages} persona={persona} />
+            </div>
           </div>
 
           <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col min-h-0">
@@ -208,6 +226,14 @@ const Chat = () => {
         </div>
       </div>
       <ChatWhatsAppCTA persona={persona} />
+      <LanguageSelector
+        open={langOpen}
+        onSelect={(code) => { setLanguage(code); setLangOpen(false); }}
+        onOpenChange={setLangOpen}
+        persona={persona}
+        current={language}
+        required={!hasChosen}
+      />
     </PageLayout>
   );
 };
