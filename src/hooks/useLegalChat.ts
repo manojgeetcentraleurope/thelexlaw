@@ -28,7 +28,7 @@ export interface Message {
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/legal-chat`;
 
-export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode) => {
+export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode, languagePromptName: string = 'English') => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,6 +137,7 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
           documentContext,
           mode: chatMode,
           persona,
+          language: languagePromptName,
         }),
       });
 
@@ -243,7 +244,7 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext, chatMode, persona, activeSessionId]);
+  }, [messages, documentContext, chatMode, persona, activeSessionId, languagePromptName]);
 
   const clearChat = useCallback(() => {
     setMessages([]);

@@ -155,7 +155,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, documentContext, mode, persona } = await req.json();
+    const { messages, documentContext, mode, persona, language } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
@@ -172,11 +172,16 @@ serve(async (req) => {
       systemPrompt += `\n\n${modeInstructions[modeKey]}`;
     }
 
+    // Language override — reply entirely in the user's chosen language
+    if (typeof language === "string" && language && language !== "English") {
+      systemPrompt += `\n\n## LANGUAGE DIRECTIVE (HIGHEST PRIORITY)\nReply ENTIRELY in ${language}. All headings, bullets, explanations, and closing disclaimers MUST be in ${language}. Keep Indian statute names (e.g., "IPC", "CrPC", "Bharatiya Nyaya Sanhita", "Section 138 NI Act") and landmark case names in their original English form, but translate the surrounding sentences. If the user writes in English, still respond in ${language} unless they explicitly ask you to switch. Use the native script for ${language}, never transliteration.`;
+    }
+
     if (documentContext) {
       systemPrompt += `\n\n## Document Reference\nThe user has uploaded legal documents for reference. Use the following content as the highest-priority reference source:\n\n${documentContext}\n\nWhen referencing this content, say "Based on the document you provided..." or "According to your uploaded reference..."`;
     }
 
-    console.log(`Processing chat: persona=${personaKey} mode=${modeKey} messages=${messages.length}`);
+    console.log(`Processing chat: persona=${personaKey} mode=${modeKey} lang=${language ?? "en"} messages=${messages.length}`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
