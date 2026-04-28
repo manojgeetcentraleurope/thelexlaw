@@ -146,7 +146,7 @@ export const ChatInput = ({
         </Button>
       </div>
 
-      <p className="text-xs text-muted-foreground mt-2 text-center">
+      <p className="hidden sm:block text-xs text-muted-foreground mt-2 text-center">
         {config.inputFooter}
       </p>
     </div>
