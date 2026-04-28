@@ -64,7 +64,7 @@ export const PERSONA_CONFIG: Record<Persona, PersonaConfig> = {
     placeholders: {},
     defaultPlaceholder: "Describe your legal issue in plain English or Hindi…",
     disclaimer: 'ℹ️ Informational only — not legal advice. For serious matters, consult a verified advocate.',
-    inputFooter: 'TheLexLaw Assistant gives plain-English legal information. Not a substitute for a lawyer.',
+    inputFooter: 'Info only, not legal advice.',
     showLawyerRecommendations: true,
   },
   lawyer: {
