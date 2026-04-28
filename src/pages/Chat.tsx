@@ -180,7 +180,9 @@ const Chat = () => {
 
           <div className="flex-1 overflow-hidden max-w-4xl mx-auto w-full flex flex-col min-h-0">
             {messages.length === 0 ? (
-              <WelcomeScreen onExampleClick={sendMessage} persona={persona} />
+              <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
+                <WelcomeScreen onExampleClick={sendMessage} persona={persona} />
+              </div>
             ) : (
               <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 min-h-0">
                 {messages.map((message) => (
