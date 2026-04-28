@@ -17,7 +17,7 @@ export const PersonaPillBar = ({ current, onChange, className }: PersonaPillBarP
 
   const handleSelect = (p: Persona) => {
     if (p === current) return;
-    logKpiEvent('persona_switched', { from: current, to: p, source: 'pill_bar' });
+    logKpiEvent('persona_switched', { from: current, to: p });
     onChange(p);
   };
 
