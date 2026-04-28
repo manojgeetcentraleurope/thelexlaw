@@ -11,11 +11,14 @@ import { MobileHistoryDrawer } from '@/components/MobileHistoryDrawer';
 import { PersonaSwitcher } from '@/components/PersonaSwitcher';
 import { ShareExportMenu } from '@/components/ShareExportMenu';
 import { ChatWhatsAppCTA } from '@/components/ChatWhatsAppCTA';
+import { LanguageSelector } from '@/components/LanguageSelector';
 import { useToast } from '@/hooks/use-toast';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
-import { MessageSquarePlus, Sparkles, PanelLeftClose, PanelLeft, History } from 'lucide-react';
+import { MessageSquarePlus, Sparkles, PanelLeftClose, PanelLeft, History, Globe } from 'lucide-react';
 import { usePersona } from '@/hooks/usePersona';
+import { useLanguage } from '@/hooks/useLanguage';
+import { getLanguage } from '@/config/languages';
 import { getPersonaConfig } from '@/config/personas';
 import type { ChatMode } from '@/components/ModeSelector';
 
@@ -23,8 +26,10 @@ const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz'];
 
 const Chat = () => {
   const { persona, setPersona } = usePersona();
+  const { language, setLanguage, hasChosen } = useLanguage(persona);
   const [searchParams] = useSearchParams();
   const config = getPersonaConfig(persona);
+  const lang = getLanguage(language);
 
   const urlMode = searchParams.get('mode');
   const initialMode: ChatMode | undefined =
@@ -36,7 +41,13 @@ const Chat = () => {
     messages, isLoading, error, sendMessage, clearChat,
     documentContext, uploadDocument, clearDocument, chatMode, setChatMode,
     activeSessionId, loadSession, historyVersion,
-  } = useLegalChat(persona, initialMode);
+  } = useLegalChat(persona, initialMode, lang.promptName);
+
+  const [langOpen, setLangOpen] = useState(false);
+  // Open selector on first visit for this persona
+  useEffect(() => {
+    if (!hasChosen) setLangOpen(true);
+  }, [hasChosen, persona]);
 
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
