@@ -1,4 +1,4 @@
-import { GraduationCap, Swords, Target, HelpCircle, Sparkles, BookOpen, Gavel, Building2, User } from 'lucide-react';
+import { GraduationCap, Swords, Target, HelpCircle, Sparkles, BookOpen, Gavel, Building2, User, Home, Receipt, Briefcase, Shield } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ChatMode } from '@/components/ModeSelector';
 
@@ -48,10 +48,10 @@ export const PERSONA_CONFIG: Record<Persona, PersonaConfig> = {
     modes: [],
     defaultMode: 'beginner',
     examples: [
-      { category: 'Tenant Rights', icon: BookOpen, question: 'My landlord is asking me to vacate without notice. What are my rights?' },
-      { category: 'Cheque Bounce', icon: BookOpen, question: 'A cheque I received bounced. How do I recover my money?' },
-      { category: 'Workplace', icon: BookOpen, question: "My employer hasn't paid my salary for 3 months. What can I do?" },
-      { category: 'FIR / Police', icon: BookOpen, question: 'Police have filed an FIR against me. What should I do first?' },
+      { category: 'Tenant Rights', icon: Home, question: 'My landlord is asking me to vacate without notice. What are my rights?' },
+      { category: 'Cheque Bounce', icon: Receipt, question: 'A cheque I received bounced. How do I recover my money?' },
+      { category: 'Workplace', icon: Briefcase, question: "My employer hasn't paid my salary for 3 months. What can I do?" },
+      { category: 'FIR / Police', icon: Shield, question: 'Police have filed an FIR against me. What should I do first?' },
     ],
     quickPrompts: [
       'My landlord is harassing me',
