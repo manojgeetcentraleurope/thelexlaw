@@ -231,7 +231,11 @@ const Chat = () => {
       <LanguageSelector
         open={langOpen}
         onSelect={(code) => { setLanguage(code); setLangOpen(false); }}
-        onOpenChange={setLangOpen}
+        onOpenChange={(o) => {
+          // If user manages to dismiss without choosing, lock in English so the modal doesn't reopen forever
+          if (!o && !hasChosen) setLanguage('en');
+          setLangOpen(o);
+        }}
         persona={persona}
         current={language}
         required={!hasChosen}

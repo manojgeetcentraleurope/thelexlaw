@@ -32,6 +32,8 @@ const RegisterLawyer = () => {
 
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [sanadFile, setSanadFile] = useState<File | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>('');
 
   const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -42,6 +44,34 @@ const RegisterLawyer = () => {
     }));
   };
 
+  const ACCEPTED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+  const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  const MAX_SIZE_MB = 5;
+
+  const validateFile = (file: File, accepted: string[]): string | null => {
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) return `File must be under ${MAX_SIZE_MB}MB`;
+    if (!accepted.includes(file.type)) return 'File type not supported';
+    return null;
+  };
+
+  const pickFile = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    accepted: string[],
+    setter: (f: File | null) => void,
+    onValid?: (f: File) => void,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const err = validateFile(file, accepted);
+    if (err) {
+      toast({ title: 'Invalid File', description: err, variant: 'destructive' });
+      e.target.value = '';
+      return;
+    }
+    setter(file);
+    onValid?.(file);
+  };
+
   const uploadFile = async (file: File, path: string) => {
     const { data, error } = await supabase.storage.from('lawyer-documents').upload(path, file);
     if (error) throw error;
@@ -50,8 +80,9 @@ const RegisterLawyer = () => {
 
   const validateStep = () => {
     if (step === 0) {
-      if (!form.name.trim() || !form.email.trim() || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
-        toast({ title: 'Missing Fields', description: 'Please fill all required fields. Phone must be +91 followed by 10 digits.', variant: 'destructive' });
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+      if (!form.name.trim() || !emailOk || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
+        toast({ title: 'Missing or Invalid Fields', description: 'Please complete all required fields. Phone must be +91 followed by 10 digits and email must be valid.', variant: 'destructive' });
         return false;
       }
     }
@@ -85,12 +116,16 @@ const RegisterLawyer = () => {
       const timestamp = Date.now();
       let certificate_url = '';
       let sanad_url = '';
+      let profile_photo_url = '';
 
       if (certificateFile) {
         certificate_url = await uploadFile(certificateFile, `certificates/${timestamp}_${certificateFile.name}`);
       }
       if (sanadFile) {
         sanad_url = await uploadFile(sanadFile, `sanads/${timestamp}_${sanadFile.name}`);
+      }
+      if (photoFile) {
+        profile_photo_url = await uploadFile(photoFile, `photos/${timestamp}_${photoFile.name}`);
       }
 
       const { error } = await supabase.from('lawyer_registrations').insert({
@@ -110,6 +145,7 @@ const RegisterLawyer = () => {
         office_address: form.office_address.trim() || null,
         certificate_url: certificate_url || null,
         sanad_url: sanad_url || null,
+        profile_photo_url: profile_photo_url || null,
         status: 'pending',
       } as any);
 
@@ -163,6 +199,29 @@ const RegisterLawyer = () => {
                 <div><Label>Consultation Fee (₹)</Label><Input type="number" min={0} value={form.consultation_fee} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} /></div>
               </div>
               <div><Label>Office Address</Label><Textarea value={form.office_address} onChange={e => update('office_address', e.target.value)} rows={2} /></div>
+
+              <div>
+                <Label>Profile Photo (Optional, JPG/PNG/WebP, max 5MB)</Label>
+                <div className="mt-2 flex items-center gap-4">
+                  {photoPreview && (
+                    <img src={photoPreview} alt="Profile preview" className="w-20 h-20 rounded-full object-cover border" />
+                  )}
+                  <label className="flex-1 flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 hover:border-secondary transition-colors">
+                    <Upload className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground truncate">{photoFile ? photoFile.name : 'Click to upload your photo'}</span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      onChange={e => pickFile(e, ACCEPTED_PHOTO_TYPES, setPhotoFile, (f) => {
+                        const reader = new FileReader();
+                        reader.onload = ev => setPhotoPreview((ev.target?.result as string) || '');
+                        reader.readAsDataURL(f);
+                      })}
+                    />
+                  </label>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
@@ -236,7 +295,7 @@ const RegisterLawyer = () => {
                   <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
                     <Upload className="w-5 h-5 text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">{certificateFile ? certificateFile.name : 'Click to upload certificate'}</span>
-                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertificateFile(e.target.files?.[0] || null)} />
+                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => pickFile(e, ACCEPTED_DOC_TYPES, setCertificateFile)} />
                   </label>
                 </div>
               </div>
@@ -247,7 +306,7 @@ const RegisterLawyer = () => {
                   <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
                     <Upload className="w-5 h-5 text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">{sanadFile ? sanadFile.name : 'Click to upload sanad'}</span>
-                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setSanadFile(e.target.files?.[0] || null)} />
+                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => pickFile(e, ACCEPTED_DOC_TYPES, setSanadFile)} />
                   </label>
                 </div>
               </div>

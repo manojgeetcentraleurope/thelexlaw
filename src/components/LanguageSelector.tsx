@@ -34,9 +34,14 @@ export const LanguageSelector = ({
       }}
     >
       <DialogContent
-        className="max-w-md p-0 gap-0 overflow-hidden [&>button[aria-label='Close']]:hidden"
+        className={cn(
+          'max-w-md p-0 gap-0 overflow-hidden',
+          // shadcn's default Close uses an sr-only label — hide it via the >button child selector when required
+          required && '[&>button]:hidden',
+        )}
         onInteractOutside={(e) => required && e.preventDefault()}
         onEscapeKeyDown={(e) => required && e.preventDefault()}
+        onPointerDownOutside={(e) => required && e.preventDefault()}
       >
         <DialogHeader className="px-5 pt-5 pb-3 border-b">
           <div className="flex items-center gap-2 mb-1">
