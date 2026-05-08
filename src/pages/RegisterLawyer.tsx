@@ -295,7 +295,7 @@ const RegisterLawyer = () => {
                   <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
                     <Upload className="w-5 h-5 text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">{certificateFile ? certificateFile.name : 'Click to upload certificate'}</span>
-                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setCertificateFile(e.target.files?.[0] || null)} />
+                    <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => pickFile(e, ACCEPTED_DOC_TYPES, setCertificateFile)} />
                   </label>
                 </div>
               </div>
