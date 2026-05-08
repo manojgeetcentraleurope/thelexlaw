@@ -199,6 +199,29 @@ const RegisterLawyer = () => {
                 <div><Label>Consultation Fee (₹)</Label><Input type="number" min={0} value={form.consultation_fee} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} /></div>
               </div>
               <div><Label>Office Address</Label><Textarea value={form.office_address} onChange={e => update('office_address', e.target.value)} rows={2} /></div>
+
+              <div>
+                <Label>Profile Photo (Optional, JPG/PNG/WebP, max 5MB)</Label>
+                <div className="mt-2 flex items-center gap-4">
+                  {photoPreview && (
+                    <img src={photoPreview} alt="Profile preview" className="w-20 h-20 rounded-full object-cover border" />
+                  )}
+                  <label className="flex-1 flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-4 hover:border-secondary transition-colors">
+                    <Upload className="w-5 h-5 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground truncate">{photoFile ? photoFile.name : 'Click to upload your photo'}</span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      onChange={e => pickFile(e, ACCEPTED_PHOTO_TYPES, setPhotoFile, (f) => {
+                        const reader = new FileReader();
+                        reader.onload = ev => setPhotoPreview((ev.target?.result as string) || '');
+                        reader.readAsDataURL(f);
+                      })}
+                    />
+                  </label>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
