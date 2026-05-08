@@ -32,6 +32,8 @@ const RegisterLawyer = () => {
 
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [sanadFile, setSanadFile] = useState<File | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>('');
 
   const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -40,6 +42,34 @@ const RegisterLawyer = () => {
       ...prev,
       [key]: prev[key].includes(val) ? prev[key].filter(v => v !== val) : [...prev[key], val],
     }));
+  };
+
+  const ACCEPTED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+  const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+  const MAX_SIZE_MB = 5;
+
+  const validateFile = (file: File, accepted: string[]): string | null => {
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) return `File must be under ${MAX_SIZE_MB}MB`;
+    if (!accepted.includes(file.type)) return 'File type not supported';
+    return null;
+  };
+
+  const pickFile = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    accepted: string[],
+    setter: (f: File | null) => void,
+    onValid?: (f: File) => void,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const err = validateFile(file, accepted);
+    if (err) {
+      toast({ title: 'Invalid File', description: err, variant: 'destructive' });
+      e.target.value = '';
+      return;
+    }
+    setter(file);
+    onValid?.(file);
   };
 
   const uploadFile = async (file: File, path: string) => {
