@@ -80,8 +80,9 @@ const RegisterLawyer = () => {
 
   const validateStep = () => {
     if (step === 0) {
-      if (!form.name.trim() || !form.email.trim() || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
-        toast({ title: 'Missing Fields', description: 'Please fill all required fields. Phone must be +91 followed by 10 digits.', variant: 'destructive' });
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+      if (!form.name.trim() || !emailOk || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
+        toast({ title: 'Missing or Invalid Fields', description: 'Please complete all required fields. Phone must be +91 followed by 10 digits and email must be valid.', variant: 'destructive' });
         return false;
       }
     }
