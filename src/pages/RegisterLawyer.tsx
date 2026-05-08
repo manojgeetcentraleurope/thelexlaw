@@ -116,12 +116,16 @@ const RegisterLawyer = () => {
       const timestamp = Date.now();
       let certificate_url = '';
       let sanad_url = '';
+      let profile_photo_url = '';
 
       if (certificateFile) {
         certificate_url = await uploadFile(certificateFile, `certificates/${timestamp}_${certificateFile.name}`);
       }
       if (sanadFile) {
         sanad_url = await uploadFile(sanadFile, `sanads/${timestamp}_${sanadFile.name}`);
+      }
+      if (photoFile) {
+        profile_photo_url = await uploadFile(photoFile, `photos/${timestamp}_${photoFile.name}`);
       }
 
       const { error } = await supabase.from('lawyer_registrations').insert({
@@ -141,6 +145,7 @@ const RegisterLawyer = () => {
         office_address: form.office_address.trim() || null,
         certificate_url: certificate_url || null,
         sanad_url: sanad_url || null,
+        profile_photo_url: profile_photo_url || null,
         status: 'pending',
       } as any);
 
