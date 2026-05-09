@@ -223,13 +223,13 @@ const LawyerProfile = () => {
                     {lawyer.name}
                   </h1>
                   {lawyer.is_verified && (
-                    <Badge className="bg-blue-500 text-white gap-1">
+                    <Badge className="bg-blue-600 text-white hover:bg-blue-600 gap-1">
                       <BadgeCheck className="w-3 h-3" />
                       Verified
                     </Badge>
                   )}
                   {lawyer.is_premium && (
-                    <Badge className="bg-amber-500 text-white gap-1">
+                    <Badge className="bg-amber-500 text-slate-900 hover:bg-amber-500 gap-1 font-semibold">
                       <Crown className="w-3 h-3" />
                       Premium
                     </Badge>
