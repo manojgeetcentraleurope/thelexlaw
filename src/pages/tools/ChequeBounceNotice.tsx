@@ -136,8 +136,8 @@ const ChequeBounceNotice = () => {
               <div className="pt-6">
                 <p>Yours faithfully,</p>
                 <p className="font-semibold mt-2">{form.senderName || '[Sender Name]'}</p>
-                <p className="text-xs text-muted-foreground">Date: {form.noticeDate || '___'}</p>
-                <p className="text-xs text-muted-foreground">Place: {form.noticePlace || '___'}</p>
+                <p className="text-xs text-foreground/70">Date: {form.noticeDate || '___'}</p>
+                <p className="text-xs text-foreground/70">Place: {form.noticePlace || '___'}</p>
               </div>
             </div>
 
