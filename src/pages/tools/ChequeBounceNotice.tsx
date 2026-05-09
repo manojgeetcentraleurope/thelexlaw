@@ -142,9 +142,9 @@ const ChequeBounceNotice = () => {
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
-              <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">Download as PDF</Button>
-              <Button variant="outline" className="w-full">Download as Word</Button>
-              <Button variant="outline" className="w-full border-secondary text-secondary">Get a Lawyer to Send This Notice</Button>
+              <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 font-semibold">Download as PDF</Button>
+              <Button variant="outline" className="w-full text-foreground border-input">Download as Word</Button>
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">Get a Lawyer to Send This Notice</Button>
             </div>
           </div>
         </div>
