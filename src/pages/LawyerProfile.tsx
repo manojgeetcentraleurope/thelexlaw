@@ -270,7 +270,7 @@ const LawyerProfile = () => {
                   <Button 
                     size="lg" 
                     variant="outline"
-                    className="gap-2"
+                    className="gap-2 text-foreground border-input hover:bg-muted"
                     onClick={handleCallClick}
                   >
                     <Phone className="w-5 h-5" />
