@@ -115,7 +115,7 @@ const ChequeBounceNotice = () => {
             <h3 className="font-serif font-bold text-foreground mb-4 text-center">📄 Live Preview</h3>
             <div className="font-serif text-sm leading-relaxed space-y-4 text-foreground">
               <p className="text-center font-bold text-lg underline">LEGAL NOTICE</p>
-              <div className="flex justify-between text-xs text-muted-foreground">
+              <div className="flex justify-between text-xs text-foreground/70">
                 <span>Date: {form.noticeDate || '___'}</span>
                 <span>Place: {form.noticePlace || '___'}</span>
               </div>
@@ -136,15 +136,15 @@ const ChequeBounceNotice = () => {
               <div className="pt-6">
                 <p>Yours faithfully,</p>
                 <p className="font-semibold mt-2">{form.senderName || '[Sender Name]'}</p>
-                <p className="text-xs text-muted-foreground">Date: {form.noticeDate || '___'}</p>
-                <p className="text-xs text-muted-foreground">Place: {form.noticePlace || '___'}</p>
+                <p className="text-xs text-foreground/70">Date: {form.noticeDate || '___'}</p>
+                <p className="text-xs text-foreground/70">Place: {form.noticePlace || '___'}</p>
               </div>
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
-              <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">Download as PDF</Button>
-              <Button variant="outline" className="w-full">Download as Word</Button>
-              <Button variant="outline" className="w-full border-secondary text-secondary">Get a Lawyer to Send This Notice</Button>
+              <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 font-semibold">Download as PDF</Button>
+              <Button variant="outline" className="w-full text-foreground border-input">Download as Word</Button>
+              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">Get a Lawyer to Send This Notice</Button>
             </div>
           </div>
         </div>

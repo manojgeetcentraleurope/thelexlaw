@@ -223,13 +223,13 @@ const LawyerProfile = () => {
                     {lawyer.name}
                   </h1>
                   {lawyer.is_verified && (
-                    <Badge className="bg-blue-500 text-white gap-1">
+                    <Badge className="bg-blue-600 text-white hover:bg-blue-600 gap-1">
                       <BadgeCheck className="w-3 h-3" />
                       Verified
                     </Badge>
                   )}
                   {lawyer.is_premium && (
-                    <Badge className="bg-amber-500 text-white gap-1">
+                    <Badge className="bg-amber-500 text-slate-900 hover:bg-amber-500 gap-1 font-semibold">
                       <Crown className="w-3 h-3" />
                       Premium
                     </Badge>
@@ -270,7 +270,7 @@ const LawyerProfile = () => {
                   <Button 
                     size="lg" 
                     variant="outline"
-                    className="gap-2"
+                    className="gap-2 text-foreground border-input hover:bg-muted"
                     onClick={handleCallClick}
                   >
                     <Phone className="w-5 h-5" />
@@ -290,7 +290,7 @@ const LawyerProfile = () => {
               </h2>
               <div className="flex flex-wrap gap-2">
                 {lawyer.specializations.map((spec) => (
-                  <Badge key={spec} variant="secondary" className="capitalize">
+                  <Badge key={spec} variant="secondary" className="capitalize text-slate-900 font-semibold">
                     {spec}
                   </Badge>
                 ))}
