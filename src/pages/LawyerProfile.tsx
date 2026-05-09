@@ -290,7 +290,7 @@ const LawyerProfile = () => {
               </h2>
               <div className="flex flex-wrap gap-2">
                 {lawyer.specializations.map((spec) => (
-                  <Badge key={spec} variant="secondary" className="capitalize">
+                  <Badge key={spec} variant="secondary" className="capitalize text-slate-900 font-semibold">
                     {spec}
                   </Badge>
                 ))}
