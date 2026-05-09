@@ -115,7 +115,7 @@ const ChequeBounceNotice = () => {
             <h3 className="font-serif font-bold text-foreground mb-4 text-center">📄 Live Preview</h3>
             <div className="font-serif text-sm leading-relaxed space-y-4 text-foreground">
               <p className="text-center font-bold text-lg underline">LEGAL NOTICE</p>
-              <div className="flex justify-between text-xs text-muted-foreground">
+              <div className="flex justify-between text-xs text-foreground/70">
                 <span>Date: {form.noticeDate || '___'}</span>
                 <span>Place: {form.noticePlace || '___'}</span>
               </div>
