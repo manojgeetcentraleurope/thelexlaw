@@ -138,6 +138,13 @@ const App = () => {
               <Route path="/admin/kpis" element={<KpiDashboard />} />
               <Route path="/admin/payments" element={<PaymentsAdmin />} />
               
+              {/* White-label subdomain preview (path fallback) */}
+              <Route path="/p/:slug" element={<SubdomainPreview />} />
+
+              {/* Lawyer + Admin subdomain management */}
+              <Route path="/my-web-presence" element={<MyWebPresence />} />
+              <Route path="/admin/subdomains" element={<SubdomainsAdmin />} />
+
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -146,6 +153,7 @@ const App = () => {
       </AdProvider>
     </QueryClientProvider>
   </HelmetProvider>
-);
+  );
+};
 
 export default App;
