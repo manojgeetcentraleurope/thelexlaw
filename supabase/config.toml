@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.legal-chat]
 verify_jwt = false
+
+[functions.check-slug-availability]
+verify_jwt = false
