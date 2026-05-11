@@ -12,6 +12,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { SPECIALIZATIONS, COURT_LEVELS, LANGUAGES, INDIAN_STATES, STATE_BAR_COUNCILS } from '@/data/lawyerOptions';
 import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SlugClaimSection } from '@/components/SlugClaimSection';
+import { SUBDOMAIN_ROOT } from '@/lib/slug';
 
 const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
 
