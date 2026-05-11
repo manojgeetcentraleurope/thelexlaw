@@ -363,6 +363,13 @@ const RegisterLawyer = () => {
               <p className="text-muted-foreground max-w-md mx-auto">
                 We will verify your credentials within 24-48 hours. You'll receive a confirmation email at <strong>{form.email}</strong>.
               </p>
+              {claimedSlug && (
+                <div className="bg-secondary/10 border border-secondary/30 rounded-lg p-4 max-w-md mx-auto text-left">
+                  <p className="text-sm font-semibold text-foreground mb-1">🌐 Your free web profile is reserved:</p>
+                  <p className="text-sm font-mono text-secondary">{claimedSlug}.{SUBDOMAIN_ROOT}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Goes live as soon as admin approves your registration.</p>
+                </div>
+              )}
               <p className="text-sm text-muted-foreground">While you wait, explore our platform:</p>
               <div className="flex justify-center gap-4">
                 <Button variant="outline" onClick={() => navigate('/')}>Browse as User</Button>
