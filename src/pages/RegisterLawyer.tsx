@@ -371,8 +371,9 @@ const RegisterLawyer = () => {
                 </div>
               )}
               <p className="text-sm text-muted-foreground">While you wait, explore our platform:</p>
-              <div className="flex justify-center gap-4">
+              <div className="flex justify-center gap-4 flex-wrap">
                 <Button variant="outline" onClick={() => navigate('/')}>Browse as User</Button>
+                {claimedSlug && <Button variant="outline" onClick={() => navigate('/my-web-presence')}>Manage Web Presence</Button>}
                 <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => navigate('/pricing')}>View Pricing Plans</Button>
               </div>
             </CardContent>
