@@ -133,7 +133,7 @@ const RegisterLawyer = () => {
         profile_photo_url = await uploadFile(photoFile, `photos/${timestamp}_${photoFile.name}`);
       }
 
-      const { error } = await supabase.from('lawyer_registrations').insert({
+      const { data: regRow, error } = await supabase.from('lawyer_registrations').insert({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -152,9 +152,23 @@ const RegisterLawyer = () => {
         sanad_url: sanad_url || null,
         profile_photo_url: profile_photo_url || null,
         status: 'pending',
-      } as any);
+      } as any).select('id').maybeSingle();
 
       if (error) throw error;
+
+      // Claim subdomain slug if valid
+      if (slug && slugValid) {
+        const { error: slugErr } = await supabase.from('lawyer_profiles').insert({
+          registration_id: regRow?.id || null,
+          slug,
+          subdomain_status: 'pending_verification',
+          subdomain_plan: 'free',
+          whatsapp_number: form.phone.trim(),
+          office_address: form.office_address.trim() || null,
+        } as any);
+        if (!slugErr) setClaimedSlug(slug);
+      }
+
       setStep(3);
     } catch (err: any) {
       toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });
