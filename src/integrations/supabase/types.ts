@@ -311,6 +311,81 @@ export type Database = {
         }
         Relationships: []
       }
+      lawyer_profiles: {
+        Row: {
+          approved_at: string | null
+          created_at: string
+          custom_accent_color: string | null
+          hero_image_url: string | null
+          id: string
+          lawyer_id: string | null
+          logo_url: string | null
+          office_address: string | null
+          registration_id: string | null
+          slug: string
+          social_links: Json | null
+          subdomain_claimed_at: string | null
+          subdomain_plan: string
+          subdomain_status: string
+          tagline: string | null
+          updated_at: string
+          whatsapp_number: string | null
+        }
+        Insert: {
+          approved_at?: string | null
+          created_at?: string
+          custom_accent_color?: string | null
+          hero_image_url?: string | null
+          id?: string
+          lawyer_id?: string | null
+          logo_url?: string | null
+          office_address?: string | null
+          registration_id?: string | null
+          slug: string
+          social_links?: Json | null
+          subdomain_claimed_at?: string | null
+          subdomain_plan?: string
+          subdomain_status?: string
+          tagline?: string | null
+          updated_at?: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          created_at?: string
+          custom_accent_color?: string | null
+          hero_image_url?: string | null
+          id?: string
+          lawyer_id?: string | null
+          logo_url?: string | null
+          office_address?: string | null
+          registration_id?: string | null
+          slug?: string
+          social_links?: Json | null
+          subdomain_claimed_at?: string | null
+          subdomain_plan?: string
+          subdomain_status?: string
+          tagline?: string | null
+          updated_at?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_profiles_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lawyer_profiles_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_registrations: {
         Row: {
           bar_council_number: string
@@ -640,6 +715,60 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      subdomain_inquiries: {
+        Row: {
+          created_at: string
+          id: string
+          inquiry_text: string | null
+          is_read: boolean
+          lawyer_id: string | null
+          lawyer_profile_id: string | null
+          slug: string
+          visitor_email: string | null
+          visitor_name: string
+          visitor_phone: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          inquiry_text?: string | null
+          is_read?: boolean
+          lawyer_id?: string | null
+          lawyer_profile_id?: string | null
+          slug: string
+          visitor_email?: string | null
+          visitor_name: string
+          visitor_phone?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inquiry_text?: string | null
+          is_read?: boolean
+          lawyer_id?: string | null
+          lawyer_profile_id?: string | null
+          slug?: string
+          visitor_email?: string | null
+          visitor_name?: string
+          visitor_phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subdomain_inquiries_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subdomain_inquiries_lawyer_profile_id_fkey"
+            columns: ["lawyer_profile_id"]
+            isOneToOne: false
+            referencedRelation: "lawyer_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tool_usage: {
         Row: {

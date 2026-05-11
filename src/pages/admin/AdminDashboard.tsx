@@ -343,6 +343,16 @@ const AdminDashboard = () => {
             </Card>
           </Link>
 
+          <Link to="/admin/subdomains">
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <Users className="w-10 h-10 text-secondary mb-3" />
+                <h3 className="font-semibold">Subdomains</h3>
+                <p className="text-sm text-muted-foreground">White-label profiles</p>
+              </CardContent>
+            </Card>
+          </Link>
+
           <Link to="/admin/contacts">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
               <CardContent className="pt-6 flex flex-col items-center text-center">

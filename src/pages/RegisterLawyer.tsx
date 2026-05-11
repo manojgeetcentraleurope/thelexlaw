@@ -12,6 +12,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { SPECIALIZATIONS, COURT_LEVELS, LANGUAGES, INDIAN_STATES, STATE_BAR_COUNCILS } from '@/data/lawyerOptions';
 import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SlugClaimSection } from '@/components/SlugClaimSection';
+import { SUBDOMAIN_ROOT } from '@/lib/slug';
 
 const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
 
@@ -34,6 +36,9 @@ const RegisterLawyer = () => {
   const [sanadFile, setSanadFile] = useState<File | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>('');
+  const [slug, setSlug] = useState('');
+  const [slugValid, setSlugValid] = useState(false);
+  const [claimedSlug, setClaimedSlug] = useState<string | null>(null);
 
   const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -128,7 +133,7 @@ const RegisterLawyer = () => {
         profile_photo_url = await uploadFile(photoFile, `photos/${timestamp}_${photoFile.name}`);
       }
 
-      const { error } = await supabase.from('lawyer_registrations').insert({
+      const { data: regRow, error } = await supabase.from('lawyer_registrations').insert({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -147,9 +152,23 @@ const RegisterLawyer = () => {
         sanad_url: sanad_url || null,
         profile_photo_url: profile_photo_url || null,
         status: 'pending',
-      } as any);
+      } as any).select('id').maybeSingle();
 
       if (error) throw error;
+
+      // Claim subdomain slug if valid
+      if (slug && slugValid) {
+        const { error: slugErr } = await supabase.from('lawyer_profiles').insert({
+          registration_id: regRow?.id || null,
+          slug,
+          subdomain_status: 'pending_verification',
+          subdomain_plan: 'free',
+          whatsapp_number: form.phone.trim(),
+          office_address: form.office_address.trim() || null,
+        } as any);
+        if (!slugErr) setClaimedSlug(slug);
+      }
+
       setStep(3);
     } catch (err: any) {
       toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });
@@ -311,6 +330,14 @@ const RegisterLawyer = () => {
                 </div>
               </div>
 
+              <SlugClaimSection
+                fullName={form.name}
+                city={form.city}
+                value={slug}
+                onChange={setSlug}
+                onValidityChange={setSlugValid}
+              />
+
               <div className="space-y-3 pt-4 border-t">
                 <div className="flex items-start gap-2">
                   <Checkbox checked={form.agree_accurate} onCheckedChange={v => update('agree_accurate', !!v)} />
@@ -336,9 +363,17 @@ const RegisterLawyer = () => {
               <p className="text-muted-foreground max-w-md mx-auto">
                 We will verify your credentials within 24-48 hours. You'll receive a confirmation email at <strong>{form.email}</strong>.
               </p>
+              {claimedSlug && (
+                <div className="bg-secondary/10 border border-secondary/30 rounded-lg p-4 max-w-md mx-auto text-left">
+                  <p className="text-sm font-semibold text-foreground mb-1">🌐 Your free web profile is reserved:</p>
+                  <p className="text-sm font-mono text-secondary">{claimedSlug}.{SUBDOMAIN_ROOT}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Goes live as soon as admin approves your registration.</p>
+                </div>
+              )}
               <p className="text-sm text-muted-foreground">While you wait, explore our platform:</p>
-              <div className="flex justify-center gap-4">
+              <div className="flex justify-center gap-4 flex-wrap">
                 <Button variant="outline" onClick={() => navigate('/')}>Browse as User</Button>
+                {claimedSlug && <Button variant="outline" onClick={() => navigate('/my-web-presence')}>Manage Web Presence</Button>}
                 <Button className="bg-secondary text-secondary-foreground hover:bg-secondary/90" onClick={() => navigate('/pricing')}>View Pricing Plans</Button>
               </div>
             </CardContent>

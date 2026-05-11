@@ -47,10 +47,33 @@ import Pricing from "./pages/Pricing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import Disclaimer from "./pages/Disclaimer";
+import LawyerSubdomainPage from "./pages/LawyerSubdomainPage";
+import SubdomainPreview from "./pages/SubdomainPreview";
+import MyWebPresence from "./pages/MyWebPresence";
+import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
+import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const subdomainSlug = getSubdomainSlug();
+
+const App = () => {
+  // White-label subdomain mode: render isolated profile page
+  if (subdomainSlug && !window.location.pathname.startsWith('/p/')) {
+    return (
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <LawyerSubdomainPage slug={subdomainSlug} />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </HelmetProvider>
+    );
+  }
+
+  return (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <AdProvider>
@@ -115,6 +138,13 @@ const App = () => (
               <Route path="/admin/kpis" element={<KpiDashboard />} />
               <Route path="/admin/payments" element={<PaymentsAdmin />} />
               
+              {/* White-label subdomain preview (path fallback) */}
+              <Route path="/p/:slug" element={<SubdomainPreview />} />
+
+              {/* Lawyer + Admin subdomain management */}
+              <Route path="/my-web-presence" element={<MyWebPresence />} />
+              <Route path="/admin/subdomains" element={<SubdomainsAdmin />} />
+
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -123,6 +153,7 @@ const App = () => (
       </AdProvider>
     </QueryClientProvider>
   </HelmetProvider>
-);
+  );
+};
 
 export default App;
