@@ -36,6 +36,9 @@ const RegisterLawyer = () => {
   const [sanadFile, setSanadFile] = useState<File | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>('');
+  const [slug, setSlug] = useState('');
+  const [slugValid, setSlugValid] = useState(false);
+  const [claimedSlug, setClaimedSlug] = useState<string | null>(null);
 
   const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
 
