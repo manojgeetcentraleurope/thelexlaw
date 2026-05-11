@@ -330,6 +330,14 @@ const RegisterLawyer = () => {
                 </div>
               </div>
 
+              <SlugClaimSection
+                fullName={form.name}
+                city={form.city}
+                value={slug}
+                onChange={setSlug}
+                onValidityChange={setSlugValid}
+              />
+
               <div className="space-y-3 pt-4 border-t">
                 <div className="flex items-start gap-2">
                   <Checkbox checked={form.agree_accurate} onCheckedChange={v => update('agree_accurate', !!v)} />
