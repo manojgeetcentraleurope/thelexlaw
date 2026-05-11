@@ -47,10 +47,33 @@ import Pricing from "./pages/Pricing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import Disclaimer from "./pages/Disclaimer";
+import LawyerSubdomainPage from "./pages/LawyerSubdomainPage";
+import SubdomainPreview from "./pages/SubdomainPreview";
+import MyWebPresence from "./pages/MyWebPresence";
+import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
+import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const subdomainSlug = getSubdomainSlug();
+
+const App = () => {
+  // White-label subdomain mode: render isolated profile page
+  if (subdomainSlug && !window.location.pathname.startsWith('/p/')) {
+    return (
+      <HelmetProvider>
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <LawyerSubdomainPage slug={subdomainSlug} />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </HelmetProvider>
+    );
+  }
+
+  return (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <AdProvider>
