@@ -718,40 +718,64 @@ export type Database = {
       }
       subdomain_inquiries: {
         Row: {
+          client_email_sent_at: string | null
+          client_email_status: string | null
           created_at: string
+          email_sent_at: string | null
+          email_status: string | null
           id: string
           inquiry_text: string | null
           is_read: boolean
           lawyer_id: string | null
           lawyer_profile_id: string | null
+          notification_error: string | null
+          read_at: string | null
           slug: string
           visitor_email: string | null
           visitor_name: string
           visitor_phone: string | null
+          whatsapp_sent_at: string | null
+          whatsapp_status: string | null
         }
         Insert: {
+          client_email_sent_at?: string | null
+          client_email_status?: string | null
           created_at?: string
+          email_sent_at?: string | null
+          email_status?: string | null
           id?: string
           inquiry_text?: string | null
           is_read?: boolean
           lawyer_id?: string | null
           lawyer_profile_id?: string | null
+          notification_error?: string | null
+          read_at?: string | null
           slug: string
           visitor_email?: string | null
           visitor_name: string
           visitor_phone?: string | null
+          whatsapp_sent_at?: string | null
+          whatsapp_status?: string | null
         }
         Update: {
+          client_email_sent_at?: string | null
+          client_email_status?: string | null
           created_at?: string
+          email_sent_at?: string | null
+          email_status?: string | null
           id?: string
           inquiry_text?: string | null
           is_read?: boolean
           lawyer_id?: string | null
           lawyer_profile_id?: string | null
+          notification_error?: string | null
+          read_at?: string | null
           slug?: string
           visitor_email?: string | null
           visitor_name?: string
           visitor_phone?: string | null
+          whatsapp_sent_at?: string | null
+          whatsapp_status?: string | null
         }
         Relationships: [
           {
