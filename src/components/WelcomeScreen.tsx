@@ -2,6 +2,7 @@ import { Building2 } from 'lucide-react';
 import { getPersonaConfig, type Persona } from '@/config/personas';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { GuidedIntake } from './GuidedIntake';
 
 interface WelcomeScreenProps {
   onExampleClick: (question: string) => void;
@@ -42,6 +43,18 @@ export const WelcomeScreen = ({ onExampleClick, persona = 'client' }: WelcomeScr
               Demo
             </Button>
           </Link>
+        </div>
+      )}
+
+      {/* Guided intake (clients only) */}
+      {persona === 'client' && (
+        <div className="w-full mb-5">
+          <GuidedIntake onComplete={onExampleClick} />
+          <div className="flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">or type freely</span>
+            <div className="flex-1 h-px bg-border" />
+          </div>
         </div>
       )}
 
