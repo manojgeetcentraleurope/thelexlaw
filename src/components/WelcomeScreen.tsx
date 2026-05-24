@@ -46,6 +46,18 @@ export const WelcomeScreen = ({ onExampleClick, persona = 'client' }: WelcomeScr
         </div>
       )}
 
+      {/* Guided intake (clients only) */}
+      {persona === 'client' && (
+        <div className="w-full mb-5">
+          <GuidedIntake onComplete={onExampleClick} />
+          <div className="flex items-center gap-3 my-4">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">or type freely</span>
+            <div className="flex-1 h-px bg-border" />
+          </div>
+        </div>
+      )}
+
       {/* Suggestions label */}
       <div className="w-full max-w-2xl">
         <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground mb-2 px-1">
