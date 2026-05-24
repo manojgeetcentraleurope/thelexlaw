@@ -2,6 +2,7 @@ import { Building2 } from 'lucide-react';
 import { getPersonaConfig, type Persona } from '@/config/personas';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { GuidedIntake } from './GuidedIntake';
 
 interface WelcomeScreenProps {
   onExampleClick: (question: string) => void;
