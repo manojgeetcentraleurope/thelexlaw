@@ -58,7 +58,7 @@ const MyWebPresence = () => {
   const share = () => { const txt = `Check out my legal profile: ${url}`; window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank'); };
 
   const markRead = async (id: string) => {
-    await supabase.from('subdomain_inquiries').update({ is_read: true }).eq('id', id);
+    await supabase.from('subdomain_inquiries').update({ is_read: true, read_at: new Date().toISOString() }).eq('id', id);
     setInquiries(prev => prev.map(i => i.id === id ? { ...i, is_read: true } : i));
   };
 
