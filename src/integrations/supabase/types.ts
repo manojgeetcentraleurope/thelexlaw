@@ -716,8 +716,33 @@ export type Database = {
         }
         Relationships: []
       }
+      subdomain_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          lawyer_profile_id: string | null
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          lawyer_profile_id?: string | null
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          lawyer_profile_id?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
       subdomain_inquiries: {
         Row: {
+          case_value_inr: number | null
           client_email_sent_at: string | null
           client_email_status: string | null
           created_at: string
@@ -727,10 +752,13 @@ export type Database = {
           inquiry_text: string | null
           is_read: boolean
           lawyer_id: string | null
+          lawyer_notes: string | null
           lawyer_profile_id: string | null
           notification_error: string | null
           read_at: string | null
           slug: string
+          status: string
+          status_updated_at: string | null
           visitor_email: string | null
           visitor_name: string
           visitor_phone: string | null
@@ -738,6 +766,7 @@ export type Database = {
           whatsapp_status: string | null
         }
         Insert: {
+          case_value_inr?: number | null
           client_email_sent_at?: string | null
           client_email_status?: string | null
           created_at?: string
@@ -747,10 +776,13 @@ export type Database = {
           inquiry_text?: string | null
           is_read?: boolean
           lawyer_id?: string | null
+          lawyer_notes?: string | null
           lawyer_profile_id?: string | null
           notification_error?: string | null
           read_at?: string | null
           slug: string
+          status?: string
+          status_updated_at?: string | null
           visitor_email?: string | null
           visitor_name: string
           visitor_phone?: string | null
@@ -758,6 +790,7 @@ export type Database = {
           whatsapp_status?: string | null
         }
         Update: {
+          case_value_inr?: number | null
           client_email_sent_at?: string | null
           client_email_status?: string | null
           created_at?: string
@@ -767,10 +800,13 @@ export type Database = {
           inquiry_text?: string | null
           is_read?: boolean
           lawyer_id?: string | null
+          lawyer_notes?: string | null
           lawyer_profile_id?: string | null
           notification_error?: string | null
           read_at?: string | null
           slug?: string
+          status?: string
+          status_updated_at?: string | null
           visitor_email?: string | null
           visitor_name?: string
           visitor_phone?: string | null
