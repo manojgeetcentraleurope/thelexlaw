@@ -262,12 +262,12 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
 
           <div className="space-y-4">
             {wa && (
-              <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-4 rounded-lg bg-[#25D366] text-white hover:bg-[#1ebe5b]">
+              <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noreferrer" onClick={() => trackSubdomainEvent(slug, profile.id, 'whatsapp_click')} className="flex items-center gap-3 p-4 rounded-lg bg-[#25D366] text-white hover:bg-[#1ebe5b]">
                 <MessageCircle className="w-5 h-5" /><span className="font-medium">WhatsApp Direct</span>
               </a>
             )}
             {phone && (
-              <a href={`tel:${phone}`} className="flex items-center gap-3 p-4 rounded-lg border bg-white hover:bg-muted">
+              <a href={`tel:${phone}`} onClick={() => trackSubdomainEvent(slug, profile.id, 'phone_click')} className="flex items-center gap-3 p-4 rounded-lg border bg-white hover:bg-muted">
                 <Phone className="w-5 h-5" style={{ color: accent }} /><span className="font-medium text-foreground">{phone}</span>
               </a>
             )}
