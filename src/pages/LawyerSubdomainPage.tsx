@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Phone, MessageCircle, MapPin, Scale, Briefcase, Languages, Award, FileText, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SubdomainNotFound from './SubdomainNotFound';
+import { trackSubdomainEvent } from '@/lib/subdomainTracking';
 
 interface ProfileData {
   id: string;
