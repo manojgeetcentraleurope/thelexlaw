@@ -168,7 +168,7 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
               </Button>
               {wa && (
                 <Button asChild size="lg" className="bg-[#25D366] hover:bg-[#1ebe5b] text-white">
-                  <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noreferrer">
+                  <a href={`https://wa.me/${wa}?text=${waMsg}`} target="_blank" rel="noreferrer" onClick={() => trackSubdomainEvent(slug, profile.id, 'whatsapp_click')}>
                     <MessageCircle className="w-4 h-4" /> WhatsApp Me
                   </a>
                 </Button>
