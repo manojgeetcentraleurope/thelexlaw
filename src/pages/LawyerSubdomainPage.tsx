@@ -69,6 +69,7 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
         .maybeSingle();
       setProfile(data as any);
       setLoading(false);
+      if (data?.id) trackSubdomainEvent(slug, data.id, 'profile_view');
     })();
   }, [slug]);
 
