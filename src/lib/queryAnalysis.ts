@@ -33,7 +33,10 @@ const LEGAL_AREA_KEYWORDS: Record<string, string[]> = {
   civil: [
     "property dispute", "civil suit", "contract", "damages", "injunction",
     "specific performance", "recovery", "breach of contract", "tort",
-    "defamation", "trespass", "nuisance", "civil case", "decree"
+    "defamation", "trespass", "nuisance", "civil case", "decree",
+    "cheque bounce", "cheque dishonour", "cheque dishonor", "section 138",
+    "ni act", "negotiable instruments", "debt recovery", "money recovery",
+    "loan recovery", "unpaid invoice"
   ],
   family: [
     "divorce", "custody", "maintenance", "domestic violence", "alimony",
