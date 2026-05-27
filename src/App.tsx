@@ -51,6 +51,7 @@ import LawyerSubdomainPage from "./pages/LawyerSubdomainPage";
 import SubdomainPreview from "./pages/SubdomainPreview";
 import MyWebPresence from "./pages/MyWebPresence";
 import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
+import PracticeAreaLanding from "./pages/PracticeAreaLanding";
 import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
@@ -144,6 +145,9 @@ const App = () => {
               {/* Lawyer + Admin subdomain management */}
               <Route path="/my-web-presence" element={<MyWebPresence />} />
               <Route path="/admin/subdomains" element={<SubdomainsAdmin />} />
+
+              {/* SEO landing pages: /criminal-lawyer-allahabad, /divorce-lawyer-lucknow, /cheque-bounce-lawyer-india etc. */}
+              <Route path="/:slug" element={<PracticeAreaLanding />} />
 
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
