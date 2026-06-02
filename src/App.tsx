@@ -128,6 +128,7 @@ const App = () => {
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminAuth />} />
+              <Route path="/admin/setup" element={<AdminSetup />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/blogs" element={<BlogList />} />
               <Route path="/admin/blogs/new" element={<BlogEditor />} />
