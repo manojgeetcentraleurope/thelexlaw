@@ -51,26 +51,60 @@ const MyWebPresence = () => {
   const [saving, setSaving] = useState(false);
   const [savingLawyer, setSavingLawyer] = useState(false);
 
+  // Auth gate
+  const [authChecked, setAuthChecked] = useState(false);
+  const [session, setSession] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session: s } } = await supabase.auth.getSession();
+      setSession(s);
+      if (s?.user) {
+        const { data: roles } = await supabase
+          .from('user_roles').select('role').eq('user_id', s.user.id).eq('role', 'admin');
+        setIsAdmin(!!roles && roles.length > 0);
+      }
+      setAuthChecked(true);
+    };
+    init();
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   const load = async (slug: string) => {
     setLoading(true);
     const { data } = await supabase
       .from('lawyer_profiles')
-      .select('*, lawyer:lawyers(*)')
+      .select('*, lawyer:lawyers(*), registration:lawyer_registrations(email)')
       .eq('slug', slug)
       .maybeSingle();
+
+    // Ownership check: admin OR signed-in email matches the registration email
+    const userEmail = (session?.user?.email || '').toLowerCase();
+    const ownerEmail = ((data as any)?.registration?.email || '').toLowerCase();
+    const isOwner = isAdmin || (!!userEmail && !!ownerEmail && userEmail === ownerEmail);
+
+    if (!data) {
+      toast({ title: 'Not found', description: 'No subdomain with that slug.', variant: 'destructive' });
+      setProfile(null); setLawyer(null); setInquiries([]); setEvents([]);
+      setLoading(false); return;
+    }
+    if (!isOwner) {
+      toast({ title: 'Access denied', description: 'This subdomain is not linked to your account.', variant: 'destructive' });
+      setProfile(null); setLawyer(null); setInquiries([]); setEvents([]);
+      setLoading(false); return;
+    }
+
     setProfile(data);
     setLawyer((data as any)?.lawyer || null);
-    if (data) {
-      const sinceWeek = startOfWeek().toISOString();
-      const [{ data: inq }, { data: ev }] = await Promise.all([
-        supabase.from('subdomain_inquiries').select('*').eq('lawyer_profile_id', data.id).order('created_at', { ascending: false }),
-        supabase.from('subdomain_events').select('event_type,created_at').eq('slug', slug).gte('created_at', sinceWeek),
-      ]);
-      setInquiries((inq || []) as Inquiry[]);
-      setEvents(ev || []);
-    } else {
-      setInquiries([]); setEvents([]);
-    }
+    const sinceWeek = startOfWeek().toISOString();
+    const [{ data: inq }, { data: ev }] = await Promise.all([
+      supabase.from('subdomain_inquiries').select('*').eq('lawyer_profile_id', data.id).order('created_at', { ascending: false }),
+      supabase.from('subdomain_events').select('event_type,created_at').eq('slug', slug).gte('created_at', sinceWeek),
+    ]);
+    setInquiries((inq || []) as Inquiry[]);
+    setEvents(ev || []);
     setLoading(false);
   };
 
@@ -166,11 +200,50 @@ const MyWebPresence = () => {
     </CardContent></Card>
   );
 
+  // Pre-auth states
+  if (!authChecked) {
+    return (
+      <PageLayout>
+        <div className="max-w-md mx-auto px-4 py-20 text-center text-muted-foreground">
+          <Loader2 className="w-6 h-6 animate-spin mx-auto" />
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (!session?.user) {
+    return (
+      <PageLayout>
+        <div className="max-w-md mx-auto px-4 py-16">
+          <Card>
+            <CardHeader><CardTitle>Sign in required</CardTitle></CardHeader>
+            <CardContent className="space-y-3 text-sm text-muted-foreground">
+              <p>
+                The lawyer dashboard is private. Please sign in with the email you used during
+                lawyer registration to access your subdomain, inbox, ROI and profile.
+              </p>
+              <Button asChild className="w-full">
+                <a href="/admin">Sign in</a>
+              </Button>
+              <p className="text-xs">
+                Not registered yet? <a href="/register-lawyer" className="underline">Register as a lawyer</a>.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout>
       <div className="max-w-5xl mx-auto px-4 py-10">
         <h1 className="font-serif text-3xl font-bold text-foreground mb-2">My Web Presence</h1>
-        <p className="text-muted-foreground mb-6">Manage your white-label subdomain at {SUBDOMAIN_ROOT}.</p>
+        <p className="text-muted-foreground mb-6">
+          Signed in as <span className="text-foreground font-medium">{session.user.email}</span>
+          {isAdmin && <span className="ml-2 text-xs uppercase tracking-wide text-amber-600">admin</span>}
+          {' · '}Manage your white-label subdomain at {SUBDOMAIN_ROOT}.
+        </p>
 
         <Card className="mb-6">
           <CardContent className="pt-6 flex gap-2">

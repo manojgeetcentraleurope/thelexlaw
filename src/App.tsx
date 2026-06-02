@@ -53,6 +53,7 @@ import SubdomainPreview from "./pages/SubdomainPreview";
 import MyWebPresence from "./pages/MyWebPresence";
 import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
 import PracticeAreaLanding from "./pages/PracticeAreaLanding";
+import LawyerOrCityRoute from "./components/LawyerOrCityRoute";
 import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
@@ -104,7 +105,8 @@ const App = () => {
               <Route path="/lawyers" element={<LawyersDirectoryPage />} />
               <Route path="/lawyers/city/:city" element={<CityLanding />} />
               <Route path="/lawyer/:id" element={<LawyerProfile />} />
-              <Route path="/lawyers/:city" element={<CityLanding />} />
+              {/* Backward-compat: /lawyers/:idOrCity — UUID → profile, else city landing */}
+              <Route path="/lawyers/:idOrCity" element={<LawyerOrCityRoute />} />
               
               {/* Legal Tools */}
               <Route path="/tools" element={<ToolsLanding />} />
