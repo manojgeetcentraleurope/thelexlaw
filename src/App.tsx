@@ -19,6 +19,7 @@ import CityLanding from "./pages/CityLanding";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import AdminAuth from "./pages/admin/AdminAuth";
+import AdminSetup from "./pages/admin/AdminSetup";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import BlogEditor from "./pages/admin/BlogEditor";
 import BlogList from "./pages/admin/BlogList";
@@ -127,6 +128,7 @@ const App = () => {
               
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminAuth />} />
+              <Route path="/admin/setup" element={<AdminSetup />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/blogs" element={<BlogList />} />
               <Route path="/admin/blogs/new" element={<BlogEditor />} />
