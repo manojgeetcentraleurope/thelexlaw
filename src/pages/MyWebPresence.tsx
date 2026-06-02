@@ -200,11 +200,50 @@ const MyWebPresence = () => {
     </CardContent></Card>
   );
 
+  // Pre-auth states
+  if (!authChecked) {
+    return (
+      <PageLayout>
+        <div className="max-w-md mx-auto px-4 py-20 text-center text-muted-foreground">
+          <Loader2 className="w-6 h-6 animate-spin mx-auto" />
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (!session?.user) {
+    return (
+      <PageLayout>
+        <div className="max-w-md mx-auto px-4 py-16">
+          <Card>
+            <CardHeader><CardTitle>Sign in required</CardTitle></CardHeader>
+            <CardContent className="space-y-3 text-sm text-muted-foreground">
+              <p>
+                The lawyer dashboard is private. Please sign in with the email you used during
+                lawyer registration to access your subdomain, inbox, ROI and profile.
+              </p>
+              <Button asChild className="w-full">
+                <a href="/admin">Sign in</a>
+              </Button>
+              <p className="text-xs">
+                Not registered yet? <a href="/register-lawyer" className="underline">Register as a lawyer</a>.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout>
       <div className="max-w-5xl mx-auto px-4 py-10">
         <h1 className="font-serif text-3xl font-bold text-foreground mb-2">My Web Presence</h1>
-        <p className="text-muted-foreground mb-6">Manage your white-label subdomain at {SUBDOMAIN_ROOT}.</p>
+        <p className="text-muted-foreground mb-6">
+          Signed in as <span className="text-foreground font-medium">{session.user.email}</span>
+          {isAdmin && <span className="ml-2 text-xs uppercase tracking-wide text-amber-600">admin</span>}
+          {' · '}Manage your white-label subdomain at {SUBDOMAIN_ROOT}.
+        </p>
 
         <Card className="mb-6">
           <CardContent className="pt-6 flex gap-2">
