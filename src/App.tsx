@@ -19,6 +19,7 @@ import CityLanding from "./pages/CityLanding";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
 import AdminAuth from "./pages/admin/AdminAuth";
+import AdminSetup from "./pages/admin/AdminSetup";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import BlogEditor from "./pages/admin/BlogEditor";
 import BlogList from "./pages/admin/BlogList";
