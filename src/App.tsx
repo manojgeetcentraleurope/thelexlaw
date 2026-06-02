@@ -104,7 +104,8 @@ const App = () => {
               <Route path="/lawyers" element={<LawyersDirectoryPage />} />
               <Route path="/lawyers/city/:city" element={<CityLanding />} />
               <Route path="/lawyer/:id" element={<LawyerProfile />} />
-              <Route path="/lawyers/:city" element={<CityLanding />} />
+              {/* Backward-compat: /lawyers/:idOrCity — UUID → profile, else city landing */}
+              <Route path="/lawyers/:idOrCity" element={<LawyerOrCityRoute />} />
               
               {/* Legal Tools */}
               <Route path="/tools" element={<ToolsLanding />} />
