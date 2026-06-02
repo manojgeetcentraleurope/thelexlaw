@@ -53,6 +53,7 @@ import SubdomainPreview from "./pages/SubdomainPreview";
 import MyWebPresence from "./pages/MyWebPresence";
 import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
 import PracticeAreaLanding from "./pages/PracticeAreaLanding";
+import LawyerOrCityRoute from "./components/LawyerOrCityRoute";
 import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
