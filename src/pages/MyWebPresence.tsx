@@ -51,26 +51,60 @@ const MyWebPresence = () => {
   const [saving, setSaving] = useState(false);
   const [savingLawyer, setSavingLawyer] = useState(false);
 
+  // Auth gate
+  const [authChecked, setAuthChecked] = useState(false);
+  const [session, setSession] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session: s } } = await supabase.auth.getSession();
+      setSession(s);
+      if (s?.user) {
+        const { data: roles } = await supabase
+          .from('user_roles').select('role').eq('user_id', s.user.id).eq('role', 'admin');
+        setIsAdmin(!!roles && roles.length > 0);
+      }
+      setAuthChecked(true);
+    };
+    init();
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   const load = async (slug: string) => {
     setLoading(true);
     const { data } = await supabase
       .from('lawyer_profiles')
-      .select('*, lawyer:lawyers(*)')
+      .select('*, lawyer:lawyers(*), registration:lawyer_registrations(email)')
       .eq('slug', slug)
       .maybeSingle();
+
+    // Ownership check: admin OR signed-in email matches the registration email
+    const userEmail = (session?.user?.email || '').toLowerCase();
+    const ownerEmail = ((data as any)?.registration?.email || '').toLowerCase();
+    const isOwner = isAdmin || (!!userEmail && !!ownerEmail && userEmail === ownerEmail);
+
+    if (!data) {
+      toast({ title: 'Not found', description: 'No subdomain with that slug.', variant: 'destructive' });
+      setProfile(null); setLawyer(null); setInquiries([]); setEvents([]);
+      setLoading(false); return;
+    }
+    if (!isOwner) {
+      toast({ title: 'Access denied', description: 'This subdomain is not linked to your account.', variant: 'destructive' });
+      setProfile(null); setLawyer(null); setInquiries([]); setEvents([]);
+      setLoading(false); return;
+    }
+
     setProfile(data);
     setLawyer((data as any)?.lawyer || null);
-    if (data) {
-      const sinceWeek = startOfWeek().toISOString();
-      const [{ data: inq }, { data: ev }] = await Promise.all([
-        supabase.from('subdomain_inquiries').select('*').eq('lawyer_profile_id', data.id).order('created_at', { ascending: false }),
-        supabase.from('subdomain_events').select('event_type,created_at').eq('slug', slug).gte('created_at', sinceWeek),
-      ]);
-      setInquiries((inq || []) as Inquiry[]);
-      setEvents(ev || []);
-    } else {
-      setInquiries([]); setEvents([]);
-    }
+    const sinceWeek = startOfWeek().toISOString();
+    const [{ data: inq }, { data: ev }] = await Promise.all([
+      supabase.from('subdomain_inquiries').select('*').eq('lawyer_profile_id', data.id).order('created_at', { ascending: false }),
+      supabase.from('subdomain_events').select('event_type,created_at').eq('slug', slug).gte('created_at', sinceWeek),
+    ]);
+    setInquiries((inq || []) as Inquiry[]);
+    setEvents(ev || []);
     setLoading(false);
   };
 
