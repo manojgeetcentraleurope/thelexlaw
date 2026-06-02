@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.check-slug-availability]
 verify_jwt = false
+
+[functions.admin-setup]
+verify_jwt = false
