@@ -81,11 +81,12 @@ const LawyerAuth = () => {
       return;
     }
     setLoading(true);
+    const creds = { email: parsed.data.email, password: parsed.data.password };
     const { error } =
       mode === 'login'
-        ? await supabase.auth.signInWithPassword(parsed.data)
+        ? await supabase.auth.signInWithPassword(creds)
         : await supabase.auth.signUp({
-            ...parsed.data,
+            ...creds,
             options: { emailRedirectTo: `${window.location.origin}/lawyer/auth` },
           });
     setLoading(false);
