@@ -54,6 +54,8 @@ import MyWebPresence from "./pages/MyWebPresence";
 import SubdomainsAdmin from "./pages/admin/SubdomainsAdmin";
 import PracticeAreaLanding from "./pages/PracticeAreaLanding";
 import LawyerOrCityRoute from "./components/LawyerOrCityRoute";
+import Auth from "./pages/Auth";
+import LawyerAuth from "./pages/LawyerAuth";
 import { getSubdomainSlug } from "./lib/slug";
 
 const queryClient = new QueryClient();
@@ -121,6 +123,8 @@ const App = () => {
               <Route path="/student-hub" element={<StudentHub />} />
               <Route path="/enterprise" element={<EnterprisePage />} />
               <Route path="/register-lawyer" element={<RegisterLawyer />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/lawyer/auth" element={<LawyerAuth />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/pricing" element={<Pricing />} />
