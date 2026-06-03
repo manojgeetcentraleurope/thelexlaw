@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown } from 'lucide-react';
+import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown, LogOut, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 const toolsDropdown = [
   { path: '/tools/cheque-bounce-notice', label: 'Cheque Bounce Notice' },
@@ -23,6 +24,7 @@ export const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const { user, signOut } = useAuth();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -103,6 +105,17 @@ export const Navbar = () => {
                 For Lawyers
               </Button>
             </Link>
+            {user ? (
+              <Button size="sm" variant="ghost" onClick={() => signOut()} title={user.email ?? ''}>
+                <LogOut className="w-4 h-4 mr-1.5" /> Sign Out
+              </Button>
+            ) : (
+              <Link to="/auth">
+                <Button size="sm" variant="ghost">
+                  <User className="w-4 h-4 mr-1.5" /> Sign In
+                </Button>
+              </Link>
+            )}
             <Link to="/chat">
               <Button size="sm" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
                 Get Started
@@ -149,6 +162,17 @@ export const Navbar = () => {
                 <Link to="/for-lawyers" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="outline" className="w-full border-secondary text-secondary">For Lawyers</Button>
                 </Link>
+                {user ? (
+                  <Button variant="ghost" className="w-full" onClick={() => { signOut(); setMobileMenuOpen(false); }}>
+                    <LogOut className="w-4 h-4 mr-2" /> Sign Out
+                  </Button>
+                ) : (
+                  <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="ghost" className="w-full">
+                      <User className="w-4 h-4 mr-2" /> Sign In
+                    </Button>
+                  </Link>
+                )}
                 <Link to="/chat" onClick={() => setMobileMenuOpen(false)}>
                   <Button className="w-full bg-secondary text-secondary-foreground">Get Started</Button>
                 </Link>

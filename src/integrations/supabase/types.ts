@@ -413,6 +413,7 @@ export type Database = {
           state_bar_council: string | null
           status: string
           submitted_at: string
+          user_id: string | null
           verified_at: string | null
           verified_by: string | null
         }
@@ -442,6 +443,7 @@ export type Database = {
           state_bar_council?: string | null
           status?: string
           submitted_at?: string
+          user_id?: string | null
           verified_at?: string | null
           verified_by?: string | null
         }
@@ -471,6 +473,7 @@ export type Database = {
           state_bar_council?: string | null
           status?: string
           submitted_at?: string
+          user_id?: string | null
           verified_at?: string | null
           verified_by?: string | null
         }
