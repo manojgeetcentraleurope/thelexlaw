@@ -169,6 +169,13 @@ const RegisterLawyer = () => {
         if (!slugErr) setClaimedSlug(slug);
       }
 
+      // Notify admins (fire-and-forget)
+      if (regRow?.id) {
+        supabase.functions
+          .invoke('notify-lawyer-registration', { body: { registration_id: regRow.id } })
+          .catch((e) => console.warn('notify-lawyer-registration failed', e));
+      }
+
       setStep(3);
     } catch (err: any) {
       toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });

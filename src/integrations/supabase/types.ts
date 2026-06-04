@@ -177,6 +177,50 @@ export type Database = {
           },
         ]
       }
+      chat_feedback: {
+        Row: {
+          chat_mode: string | null
+          content_excerpt: string | null
+          created_at: string
+          id: string
+          message_client_id: string | null
+          persona: string | null
+          rating: string
+          session_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          chat_mode?: string | null
+          content_excerpt?: string | null
+          created_at?: string
+          id?: string
+          message_client_id?: string | null
+          persona?: string | null
+          rating: string
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          chat_mode?: string | null
+          content_excerpt?: string | null
+          created_at?: string
+          id?: string
+          message_client_id?: string | null
+          persona?: string | null
+          rating?: string
+          session_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_feedback_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string

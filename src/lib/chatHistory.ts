@@ -148,3 +148,30 @@ export const deleteChatSession = async (sessionId: string): Promise<boolean> => 
   }
   return true;
 };
+
+export const submitChatFeedback = async (
+  args: {
+    sessionId: string | null;
+    messageClientId: string;
+    rating: 'up' | 'down';
+    contentExcerpt: string;
+    persona: string;
+    chatMode: string;
+  },
+): Promise<boolean> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error } = await supabase.from('chat_feedback').insert([{
+    session_id: args.sessionId,
+    message_client_id: args.messageClientId,
+    rating: args.rating,
+    content_excerpt: args.contentExcerpt.slice(0, 500),
+    persona: args.persona,
+    chat_mode: args.chatMode,
+    user_id: user?.id ?? null,
+  }] as never);
+  if (error) {
+    console.error('submitChatFeedback failed:', error);
+    return false;
+  }
+  return true;
+};

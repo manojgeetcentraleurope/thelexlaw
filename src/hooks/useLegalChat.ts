@@ -9,7 +9,7 @@ import {
 } from '@/lib/chatHistory';
 import { logActivationOnce, logKpiEvent } from '@/lib/kpi';
 
-export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
+export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz' | 'study' | 'moot';
 
 export interface LawyerRecommendation {
   lawyers: Lawyer[];

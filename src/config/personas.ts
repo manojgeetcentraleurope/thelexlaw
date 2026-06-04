@@ -108,7 +108,7 @@ export const PERSONA_CONFIG: Record<Persona, PersonaConfig> = {
     brandIcon: GraduationCap,
     welcomeTitle: 'Learn the law the smart way',
     welcomeSubtitle: 'Quiz yourself, study landmark judgments, or prep for moot court.',
-    modes: ['quiz', 'beginner', 'strategy'],
+    modes: ['quiz', 'study', 'moot'],
     defaultMode: 'quiz',
     examples: [
       { category: 'Quiz Mode', icon: HelpCircle, question: 'Quiz me on the essential ingredients of Section 300 IPC (murder).' },
@@ -126,8 +126,8 @@ export const PERSONA_CONFIG: Record<Persona, PersonaConfig> = {
     ],
     placeholders: {
       quiz: "Ask for a quiz, e.g., 'Quiz me on CrPC bail provisions'…",
-      beginner: "Ask any concept or judgment to study…",
-      strategy: "Ask for moot court argument structure…",
+      study: "Ask any concept or judgment to study…",
+      moot: "Describe your moot problem for argument prep…",
     },
     defaultPlaceholder: "Ask a concept, judgment, or quiz topic…",
     disclaimer: '🎓 Educational use. Verify with prescribed textbooks before exams.',

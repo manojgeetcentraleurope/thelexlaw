@@ -5,15 +5,36 @@ import remarkGfm from 'remark-gfm';
 import type { Message } from '@/hooks/useLegalChat';
 import { LawyerRecommendations } from './LawyerRecommendations';
 import { Button } from '@/components/ui/button';
+import { submitChatFeedback } from '@/lib/chatHistory';
+import { toast } from 'sonner';
 
 interface ChatMessageProps {
   message: Message;
+  sessionId?: string | null;
+  persona?: string;
+  chatMode?: string;
 }
 
-export const ChatMessage = ({ message }: ChatMessageProps) => {
+export const ChatMessage = ({ message, sessionId, persona, chatMode }: ChatMessageProps) => {
   const isUser = message.role === 'user';
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const sendFeedback = async (rating: 'up' | 'down') => {
+    const next = feedback === rating ? null : rating;
+    setFeedback(next);
+    if (!next) return;
+    const ok = await submitChatFeedback({
+      sessionId: sessionId ?? null,
+      messageClientId: message.id,
+      rating,
+      contentExcerpt: message.content,
+      persona: persona ?? 'client',
+      chatMode: chatMode ?? 'beginner',
+    });
+    if (ok) toast.success(rating === 'up' ? 'Thanks for the feedback!' : 'Noted — we’ll improve this.');
+  };
+
 
   const copyContent = () => {
     navigator.clipboard.writeText(message.content);
@@ -54,13 +75,15 @@ export const ChatMessage = ({ message }: ChatMessageProps) => {
           <div className="flex items-center gap-1 mt-3 pt-2 border-t border-border/50">
             <Button
               variant="ghost" size="icon" className={`h-7 w-7 ${feedback === 'up' ? 'text-green-500' : 'text-muted-foreground'}`}
-              onClick={() => setFeedback(f => f === 'up' ? null : 'up')}
+              onClick={() => sendFeedback('up')}
+              aria-label="Helpful"
             >
               <ThumbsUp className="w-3.5 h-3.5" />
             </Button>
             <Button
               variant="ghost" size="icon" className={`h-7 w-7 ${feedback === 'down' ? 'text-destructive' : 'text-muted-foreground'}`}
-              onClick={() => setFeedback(f => f === 'down' ? null : 'down')}
+              onClick={() => sendFeedback('down')}
+              aria-label="Not helpful"
             >
               <ThumbsDown className="w-3.5 h-3.5" />
             </Button>

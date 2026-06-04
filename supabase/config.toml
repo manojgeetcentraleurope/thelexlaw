@@ -11,3 +11,7 @@ verify_jwt = false
 
 [functions.admin-setup]
 verify_jwt = false
+
+[functions.notify-lawyer-registration]
+verify_jwt = false
+

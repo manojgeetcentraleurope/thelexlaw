@@ -1,12 +1,12 @@
-import { Swords, Target, HelpCircle, GraduationCap } from 'lucide-react';
+import { Swords, Target, HelpCircle, GraduationCap, BookOpen, Scale } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz';
+export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz' | 'study' | 'moot';
 
 interface ModeSelectorProps {
   selectedMode: ChatMode;
   onModeChange: (mode: ChatMode) => void;
-  /** Optional whitelist of modes to show. Defaults to all 4. */
+  /** Optional whitelist of modes to show. Defaults to all. */
   availableModes?: ChatMode[];
 }
 
@@ -15,6 +15,8 @@ const ALL_MODES = [
   { id: 'practice' as ChatMode, label: 'Practice', icon: Swords, description: 'Simulate courtroom debates' },
   { id: 'strategy' as ChatMode, label: 'Strategy', icon: Target, description: 'Get case strategy advice' },
   { id: 'quiz' as ChatMode, label: 'Quiz', icon: HelpCircle, description: 'Test your knowledge' },
+  { id: 'study' as ChatMode, label: 'Study', icon: BookOpen, description: 'Judgment summaries & concept breakdowns' },
+  { id: 'moot' as ChatMode, label: 'Moot', icon: Scale, description: 'Moot court argument prep' },
 ];
 
 export const ModeSelector = ({ selectedMode, onModeChange, availableModes }: ModeSelectorProps) => {
