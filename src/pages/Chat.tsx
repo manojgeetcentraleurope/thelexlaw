@@ -22,7 +22,7 @@ import { getLanguage } from '@/config/languages';
 import { getPersonaConfig } from '@/config/personas';
 import type { ChatMode } from '@/components/ModeSelector';
 
-const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz'];
+const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz', 'study', 'moot'];
 
 const Chat = () => {
   const { persona, setPersona } = usePersona();
