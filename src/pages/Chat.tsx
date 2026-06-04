@@ -186,7 +186,13 @@ const Chat = () => {
             ) : (
               <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4 min-h-0">
                 {messages.map((message) => (
-                  <ChatMessage key={message.id} message={message} />
+                  <ChatMessage
+                    key={message.id}
+                    message={message}
+                    sessionId={activeSessionId}
+                    persona={persona}
+                    chatMode={chatMode}
+                  />
                 ))}
                 {isLoading && messages[messages.length - 1]?.role === 'user' && (
                   <TypingIndicator />
