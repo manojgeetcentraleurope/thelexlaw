@@ -1,4 +1,4 @@
-import { HeroSection } from '@/components/home/HeroSection';
+import { HeroChatSection } from '@/components/home/HeroChatSection';
 import { HowItWorks } from '@/components/home/HowItWorks';
 import { UserTypeSelector } from '@/components/home/UserTypeSelector';
 import { FeatureShowcase } from '@/components/home/FeatureShowcase';
@@ -19,11 +19,11 @@ const Index = () => {
       />
       <Navbar />
       <main>
-        <HeroSection />
+        <HeroChatSection />
         <HowItWorks />
-        <UserTypeSelector />
         <FeatureShowcase />
         <SocialProof />
+        <UserTypeSelector />
         <FreeToolsTeaser />
         <ForLawyersCTA />
       </main>
