@@ -89,13 +89,8 @@ export const FeaturedLawyerCard = ({ lawyer, userQuery, onContactClick }: Featur
           </div>
         </div>
 
-        {/* CTA buttons */}
+        {/* CTA buttons — 1-click contact, profile secondary */}
         <div className="flex gap-2 mt-4">
-          <Link to={`/lawyer/${lawyer.id}`} className="flex-1">
-            <Button variant="outline" className="w-full gap-1.5 border-amber-300 hover:bg-amber-50">
-              View Full Profile
-            </Button>
-          </Link>
           <Button
             className="flex-1 gap-1.5 bg-green-600 hover:bg-green-700 text-white shadow-md"
             onClick={handleWhatsAppClick}
@@ -103,7 +98,20 @@ export const FeaturedLawyerCard = ({ lawyer, userQuery, onContactClick }: Featur
             <MessageCircle className="w-4 h-4" />
             WhatsApp Now
           </Button>
+          {lawyer.phone && (
+            <a href={`tel:${lawyer.phone}`} className="flex-1" onClick={onContactClick}>
+              <Button variant="outline" className="w-full gap-1.5 border-amber-300 hover:bg-amber-50">
+                <Phone className="w-4 h-4" />
+                Call
+              </Button>
+            </a>
+          )}
         </div>
+        <Link to={`/lawyer/${lawyer.id}`} className="block mt-2">
+          <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground text-xs">
+            View Full Profile →
+          </Button>
+        </Link>
       </div>
     </Card>
   );
