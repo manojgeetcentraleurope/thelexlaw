@@ -1,4 +1,4 @@
-import { BadgeCheck, Crown, MapPin, Briefcase, Phone } from 'lucide-react';
+import { BadgeCheck, Crown, MapPin, Briefcase, Phone, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Lawyer } from '@/lib/lawyerService';
 import { generateWhatsAppLink } from '@/lib/lawyerService';
@@ -86,21 +86,29 @@ export const LawyerCard = ({ lawyer, userQuery, onContactClick }: LawyerCardProp
         </div>
       </div>
 
-      {/* Actions */}
+      {/* Actions — 1-click contact, profile is secondary */}
       <div className="flex gap-2 mt-3">
-        <Link to={`/lawyer/${lawyer.id}`} className="flex-1">
-          <Button variant="outline" size="sm" className="w-full">
-            View Profile
-          </Button>
-        </Link>
-        <Button 
-          size="sm" 
+        <Button
+          size="sm"
           className="flex-1 gap-1 bg-green-600 hover:bg-green-700 text-primary-foreground"
           onClick={handleContactClick}
         >
-          <Phone className="w-3 h-3" />
-          Contact
+          <MessageCircle className="w-3.5 h-3.5" />
+          WhatsApp
         </Button>
+        {lawyer.phone && (
+          <a href={`tel:${lawyer.phone}`} className="flex-1" onClick={onContactClick}>
+            <Button size="sm" variant="outline" className="w-full gap-1 border-primary/30 text-primary hover:bg-primary/5">
+              <Phone className="w-3.5 h-3.5" />
+              Call
+            </Button>
+          </a>
+        )}
+        <Link to={`/lawyer/${lawyer.id}`} className={lawyer.phone ? '' : 'flex-1'}>
+          <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground">
+            Profile
+          </Button>
+        </Link>
       </div>
     </div>
   );

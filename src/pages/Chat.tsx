@@ -27,7 +27,7 @@ const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz', 'st
 const Chat = () => {
   const { persona, setPersona } = usePersona();
   const { language, setLanguage, hasChosen } = useLanguage(persona);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const config = getPersonaConfig(persona);
   const lang = getLanguage(language);
 
@@ -48,6 +48,20 @@ const Chat = () => {
   useEffect(() => {
     if (!hasChosen) setLangOpen(true);
   }, [hasChosen, persona]);
+
+  // Auto-send incoming ?q= from homepage hero (once, after language is set)
+  const autoSentRef = useRef(false);
+  useEffect(() => {
+    const q = searchParams.get('q');
+    if (!q || autoSentRef.current || langOpen || !hasChosen) return;
+    autoSentRef.current = true;
+    sendMessage(q);
+    // Clear ?q= so refresh doesn't re-send
+    const next = new URLSearchParams(searchParams);
+    next.delete('q');
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, langOpen, hasChosen]);
 
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);

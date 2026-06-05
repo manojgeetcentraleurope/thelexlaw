@@ -110,7 +110,7 @@ export const Navbar = () => {
                 <LogOut className="w-4 h-4 mr-1.5" /> Sign Out
               </Button>
             ) : (
-              <Link to="/auth">
+              <Link to="/sign-in">
                 <Button size="sm" variant="ghost">
                   <User className="w-4 h-4 mr-1.5" /> Sign In
                 </Button>
@@ -167,7 +167,7 @@ export const Navbar = () => {
                     <LogOut className="w-4 h-4 mr-2" /> Sign Out
                   </Button>
                 ) : (
-                  <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/sign-in" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="ghost" className="w-full">
                       <User className="w-4 h-4 mr-2" /> Sign In
                     </Button>
