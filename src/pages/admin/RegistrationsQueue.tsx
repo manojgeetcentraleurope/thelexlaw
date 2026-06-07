@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Scale, ArrowLeft, CheckCircle, XCircle, Eye, FileText } from 'lucide-react';
+import { Scale, ArrowLeft, CheckCircle, XCircle, Eye, FileText, Mail, Loader2 } from 'lucide-react';
 
 const RegistrationsQueue = () => {
   const navigate = useNavigate();
@@ -15,6 +15,31 @@ const RegistrationsQueue = () => {
   const [loading, setLoading] = useState(true);
   const [rejectReasonMap, setRejectReasonMap] = useState<Record<string, string>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
+
+  const sendApprovalEmail = async (reg: any) => {
+    setEmailingId(reg.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('notify-lawyer-approved', {
+        body: { registration_id: reg.id, email: reg.email, name: reg.name },
+      });
+      if (error || (data as any)?.error) {
+        toast({
+          title: 'Email failed',
+          description: error?.message || (data as any)?.error || 'Could not send approval email.',
+          variant: 'destructive',
+        });
+        return false;
+      }
+      toast({
+        title: 'Approval email sent',
+        description: `Magic sign-in link sent to ${reg.email}.`,
+      });
+      return true;
+    } finally {
+      setEmailingId(null);
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -66,6 +91,8 @@ const RegistrationsQueue = () => {
     if (!error) {
       setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'verified' } : r));
       toast({ title: 'Verified!', description: `${reg.name} has been verified and added to the directory.` });
+      // Auto-send approval email with magic sign-in link
+      sendApprovalEmail(reg);
     }
   };
 
@@ -195,6 +222,19 @@ const RegistrationsQueue = () => {
                       <div className="flex items-center gap-2">
                         <Badge className={statusBadge(reg.status)}>{reg.status}</Badge>
                         {reg.rejection_reason && <span className="text-xs text-muted-foreground">Reason: {reg.rejection_reason}</span>}
+                        {reg.status === 'verified' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={emailingId === reg.id}
+                            onClick={() => sendApprovalEmail(reg)}
+                          >
+                            {emailingId === reg.id
+                              ? <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                              : <Mail className="w-3 h-3 mr-1" />}
+                            Resend approval email
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </CardContent>
