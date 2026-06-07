@@ -44,10 +44,23 @@ const Chat = () => {
   } = useLegalChat(persona, initialMode, lang.promptName);
 
   const [langOpen, setLangOpen] = useState(false);
-  // Open selector on first visit for this persona
+
+  // Honor ?lang= passed from hero/shared links before prompting
   useEffect(() => {
-    if (!hasChosen) setLangOpen(true);
-  }, [hasChosen, persona]);
+    const urlLang = searchParams.get('lang');
+    if (urlLang && urlLang !== language) {
+      const valid = ['en','hi','bn','ta','te','mr','gu','kn','ml','pa','or','ur'];
+      if (valid.includes(urlLang)) {
+        setLanguage(urlLang as typeof language);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Open selector on first visit for this persona (unless URL provided one)
+  useEffect(() => {
+    if (!hasChosen && !searchParams.get('lang')) setLangOpen(true);
+  }, [hasChosen, persona, searchParams]);
 
   // Auto-send incoming ?q= from homepage hero (once, after language is set)
   const autoSentRef = useRef(false);

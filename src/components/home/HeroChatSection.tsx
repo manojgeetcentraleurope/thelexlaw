@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Scale, Send, Sparkles, Zap, Users, BookOpen, Shield } from 'lucide-react';
+import { Scale, Send, Sparkles, Zap, Users, BookOpen, Shield, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LanguageSelector } from '@/components/LanguageSelector';
+import { LANGUAGES, getLanguage, type LanguageCode } from '@/config/languages';
 
 const examplePrompts = [
   'My landlord is asking me to vacate without notice — what are my rights?',
@@ -10,20 +12,45 @@ const examplePrompts = [
   "My employer hasn't paid my salary for 3 months. What can I do?",
 ];
 
+const LANG_KEY = 'lexlaw_lang_client';
+const VALID = new Set(LANGUAGES.map((l) => l.code));
+
 export const HeroChatSection = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [language, setLanguageState] = useState<LanguageCode>('en');
+  const [langOpen, setLangOpen] = useState(false);
+
+  // Hydrate stored choice (for the 'client' persona used by the hero)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const stored = window.localStorage.getItem(LANG_KEY);
+    if (stored && VALID.has(stored as LanguageCode)) {
+      setLanguageState(stored as LanguageCode);
+    }
+  }, []);
+
+  const setLanguage = (code: LanguageCode) => {
+    setLanguageState(code);
+    try {
+      window.localStorage.setItem(LANG_KEY, code);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const goToChat = (q: string) => {
     const text = q.trim();
     if (!text) return;
-    navigate(`/chat?as=client&q=${encodeURIComponent(text)}`);
+    navigate(`/chat?as=client&lang=${language}&q=${encodeURIComponent(text)}`);
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     goToChat(query);
   };
+
+  const lang = getLanguage(language);
 
   return (
     <section className="relative overflow-hidden gradient-hero py-12 sm:py-16 md:py-24">
@@ -45,6 +72,22 @@ export const HeroChatSection = () => {
           <p className="text-base sm:text-lg text-primary-foreground/80 max-w-2xl mx-auto leading-relaxed">
             Plain English or Hindi. Free, private, no signup. IPC/CrPC citations + verified advocates.
           </p>
+
+          {/* Language selector — visible at entry */}
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setLangOpen(true)}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 border border-primary-foreground/20 text-primary-foreground/90 hover:text-primary-foreground text-xs sm:text-sm transition-colors"
+              aria-label="Choose your language"
+            >
+              <Globe className="w-3.5 h-3.5 text-secondary" />
+              <span className="font-medium">Reply in:</span>
+              <span className="font-semibold">{lang.native}</span>
+              <span className="text-primary-foreground/60">({lang.label})</span>
+              <span className="text-secondary underline-offset-2 hover:underline">Change</span>
+            </button>
+          </div>
         </div>
 
         {/* Chat input — primary CTA */}
@@ -62,7 +105,7 @@ export const HeroChatSection = () => {
                   goToChat(query);
                 }
               }}
-              placeholder="Describe your legal issue… e.g. 'My landlord refuses to return my deposit'"
+              placeholder={`Describe your legal issue… answers in ${lang.native}`}
               rows={2}
               className="flex-1 resize-none bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-sm sm:text-base px-3 py-2 min-h-[56px] max-h-40"
               aria-label="Ask a legal question"
@@ -114,6 +157,17 @@ export const HeroChatSection = () => {
           </span>
         </div>
       </div>
+
+      <LanguageSelector
+        open={langOpen}
+        onSelect={(code) => {
+          setLanguage(code);
+          setLangOpen(false);
+        }}
+        onOpenChange={setLangOpen}
+        persona="client"
+        current={language}
+      />
     </section>
   );
 };
