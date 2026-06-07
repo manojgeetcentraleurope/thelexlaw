@@ -91,6 +91,8 @@ const RegistrationsQueue = () => {
     if (!error) {
       setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'verified' } : r));
       toast({ title: 'Verified!', description: `${reg.name} has been verified and added to the directory.` });
+      // Auto-send approval email with magic sign-in link
+      sendApprovalEmail(reg);
     }
   };
 
