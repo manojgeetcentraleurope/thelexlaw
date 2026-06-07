@@ -15,6 +15,31 @@ const RegistrationsQueue = () => {
   const [loading, setLoading] = useState(true);
   const [rejectReasonMap, setRejectReasonMap] = useState<Record<string, string>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
+
+  const sendApprovalEmail = async (reg: any) => {
+    setEmailingId(reg.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('notify-lawyer-approved', {
+        body: { registration_id: reg.id, email: reg.email, name: reg.name },
+      });
+      if (error || (data as any)?.error) {
+        toast({
+          title: 'Email failed',
+          description: error?.message || (data as any)?.error || 'Could not send approval email.',
+          variant: 'destructive',
+        });
+        return false;
+      }
+      toast({
+        title: 'Approval email sent',
+        description: `Magic sign-in link sent to ${reg.email}.`,
+      });
+      return true;
+    } finally {
+      setEmailingId(null);
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
