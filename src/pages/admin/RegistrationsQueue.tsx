@@ -222,6 +222,19 @@ const RegistrationsQueue = () => {
                       <div className="flex items-center gap-2">
                         <Badge className={statusBadge(reg.status)}>{reg.status}</Badge>
                         {reg.rejection_reason && <span className="text-xs text-muted-foreground">Reason: {reg.rejection_reason}</span>}
+                        {reg.status === 'verified' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={emailingId === reg.id}
+                            onClick={() => sendApprovalEmail(reg)}
+                          >
+                            {emailingId === reg.id
+                              ? <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                              : <Mail className="w-3 h-3 mr-1" />}
+                            Resend approval email
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </CardContent>
