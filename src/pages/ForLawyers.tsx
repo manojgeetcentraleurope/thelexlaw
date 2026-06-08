@@ -105,9 +105,10 @@ const ForLawyers = () => {
       </section>
 
       {/* Pricing */}
-      <section className="py-16 bg-muted/50">
+      <section id="pricing" className="py-16 bg-muted/50 scroll-mt-20">
         <div className="max-w-5xl mx-auto px-4">
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-foreground text-center mb-12">Premium Plans</h2>
+          <h2 className="font-serif text-2xl md:text-3xl font-bold text-foreground text-center mb-3">Premium Plans</h2>
+          <p className="text-center text-muted-foreground mb-12">Transparent pricing — no hidden fees. Registration & verification always free.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {plans.map((plan) => (
               <div key={plan.slug} className={`legal-card flex flex-col ${plan.highlight ? 'border-secondary ring-2 ring-secondary/20' : ''}`}>
