@@ -51,14 +51,32 @@ const ForLawyers = () => {
           <h1 className="font-serif text-3xl md:text-5xl font-bold text-primary-foreground mb-6">
             Get Clients. Build Credibility. <span className="text-secondary">Grow Your Practice.</span>
           </h1>
-          <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto mb-8">
+          <p className="text-lg text-primary-foreground/80 max-w-2xl mx-auto mb-6">
             TheLexLaw AI recommends you directly to users asking legal questions in your specialization and city.
           </p>
-          <Link to="/register-lawyer">
-            <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 text-base px-8 py-6">
-              Register Your Profile Free →
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-8 text-sm">
+            <span className="px-3 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/20">
+              ✓ Free to register & verify
+            </span>
+            <span className="px-3 py-1 rounded-full bg-secondary/20 text-secondary border border-secondary/40 font-medium">
+              Premium from ₹999/mo · ₹9,999/yr (save 17%)
+            </span>
+            <span className="px-3 py-1 rounded-full bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/20">
+              ✓ Cancel anytime
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link to="/register-lawyer">
+              <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90 text-base px-8 py-6">
+                Register Free →
+              </Button>
+            </Link>
+            <a href="#pricing">
+              <Button size="lg" variant="outline" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-base px-8 py-6">
+                See Pricing
+              </Button>
+            </a>
+          </div>
         </div>
       </section>
 
