@@ -197,6 +197,8 @@ const LawyerDashboard = () => {
             </div>
           </div>
         </Card>
+
+        <LawyerLeadsPanel />
       </main>
     </motion.div>
   );
