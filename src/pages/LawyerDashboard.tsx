@@ -5,6 +5,7 @@ import { ArrowLeft, Sparkles, Crown } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
 import { useAuth } from '@/hooks/useAuth';
+import { LawyerLeadsPanel } from '@/components/lawyer/LawyerLeadsPanel';
 
 const choices = [
   {
