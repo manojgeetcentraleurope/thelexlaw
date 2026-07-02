@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import type { Lawyer } from '@/lib/lawyerService';
 import { generateWhatsAppLink } from '@/lib/lawyerService';
 import { Link } from 'react-router-dom';
+import { RequestCallbackDialog } from './RequestCallbackDialog';
 
 interface FeaturedLawyerCardProps {
   lawyer: Lawyer;
