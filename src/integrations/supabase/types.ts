@@ -355,6 +355,65 @@ export type Database = {
         }
         Relationships: []
       }
+      lawyer_leads: {
+        Row: {
+          city: string | null
+          contacted_at: string | null
+          created_at: string
+          id: string
+          issue_summary: string
+          lawyer_id: string
+          lawyer_notes: string | null
+          legal_area: string | null
+          requester_email: string | null
+          requester_name: string
+          requester_phone: string
+          source_query: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          id?: string
+          issue_summary: string
+          lawyer_id: string
+          lawyer_notes?: string | null
+          legal_area?: string | null
+          requester_email?: string | null
+          requester_name: string
+          requester_phone: string
+          source_query?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          id?: string
+          issue_summary?: string
+          lawyer_id?: string
+          lawyer_notes?: string | null
+          legal_area?: string | null
+          requester_email?: string | null
+          requester_name?: string
+          requester_phone?: string
+          source_query?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lawyer_leads_lawyer_id_fkey"
+            columns: ["lawyer_id"]
+            isOneToOne: false
+            referencedRelation: "lawyers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lawyer_profiles: {
         Row: {
           approved_at: string | null
