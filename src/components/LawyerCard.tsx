@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { Lawyer } from '@/lib/lawyerService';
 import { generateWhatsAppLink } from '@/lib/lawyerService';
 import { Link } from 'react-router-dom';
+import { RequestCallbackDialog } from './RequestCallbackDialog';
 
 interface LawyerCardProps {
   lawyer: Lawyer;
