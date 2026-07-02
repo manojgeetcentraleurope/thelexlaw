@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { Lawyer } from '@/lib/lawyerService';
 import { generateWhatsAppLink } from '@/lib/lawyerService';
 import { Link } from 'react-router-dom';
+import { RequestCallbackDialog } from './RequestCallbackDialog';
 
 interface LawyerCardProps {
   lawyer: Lawyer;
@@ -97,18 +98,29 @@ export const LawyerCard = ({ lawyer, userQuery, onContactClick }: LawyerCardProp
           WhatsApp
         </Button>
         {lawyer.phone && (
-          <a href={`tel:${lawyer.phone}`} className="flex-1" onClick={onContactClick}>
+          <a href={`tel:${lawyer.phone}`} onClick={onContactClick}>
             <Button size="sm" variant="outline" className="w-full gap-1 border-primary/30 text-primary hover:bg-primary/5">
               <Phone className="w-3.5 h-3.5" />
               Call
             </Button>
           </a>
         )}
-        <Link to={`/lawyer/${lawyer.id}`} className={lawyer.phone ? '' : 'flex-1'}>
+        <Link to={`/lawyer/${lawyer.id}`}>
           <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground">
             Profile
           </Button>
         </Link>
+      </div>
+      <div className="mt-2">
+        <RequestCallbackDialog
+          lawyer={lawyer}
+          userQuery={userQuery}
+          trigger={
+            <Button size="sm" variant="secondary" className="w-full">
+              Request callback
+            </Button>
+          }
+        />
       </div>
     </div>
   );

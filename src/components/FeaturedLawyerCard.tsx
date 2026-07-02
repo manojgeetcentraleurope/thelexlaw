@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import type { Lawyer } from '@/lib/lawyerService';
 import { generateWhatsAppLink } from '@/lib/lawyerService';
 import { Link } from 'react-router-dom';
+import { RequestCallbackDialog } from './RequestCallbackDialog';
 
 interface FeaturedLawyerCardProps {
   lawyer: Lawyer;
@@ -106,6 +107,18 @@ export const FeaturedLawyerCard = ({ lawyer, userQuery, onContactClick }: Featur
               </Button>
             </a>
           )}
+        </div>
+        <div className="mt-2">
+          <RequestCallbackDialog
+            lawyer={lawyer}
+            userQuery={userQuery}
+            trigger={
+              <Button variant="secondary" className="w-full gap-1.5">
+                <Calendar className="w-4 h-4" />
+                Request a callback
+              </Button>
+            }
+          />
         </div>
         <Link to={`/lawyer/${lawyer.id}`} className="block mt-2">
           <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground text-xs">
