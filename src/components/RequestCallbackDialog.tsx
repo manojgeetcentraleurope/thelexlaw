@@ -71,7 +71,7 @@ export const RequestCallbackDialog = ({ lawyer, userQuery, legalArea, city, trig
       logKpiEvent('lawyer_lead_submitted', {
         lawyerId: lawyer.id,
         legalArea,
-        city,
+        location: city,
       });
 
       toast({
