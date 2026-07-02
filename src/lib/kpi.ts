@@ -24,7 +24,8 @@ export type KpiEvent =
   | 'chat_exported'
   | 'whatsapp_cta_shown'
   | 'whatsapp_cta_click'
-  | 'whatsapp_cta_dismissed';
+  | 'whatsapp_cta_dismissed'
+  | 'lawyer_lead_submitted';
 
 interface KpiContext {
   persona?: Persona;
