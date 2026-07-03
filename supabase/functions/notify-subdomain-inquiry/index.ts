@@ -10,7 +10,7 @@ const corsHeaders = {
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
-const FROM_ADDRESS = "TheLexLaw <onboarding@resend.dev>";
+const FROM_ADDRESS = "TheLexLaw <notify@thelexlaw.com>";
 
 async function sendEmail(to: string, subject: string, html: string) {
   const res = await fetch(`${GATEWAY_URL}/emails`, {
