@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'TheLexLaw <onboarding@resend.dev>',
+        from: 'TheLexLaw <notify@thelexlaw.com>',
         to: adminEmails,
         subject: `New lawyer registration: ${reg.name}`,
         html,

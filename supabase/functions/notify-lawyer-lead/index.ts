@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
             'X-Connection-Api-Key': RESEND_API_KEY,
           },
           body: JSON.stringify({
-            from: 'TheLexLaw Leads <onboarding@resend.dev>',
+            from: 'TheLexLaw Leads <leads@thelexlaw.com>',
             to: [lawyerEmail],
             subject: `New lead: ${lead.requester_name} needs help${lead.legal_area ? ` (${lead.legal_area})` : ''}`,
             html,
