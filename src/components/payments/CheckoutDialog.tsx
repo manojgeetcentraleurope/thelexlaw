@@ -56,7 +56,7 @@ export const CheckoutDialog = ({
               <Button variant="outline" onClick={() => { setOpen(false); navigate('/register-lawyer'); }}>
                 Register
               </Button>
-              <Button onClick={() => { setOpen(false); navigate('/lawyer-auth'); }}>
+              <Button onClick={() => { setOpen(false); navigate('/sign-in'); }}>
                 Sign in
               </Button>
             </div>
