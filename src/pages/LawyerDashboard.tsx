@@ -60,6 +60,7 @@ const cardVariants = {
 const LawyerDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { lawyer, isPremiumActive } = useCurrentLawyer();
 
   return (
     <motion.div
