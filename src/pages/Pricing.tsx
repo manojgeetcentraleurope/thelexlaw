@@ -2,7 +2,8 @@ import { CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
-import type { ProductSlug } from '@/lib/payments';
+import { isLawyerPremiumSlug, type ProductSlug } from '@/lib/payments';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import { Link } from 'react-router-dom';
 
 const Pricing = () => {
