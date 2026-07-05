@@ -88,11 +88,18 @@ export default function PaymentsAdmin() {
   }, []);
 
   const verify = async (p: PaymentRow) => {
+    // Idempotency: never re-run activation on an already-verified payment.
+    if (p.status === 'verified') {
+      toast({ title: 'Already verified', description: 'No changes made.' });
+      return;
+    }
+
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase
       .from('payments')
       .update({ status: 'verified', verified_by: user?.id, verified_at: new Date().toISOString() })
-      .eq('id', p.id);
+      .eq('id', p.id)
+      .neq('status', 'verified'); // race guard
     if (error) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
       return;
@@ -103,7 +110,7 @@ export default function PaymentsAdmin() {
       const days = p.product_type === 'lawyer_premium_yearly' ? 365 : 30;
       const start = new Date();
       const end = new Date(start.getTime() + days * 86400_000);
-      await supabase
+      const { error: lErr } = await supabase
         .from('lawyers')
         .update({
           is_premium: true,
@@ -112,7 +119,25 @@ export default function PaymentsAdmin() {
           premium_end_date: end.toISOString().slice(0, 10),
         })
         .eq('id', p.lawyer_id);
+      if (lErr) {
+        toast({
+          title: 'Premium activation FAILED',
+          description: `Payment marked verified but lawyer premium was NOT flipped: ${lErr.message}. Investigate immediately.`,
+          variant: 'destructive',
+        });
+      }
+    } else if (p.product_type.startsWith('lawyer_premium') && !p.lawyer_id) {
+      toast({
+        title: 'Warning — no lawyer linked',
+        description: 'This premium payment has no lawyer_id. Premium was NOT activated. Link manually.',
+        variant: 'destructive',
+      });
     }
+
+    // Notify payer (fire-and-forget)
+    supabase.functions
+      .invoke('notify-payment-status', { body: { payment_id: p.id, outcome: 'verified' } })
+      .catch((e) => console.warn('notify-payment-status failed', e));
 
     toast({ title: 'Verified', description: `${formatINR(p.amount_paise)} marked verified.` });
     load();
@@ -128,6 +153,9 @@ export default function PaymentsAdmin() {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
       return;
     }
+    supabase.functions
+      .invoke('notify-payment-status', { body: { payment_id: p.id, outcome: 'failed', reason } })
+      .catch((e) => console.warn('notify-payment-status failed', e));
     toast({ title: 'Marked failed' });
     load();
   };
