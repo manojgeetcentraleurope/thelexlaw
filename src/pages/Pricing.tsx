@@ -7,6 +7,7 @@ import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import { Link } from 'react-router-dom';
 
 const Pricing = () => {
+  const { lawyer } = useCurrentLawyer();
   const lawyerPlans: Array<{
     name: string;
     price: string;
@@ -102,6 +103,10 @@ const Pricing = () => {
               </ul>
               <CheckoutDialog
                 productSlug={plan.slug}
+                lawyerId={isLawyerPremiumSlug(plan.slug) ? lawyer?.id : undefined}
+                defaultEmail={lawyer?.email ?? ''}
+                defaultName={lawyer?.name}
+                defaultPhone={lawyer?.phone ?? ''}
                 title={`Subscribe — ${plan.name}`}
                 trigger={
                   <Button
