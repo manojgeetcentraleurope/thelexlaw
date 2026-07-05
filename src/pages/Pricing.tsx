@@ -2,10 +2,12 @@ import { CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
-import type { ProductSlug } from '@/lib/payments';
+import { isLawyerPremiumSlug, type ProductSlug } from '@/lib/payments';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import { Link } from 'react-router-dom';
 
 const Pricing = () => {
+  const { lawyer } = useCurrentLawyer();
   const lawyerPlans: Array<{
     name: string;
     price: string;
@@ -101,6 +103,10 @@ const Pricing = () => {
               </ul>
               <CheckoutDialog
                 productSlug={plan.slug}
+                lawyerId={isLawyerPremiumSlug(plan.slug) ? lawyer?.id : undefined}
+                defaultEmail={lawyer?.email ?? ''}
+                defaultName={lawyer?.name}
+                defaultPhone={lawyer?.phone ?? ''}
                 title={`Subscribe — ${plan.name}`}
                 trigger={
                   <Button

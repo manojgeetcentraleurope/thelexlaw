@@ -1,10 +1,12 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Sparkles, Crown } from 'lucide-react';
+import { ArrowLeft, Sparkles, Crown, CheckCircle2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
 import { useAuth } from '@/hooks/useAuth';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import { LawyerLeadsPanel } from '@/components/lawyer/LawyerLeadsPanel';
 
 const choices = [
@@ -58,6 +60,7 @@ const cardVariants = {
 const LawyerDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { lawyer, isPremiumActive } = useCurrentLawyer();
 
   return (
     <motion.div
@@ -149,54 +152,92 @@ const LawyerDashboard = () => {
             </motion.div>
           ))}
         </div>
-        {/* Premium upgrade */}
-        <Card className="mt-12 p-6 md:p-8 border-secondary/40 bg-gradient-to-br from-secondary/10 via-background to-primary/5">
-          <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between">
+        {/* Premium status card — either an active badge or the upgrade CTA */}
+        {isPremiumActive ? (
+          <Card className="mt-12 p-6 md:p-8 border-secondary/40 bg-gradient-to-br from-secondary/10 via-background to-primary/5">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center shrink-0">
-                <Crown className="w-6 h-6 text-secondary" />
+                <CheckCircle2 className="w-6 h-6 text-secondary" />
               </div>
-              <div>
-                <h3 className="font-serif text-xl md:text-2xl font-bold text-foreground">
-                  Go Premium — get AI referrals & priority listing
-                </h3>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-serif text-xl md:text-2xl font-bold text-foreground">
+                    Premium active
+                  </h3>
+                  <Badge className="bg-secondary text-secondary-foreground">
+                    <Crown className="w-3 h-3 mr-1" /> Premium
+                  </Badge>
+                </div>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Premium lawyers get prioritized in AI recommendations, a verified badge, and a leads dashboard.
-                  Pay securely via UPI.
+                  {lawyer?.premium_plan === 'lawyer_premium_yearly' ? 'Yearly plan' : 'Monthly plan'}
+                  {lawyer?.premium_end_date && (
+                    <> · renews / expires on <b>{new Date(lawyer.premium_end_date).toLocaleDateString('en-IN')}</b></>
+                  )}
                 </p>
                 <ul className="text-xs text-foreground/80 mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1">
                   <li>✓ Priority in AI referrals</li>
-                  <li>✓ Premium badge</li>
+                  <li>✓ Premium badge on your listing</li>
                   <li>✓ Leads dashboard</li>
-                  <li>✓ Profile video & analytics</li>
+                  <li>✓ Profile analytics</li>
                 </ul>
               </div>
             </div>
-            <div className="flex flex-col gap-2 md:items-end">
-              <CheckoutDialog
-                productSlug="lawyer_premium_yearly"
-                defaultEmail={user?.email ?? ''}
-                title="Subscribe — Premium Yearly"
-                trigger={
-                  <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                    <Sparkles className="w-4 h-4 mr-1.5" /> Upgrade ₹9,999/year
-                  </Button>
-                }
-              />
-              <CheckoutDialog
-                productSlug="lawyer_premium_monthly"
-                defaultEmail={user?.email ?? ''}
-                title="Subscribe — Premium Monthly"
-                trigger={
-                  <Button size="sm" variant="outline">Try monthly — ₹999/mo</Button>
-                }
-              />
-              <Link to="/pricing" className="text-xs text-muted-foreground underline self-center md:self-end">
-                Compare plans
-              </Link>
+          </Card>
+        ) : (
+          <Card className="mt-12 p-6 md:p-8 border-secondary/40 bg-gradient-to-br from-secondary/10 via-background to-primary/5">
+            <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center shrink-0">
+                  <Crown className="w-6 h-6 text-secondary" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl md:text-2xl font-bold text-foreground">
+                    Go Premium — get AI referrals & priority listing
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Premium lawyers get prioritized in AI recommendations, a verified badge, and a leads dashboard.
+                    Pay securely via UPI.
+                  </p>
+                  <ul className="text-xs text-foreground/80 mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1">
+                    <li>✓ Priority in AI referrals</li>
+                    <li>✓ Premium badge</li>
+                    <li>✓ Leads dashboard</li>
+                    <li>✓ Profile video & analytics</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 md:items-end">
+                <CheckoutDialog
+                  productSlug="lawyer_premium_yearly"
+                  lawyerId={lawyer?.id}
+                  defaultEmail={user?.email ?? ''}
+                  defaultName={lawyer?.name}
+                  defaultPhone={lawyer?.phone ?? ''}
+                  title="Subscribe — Premium Yearly"
+                  trigger={
+                    <Button size="lg" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                      <Sparkles className="w-4 h-4 mr-1.5" /> Upgrade ₹9,999/year
+                    </Button>
+                  }
+                />
+                <CheckoutDialog
+                  productSlug="lawyer_premium_monthly"
+                  lawyerId={lawyer?.id}
+                  defaultEmail={user?.email ?? ''}
+                  defaultName={lawyer?.name}
+                  defaultPhone={lawyer?.phone ?? ''}
+                  title="Subscribe — Premium Monthly"
+                  trigger={
+                    <Button size="sm" variant="outline">Try monthly — ₹999/mo</Button>
+                  }
+                />
+                <Link to="/pricing" className="text-xs text-muted-foreground underline self-center md:self-end">
+                  Compare plans
+                </Link>
+              </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+        )}
 
         <LawyerLeadsPanel />
       </main>

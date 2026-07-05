@@ -52,12 +52,25 @@ export async function fetchProduct(slug: ProductSlug): Promise<Product | null> {
   return data as Product | null;
 }
 
+export const isLawyerPremiumSlug = (slug: ProductSlug) =>
+  slug.startsWith('lawyer_premium');
+
 export async function createPaymentIntent(args: {
   product: Product;
   method: 'upi' | 'razorpay';
   payer: { email?: string; phone?: string; name?: string };
   lawyerId?: string;
 }) {
+  // CRITICAL GUARD: a lawyer_premium payment MUST carry lawyer_id, otherwise
+  // the admin verify step cannot flip is_premium and the payment is lost.
+  if (isLawyerPremiumSlug(args.product.slug) && !args.lawyerId) {
+    throw new Error(
+      'Missing lawyer profile. Please sign in as a registered lawyer to purchase a premium plan.',
+    );
+  }
+
+  const { data: userData } = await supabase.auth.getUser();
+
   const { data, error } = await supabase
     .from('payments')
     .insert({
@@ -71,6 +84,7 @@ export async function createPaymentIntent(args: {
       payer_phone: args.payer.phone,
       payer_name: args.payer.name,
       lawyer_id: args.lawyerId ?? null,
+      user_id: userData.user?.id ?? null,
     })
     .select('id')
     .single();
@@ -85,4 +99,8 @@ export async function submitUpiUtr(paymentId: string, utr: string) {
     .eq('id', paymentId)
     .eq('status', 'pending');
   if (error) throw error;
+  // Fire-and-forget admin notification. Never block UX on this.
+  supabase.functions
+    .invoke('notify-payment-submitted', { body: { payment_id: paymentId } })
+    .catch((e) => console.warn('notify-payment-submitted failed', e));
 }

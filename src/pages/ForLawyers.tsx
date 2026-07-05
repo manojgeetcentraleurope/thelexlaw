@@ -3,6 +3,7 @@ import { CheckCircle, Star, Zap, BarChart3, Shield, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import type { ProductSlug } from '@/lib/payments';
 
 const plans: Array<{
@@ -43,6 +44,7 @@ const faqs = [
 ];
 
 const ForLawyers = () => {
+  const { lawyer } = useCurrentLawyer();
   return (
     <PageLayout>
       {/* Hero */}
@@ -124,6 +126,10 @@ const ForLawyers = () => {
                 </ul>
                 <CheckoutDialog
                   productSlug={plan.slug}
+                  lawyerId={lawyer?.id}
+                  defaultEmail={lawyer?.email ?? ''}
+                  defaultName={lawyer?.name}
+                  defaultPhone={lawyer?.phone ?? ''}
                   title={`Subscribe — ${plan.name}`}
                   trigger={
                     <Button className={`w-full mt-6 ${plan.highlight ? 'bg-secondary text-secondary-foreground hover:bg-secondary/90' : ''}`}>
