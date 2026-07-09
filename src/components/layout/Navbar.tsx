@@ -1,8 +1,17 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown, LogOut, User } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown, LogOut, User, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const toolsDropdown = [
   { path: '/tools/cheque-bounce-notice', label: 'Cheque Bounce Notice' },
