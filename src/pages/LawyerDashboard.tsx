@@ -1,7 +1,7 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Sparkles, Crown, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Sparkles, Crown, CheckCircle2, LogIn, UserPlus, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
