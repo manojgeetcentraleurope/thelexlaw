@@ -125,8 +125,8 @@ const LawyerDashboard = () => {
     );
   }
 
-  const { lawyer, isPremiumActive } = { lawyer: lawyerEarly, isPremiumActive: !!(lawyerEarly.is_premium && (!lawyerEarly.premium_end_date || new Date(lawyerEarly.premium_end_date) >= new Date(new Date().toDateString()))) };
-  const { lawyer, isPremiumActive } = useCurrentLawyer();
+  const lawyer = lawyerEarly;
+  const isPremiumActive = !!(lawyer.is_premium && (!lawyer.premium_end_date || new Date(lawyer.premium_end_date) >= new Date(new Date().toDateString())));
 
   return (
     <motion.div
