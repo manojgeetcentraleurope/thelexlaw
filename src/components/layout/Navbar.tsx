@@ -198,13 +198,25 @@ export const Navbar = () => {
                   <Button variant="outline" className="w-full border-secondary text-secondary">For Lawyers</Button>
                 </Link>
                 {user ? (
-                  <Button variant="ghost" className="w-full" onClick={() => { signOut(); setMobileMenuOpen(false); }}>
-                    <LogOut className="w-4 h-4 mr-2" /> Sign Out
-                  </Button>
+                  <>
+                    <div className="px-4 py-2 text-xs text-muted-foreground border rounded-md">
+                      Signed in as <span className="text-foreground font-medium">{user.email}</span>
+                    </div>
+                    {lawyer && (
+                      <Link to="/lawyer-dashboard" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="ghost" className="w-full justify-start">
+                          <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
+                        </Button>
+                      </Link>
+                    )}
+                    <Button variant="outline" className="w-full" onClick={() => { handleSignOut(); setMobileMenuOpen(false); }}>
+                      <LogOut className="w-4 h-4 mr-2" /> Logout
+                    </Button>
+                  </>
                 ) : (
                   <Link to="/sign-in" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="ghost" className="w-full">
-                      <User className="w-4 h-4 mr-2" /> Sign In
+                    <Button className="w-full bg-primary text-primary-foreground">
+                      <User className="w-4 h-4 mr-2" /> Login
                     </Button>
                   </Link>
                 )}
