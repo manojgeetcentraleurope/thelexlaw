@@ -1,7 +1,7 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Sparkles, Crown, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Sparkles, Crown, CheckCircle2, LogIn, UserPlus, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
@@ -59,8 +59,74 @@ const cardVariants = {
 
 const LawyerDashboard = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { lawyer, isPremiumActive } = useCurrentLawyer();
+  const { user, loading: authLoading } = useAuth();
+  const { lawyer: lawyerEarly, loading: lawyerLoading } = useCurrentLawyer();
+
+  if (authLoading || (user && lawyerLoading && !lawyerEarly)) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full p-8 text-center">
+          <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <LogIn className="w-7 h-7 text-primary" />
+          </div>
+          <h1 className="font-serif text-2xl font-bold mb-2">Please log in to view your dashboard</h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            You need to be signed in as a registered lawyer to access the dashboard.
+          </p>
+          <div className="flex flex-col gap-2">
+            <Link to="/sign-in?redirect=/lawyer-dashboard">
+              <Button size="lg" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                <LogIn className="w-4 h-4 mr-2" /> Login
+              </Button>
+            </Link>
+            <Link to="/register-lawyer">
+              <Button size="lg" variant="outline" className="w-full">
+                Register as a lawyer
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!lawyerEarly) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <Card className="max-w-md w-full p-8 text-center">
+          <div className="w-14 h-14 rounded-xl bg-secondary/20 flex items-center justify-center mx-auto mb-4">
+            <UserPlus className="w-7 h-7 text-secondary" />
+          </div>
+          <h1 className="font-serif text-2xl font-bold mb-2">You haven't registered as a lawyer yet</h1>
+          <p className="text-sm text-muted-foreground mb-2">
+            Signed in as <span className="font-medium text-foreground">{user.email}</span>
+          </p>
+          <p className="text-sm text-muted-foreground mb-6">
+            Complete a short registration to unlock the lawyer dashboard, leads, and Premium.
+          </p>
+          <Link to="/register-lawyer">
+            <Button size="lg" className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90">
+              <UserPlus className="w-4 h-4 mr-2" /> Register Now
+            </Button>
+          </Link>
+          <Link to="/" className="block text-xs text-muted-foreground underline mt-4">
+            Back to home
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  const lawyer = lawyerEarly;
+  const isPremiumActive = !!(lawyer.is_premium && (!lawyer.premium_end_date || new Date(lawyer.premium_end_date) >= new Date(new Date().toDateString())));
 
   return (
     <motion.div
@@ -97,7 +163,7 @@ const LawyerDashboard = () => {
           className="text-center mb-12"
         >
           <h1 className="font-bold text-3xl md:text-4xl text-foreground mb-4">
-            Welcome, Advocate
+            Welcome, {lawyer.name || 'Advocate'}
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground">
             Choose how you want to use LexMentor AI today

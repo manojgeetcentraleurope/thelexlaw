@@ -1,8 +1,17 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown, LogOut, User } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Scale, Menu, X, Zap, Users, Wrench, BookOpen, ChevronDown, LogOut, User, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const toolsDropdown = [
   { path: '/tools/cheque-bounce-notice', label: 'Cheque Bounce Notice' },
@@ -22,9 +31,16 @@ const resourcesDropdown = [
 
 export const Navbar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const { user, signOut } = useAuth();
+  const { lawyer } = useCurrentLawyer();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -106,13 +122,32 @@ export const Navbar = () => {
               </Button>
             </Link>
             {user ? (
-              <Button size="sm" variant="ghost" onClick={() => signOut()} title={user.email ?? ''}>
-                <LogOut className="w-4 h-4 mr-1.5" /> Sign Out
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="ghost">
+                    <User className="w-4 h-4 mr-1.5" /> Account <ChevronDown className="w-3 h-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 bg-card z-50">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="text-xs text-muted-foreground">Signed in as</div>
+                    <div className="text-sm truncate">{user.email}</div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {lawyer && (
+                    <DropdownMenuItem onClick={() => navigate('/lawyer-dashboard')}>
+                      <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-2" /> Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Link to="/sign-in">
-                <Button size="sm" variant="ghost">
-                  <User className="w-4 h-4 mr-1.5" /> Sign In
+                <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  <User className="w-4 h-4 mr-1.5" /> Login
                 </Button>
               </Link>
             )}
@@ -163,13 +198,25 @@ export const Navbar = () => {
                   <Button variant="outline" className="w-full border-secondary text-secondary">For Lawyers</Button>
                 </Link>
                 {user ? (
-                  <Button variant="ghost" className="w-full" onClick={() => { signOut(); setMobileMenuOpen(false); }}>
-                    <LogOut className="w-4 h-4 mr-2" /> Sign Out
-                  </Button>
+                  <>
+                    <div className="px-4 py-2 text-xs text-muted-foreground border rounded-md">
+                      Signed in as <span className="text-foreground font-medium">{user.email}</span>
+                    </div>
+                    {lawyer && (
+                      <Link to="/lawyer-dashboard" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="ghost" className="w-full justify-start">
+                          <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
+                        </Button>
+                      </Link>
+                    )}
+                    <Button variant="outline" className="w-full" onClick={() => { handleSignOut(); setMobileMenuOpen(false); }}>
+                      <LogOut className="w-4 h-4 mr-2" /> Logout
+                    </Button>
+                  </>
                 ) : (
                   <Link to="/sign-in" onClick={() => setMobileMenuOpen(false)}>
-                    <Button variant="ghost" className="w-full">
-                      <User className="w-4 h-4 mr-2" /> Sign In
+                    <Button className="w-full bg-primary text-primary-foreground">
+                      <User className="w-4 h-4 mr-2" /> Login
                     </Button>
                   </Link>
                 )}
