@@ -163,7 +163,7 @@ const LawyerDashboard = () => {
           className="text-center mb-12"
         >
           <h1 className="font-bold text-3xl md:text-4xl text-foreground mb-4">
-            Welcome, Advocate
+            Welcome, {lawyer.name || 'Advocate'}
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground">
             Choose how you want to use LexMentor AI today
