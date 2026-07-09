@@ -122,13 +122,32 @@ export const Navbar = () => {
               </Button>
             </Link>
             {user ? (
-              <Button size="sm" variant="ghost" onClick={() => signOut()} title={user.email ?? ''}>
-                <LogOut className="w-4 h-4 mr-1.5" /> Sign Out
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="ghost">
+                    <User className="w-4 h-4 mr-1.5" /> Account <ChevronDown className="w-3 h-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 bg-card z-50">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="text-xs text-muted-foreground">Signed in as</div>
+                    <div className="text-sm truncate">{user.email}</div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {lawyer && (
+                    <DropdownMenuItem onClick={() => navigate('/lawyer-dashboard')}>
+                      <LayoutDashboard className="w-4 h-4 mr-2" /> My Dashboard
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-2" /> Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : (
               <Link to="/sign-in">
-                <Button size="sm" variant="ghost">
-                  <User className="w-4 h-4 mr-1.5" /> Sign In
+                <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                  <User className="w-4 h-4 mr-1.5" /> Login
                 </Button>
               </Link>
             )}
