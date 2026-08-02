@@ -48,9 +48,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const keyOk =
-      (!!adminSetupKey && setup_key === adminSetupKey) ||
-      (!!adminBootstrapKey && setup_key === adminBootstrapKey);
+    const keyOk = !!adminSetupKey && setup_key === adminSetupKey;
     if (!keyOk) {
       return new Response(JSON.stringify({ error: "Invalid setup key" }), {
         status: 403,
