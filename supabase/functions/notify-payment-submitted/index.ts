@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
             'X-Connection-Api-Key': RESEND_API_KEY,
           },
           body: JSON.stringify({
-            from: 'TheLexLaw Payments <notify@thelexlaw.com>',
+            from: 'TheLexLaw Payments <onboarding@resend.dev>',
             to: [ADMIN_EMAIL],
             subject: `[Verify] ₹${amountRupees} — ${lawyerName} — UTR ${p.upi_utr ?? ''}`,
             html,
