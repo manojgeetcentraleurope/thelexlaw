@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const adminSetupKey = Deno.env.get("ADMIN_SETUP_KEY");
-  const adminBootstrapKey = Deno.env.get("ADMIN_BOOTSTRAP_KEY");
+  
 
   const admin = createClient(supabaseUrl, serviceKey);
 
@@ -48,9 +48,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const keyOk =
-      (!!adminSetupKey && setup_key === adminSetupKey) ||
-      (!!adminBootstrapKey && setup_key === adminBootstrapKey);
+    const keyOk = !!adminSetupKey && setup_key === adminSetupKey;
     if (!keyOk) {
       return new Response(JSON.stringify({ error: "Invalid setup key" }), {
         status: 403,
