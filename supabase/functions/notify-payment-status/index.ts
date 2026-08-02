@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
 
     const { subject, html, from } = outcome === 'verified'
       ? {
-          from: 'TheLexLaw <notify@thelexlaw.com>',
+          from: 'TheLexLaw <onboarding@resend.dev>',
           subject: isPremium
             ? '🎉 Payment confirmed — you\'re now Premium'
             : '🎉 Payment confirmed',
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
             </div>`,
         }
       : {
-          from: 'TheLexLaw Support <notify@thelexlaw.com>',
+          from: 'TheLexLaw Support <onboarding@resend.dev>',
           subject: 'We couldn\'t verify your payment',
           html: `
             <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a">
