@@ -61,6 +61,11 @@ Deno.serve(async (req) => {
         );
       }
 
+      // lawyers.premium_plan has a CHECK constraint: monthly | quarterly | annual.
+      // Writing the product slug here silently fails the update (root cause of
+      // the "verified but not premium" bug).
+      const planValue = p.product_slug.includes('yearly') ? 'annual' : 'monthly';
+
       const { data: prod } = await admin
         .from('products')
         .select('duration_days')
@@ -83,7 +88,7 @@ Deno.serve(async (req) => {
         .from('lawyers')
         .update({
           is_premium: true,
-          premium_plan: p.product_slug,
+          premium_plan: planValue,
           premium_start_date: today.toISOString().slice(0, 10),
           premium_end_date: end.toISOString().slice(0, 10),
         })
