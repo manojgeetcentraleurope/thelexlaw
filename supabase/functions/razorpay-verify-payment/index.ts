@@ -72,15 +72,17 @@ Deno.serve(async (req) => {
     if (pErr || !payment) throw new Error(pErr?.message ?? "payment not found");
 
     // Auto-activate lawyer premium
-    if (payment.lawyer_id && payment.product_type.startsWith("lawyer_premium")) {
-      const days = payment.product_type === "lawyer_premium_yearly" ? 365 : 30;
+    if (payment.lawyer_id && payment.product_slug?.startsWith("lawyer_premium")) {
+      const yearly = payment.product_slug.includes("yearly");
+      const days = yearly ? 365 : 30;
       const start = new Date();
       const end = new Date(start.getTime() + days * 86400_000);
+      // premium_plan is CHECK-constrained to monthly | quarterly | annual.
       await supabase
         .from("lawyers")
         .update({
           is_premium: true,
-          premium_plan: payment.product_type,
+          premium_plan: yearly ? "annual" : "monthly",
           premium_start_date: start.toISOString().slice(0, 10),
           premium_end_date: end.toISOString().slice(0, 10),
         })
