@@ -474,15 +474,22 @@ const RegisterLawyer = () => {
               />
 
               <div className="space-y-3 pt-4 border-t">
-                <div className="flex items-start gap-2">
-                  <Checkbox checked={form.agree_accurate} onCheckedChange={v => update('agree_accurate', !!v)} />
-                  <span className="text-sm">I confirm all information provided is accurate and I am a practicing advocate enrolled with a State Bar Council.</span>
+                <div>
+                  <div className="flex items-start gap-2">
+                    <Checkbox checked={form.agree_accurate} aria-invalid={!!errors.agree_accurate} className={errors.agree_accurate ? 'border-destructive' : ''} onCheckedChange={v => update('agree_accurate', !!v)} />
+                    <span className="text-sm">I confirm all information provided is accurate and I am a practicing advocate enrolled with a State Bar Council.</span>
+                  </div>
+                  <FieldError msg={errors.agree_accurate} />
                 </div>
-                <div className="flex items-start gap-2">
-                  <Checkbox checked={form.agree_terms} onCheckedChange={v => update('agree_terms', !!v)} />
-                  <span className="text-sm">I agree to <a href="/terms-of-service" target="_blank" className="text-secondary underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" className="text-secondary underline">Privacy Policy</a>.</span>
+                <div>
+                  <div className="flex items-start gap-2">
+                    <Checkbox checked={form.agree_terms} aria-invalid={!!errors.agree_terms} className={errors.agree_terms ? 'border-destructive' : ''} onCheckedChange={v => update('agree_terms', !!v)} />
+                    <span className="text-sm">I agree to <a href="/terms-of-service" target="_blank" className="text-secondary underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" className="text-secondary underline">Privacy Policy</a>.</span>
+                  </div>
+                  <FieldError msg={errors.agree_terms} />
                 </div>
               </div>
+
             </CardContent>
           </Card>
         )}
