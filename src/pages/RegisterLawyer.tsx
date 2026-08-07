@@ -375,7 +375,11 @@ const RegisterLawyer = () => {
           <Card>
             <CardContent className="pt-6 space-y-6">
               <div className="grid md:grid-cols-2 gap-4">
-                <div><Label>Bar Council Registration No. *</Label><Input value={form.bar_council_number} onChange={e => update('bar_council_number', e.target.value)} placeholder="D/1234/2020" /></div>
+                <div>
+                  <Label>Bar Council Registration No. *</Label>
+                  <Input value={form.bar_council_number} aria-invalid={!!errors.bar_council_number} className={errorRing(errors.bar_council_number)} onChange={e => update('bar_council_number', e.target.value)} placeholder="D/1234/2020" />
+                  <FieldError msg={errors.bar_council_number} />
+                </div>
                 <div>
                   <Label>State Bar Council</Label>
                   <Select value={form.state_bar_council} onValueChange={v => update('state_bar_council', v)}>
