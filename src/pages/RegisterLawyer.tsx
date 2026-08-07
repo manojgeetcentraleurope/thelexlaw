@@ -255,6 +255,7 @@ const RegisterLawyer = () => {
           .catch((e) => console.warn('notify-lawyer-registration failed', e));
       }
 
+      clearDraft();
       setStep(3);
     } catch (err: any) {
       toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });
