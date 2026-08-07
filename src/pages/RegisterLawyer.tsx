@@ -425,7 +425,9 @@ const RegisterLawyer = () => {
                     </div>
                   ))}
                 </div>
+                <FieldError msg={errors.languages} />
               </div>
+
 
               <div>
                 <Label>Bio / About ({form.bio.length}/500)</Label>
