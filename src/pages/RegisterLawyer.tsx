@@ -47,14 +47,10 @@ const RegisterLawyer = () => {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const [form, setForm] = useState({
-    name: '', email: '', phone: '+91', city: '', state: '', office_address: '',
-    experience_years: 0, consultation_fee: 500,
-    bar_council_number: '', state_bar_council: '',
-    specializations: [] as string[], court_levels: [] as string[], languages: ['English', 'Hindi'] as string[],
-    bio: '',
-    agree_accurate: false, agree_terms: false,
-  });
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [errors, setErrors] = useState<Errors>({});
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
 
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [sanadFile, setSanadFile] = useState<File | null>(null);
@@ -64,14 +60,61 @@ const RegisterLawyer = () => {
   const [slugValid, setSlugValid] = useState(false);
   const [claimedSlug, setClaimedSlug] = useState<string | null>(null);
 
-  const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+  // Restore draft (once, on mount)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { form?: Partial<FormState>; step?: number; slug?: string };
+        if (saved.form) {
+          setForm({ ...EMPTY_FORM, ...saved.form, agree_accurate: false, agree_terms: false });
+          if (typeof saved.step === 'number') setStep(Math.min(Math.max(saved.step, 0), 2));
+          if (saved.slug) setSlug(saved.slug);
+          setDraftRestored(true);
+        }
+      }
+    } catch {
+      /* ignore corrupt draft */
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  // Persist draft on change (files are not persistable)
+  useEffect(() => {
+    if (!draftLoaded || step === 3) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step, slug }));
+    } catch {
+      /* storage full / disabled */
+    }
+  }, [form, step, slug, draftLoaded]);
+
+  const clearDraft = () => {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+  };
+
+  const discardDraft = () => {
+    clearDraft();
+    setForm(EMPTY_FORM);
+    setSlug('');
+    setStep(0);
+    setErrors({});
+    setDraftRestored(false);
+  };
+
+  const update = (key: keyof FormState, value: any) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+    setErrors(prev => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
 
   const toggleArray = (key: 'specializations' | 'court_levels' | 'languages', val: string) => {
     setForm(prev => ({
       ...prev,
       [key]: prev[key].includes(val) ? prev[key].filter(v => v !== val) : [...prev[key], val],
     }));
+    setErrors(prev => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
+
 
   const ACCEPTED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
   const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
