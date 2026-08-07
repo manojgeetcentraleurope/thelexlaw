@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,12 +10,36 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { SPECIALIZATIONS, COURT_LEVELS, LANGUAGES, INDIAN_STATES, STATE_BAR_COUNCILS } from '@/data/lawyerOptions';
-import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2 } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2, AlertCircle, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SlugClaimSection } from '@/components/SlugClaimSection';
 import { SUBDOMAIN_ROOT } from '@/lib/slug';
 
 const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
+
+const DRAFT_KEY = 'lexlaw_lawyer_registration_draft';
+
+const EMPTY_FORM = {
+  name: '', email: '', phone: '+91', city: '', state: '', office_address: '',
+  experience_years: 0, consultation_fee: 500,
+  bar_council_number: '', state_bar_council: '',
+  specializations: [] as string[], court_levels: [] as string[], languages: ['English', 'Hindi'] as string[],
+  bio: '',
+  agree_accurate: false, agree_terms: false,
+};
+
+type FormState = typeof EMPTY_FORM;
+type Errors = Partial<Record<keyof FormState | 'certificate', string>>;
+
+const FieldError = ({ msg }: { msg?: string }) =>
+  msg ? (
+    <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+      <AlertCircle className="w-3 h-3 shrink-0" /> {msg}
+    </p>
+  ) : null;
+
+const errorRing = (msg?: string) => (msg ? 'border-destructive focus-visible:ring-destructive' : '');
+
 
 const RegisterLawyer = () => {
   const { toast } = useToast();
