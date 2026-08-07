@@ -141,6 +141,7 @@ const RegisterLawyer = () => {
       return;
     }
     setter(file);
+    setErrors(prev => ({ ...prev, certificate: undefined }));
     onValid?.(file);
   };
 
@@ -151,31 +152,42 @@ const RegisterLawyer = () => {
   };
 
   const validateStep = () => {
+    const next: Errors = {};
     if (step === 0) {
-      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-      if (!form.name.trim() || !emailOk || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
-        toast({ title: 'Missing or Invalid Fields', description: 'Please complete all required fields. Phone must be +91 followed by 10 digits and email must be valid.', variant: 'destructive' });
-        return false;
-      }
+      if (!form.name.trim()) next.name = 'Full name is required';
+      const email = form.email.trim();
+      if (!email) next.email = 'Email is required';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email address';
+      if (!form.phone.trim() || form.phone.trim() === '+91') next.phone = 'Phone number is required';
+      else if (!/^\+91\d{10}$/.test(form.phone.trim())) next.phone = 'Use +91 followed by 10 digits (e.g. +919876543210)';
+      if (!form.city.trim()) next.city = 'City is required';
+      if (!form.state) next.state = 'Select your state';
+      if (form.experience_years < 0 || form.experience_years > 60) next.experience_years = 'Enter between 0 and 60 years';
+      if (form.consultation_fee < 0) next.consultation_fee = 'Fee cannot be negative';
     }
     if (step === 1) {
-      if (!form.bar_council_number.trim() || form.specializations.length === 0 || form.languages.length === 0) {
-        toast({ title: 'Missing Fields', description: 'Bar Council number, at least one specialization and language are required.', variant: 'destructive' });
-        return false;
-      }
+      if (!form.bar_council_number.trim()) next.bar_council_number = 'Bar Council registration number is required';
+      if (form.specializations.length === 0) next.specializations = 'Select at least one specialization';
+      if (form.languages.length === 0) next.languages = 'Select at least one language';
     }
     if (step === 2) {
-      if (!certificateFile) {
-        toast({ title: 'Certificate Required', description: 'Please upload your Bar Council certificate.', variant: 'destructive' });
-        return false;
-      }
-      if (!form.agree_accurate || !form.agree_terms) {
-        toast({ title: 'Agreement Required', description: 'Please check both agreement boxes.', variant: 'destructive' });
-        return false;
-      }
+      if (!certificateFile) next.certificate = 'Upload your Bar Council certificate to continue';
+      if (!form.agree_accurate) next.agree_accurate = 'Please confirm your details are accurate';
+      if (!form.agree_terms) next.agree_terms = 'Please accept the Terms and Privacy Policy';
+    }
+    setErrors(next);
+    const count = Object.values(next).filter(Boolean).length;
+    if (count > 0) {
+      toast({
+        title: count === 1 ? '1 field needs attention' : `${count} fields need attention`,
+        description: 'We highlighted them below.',
+        variant: 'destructive',
+      });
+      return false;
     }
     return true;
   };
+
 
   const handleNext = () => {
     if (validateStep()) setStep(s => s + 1);
