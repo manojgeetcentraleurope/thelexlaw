@@ -399,7 +399,9 @@ const RegisterLawyer = () => {
                     </div>
                   ))}
                 </div>
+                <FieldError msg={errors.specializations} />
               </div>
+
 
               <div>
                 <Label>Court Levels</Label>
