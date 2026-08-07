@@ -302,19 +302,45 @@ const RegisterLawyer = () => {
           <Card>
             <CardContent className="pt-6 space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
-                <div><Label>Full Name *</Label><Input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Adv. Rajesh Kumar" /></div>
-                <div><Label>Email *</Label><Input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" /></div>
-                <div><Label>Phone / WhatsApp *</Label><Input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" /></div>
-                <div><Label>Years of Experience</Label><Input type="number" min={0} max={60} value={form.experience_years} onChange={e => update('experience_years', parseInt(e.target.value) || 0)} /></div>
-                <div><Label>City *</Label><Input value={form.city} onChange={e => update('city', e.target.value)} placeholder="Delhi" /></div>
+                <div>
+                  <Label>Full Name *</Label>
+                  <Input value={form.name} aria-invalid={!!errors.name} className={errorRing(errors.name)} onChange={e => update('name', e.target.value)} placeholder="Adv. Rajesh Kumar" />
+                  <FieldError msg={errors.name} />
+                </div>
+                <div>
+                  <Label>Email *</Label>
+                  <Input type="email" value={form.email} aria-invalid={!!errors.email} className={errorRing(errors.email)} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" />
+                  <FieldError msg={errors.email} />
+                </div>
+                <div>
+                  <Label>Phone / WhatsApp *</Label>
+                  <Input value={form.phone} aria-invalid={!!errors.phone} className={errorRing(errors.phone)} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" />
+                  <FieldError msg={errors.phone} />
+                </div>
+                <div>
+                  <Label>Years of Experience</Label>
+                  <Input type="number" min={0} max={60} value={form.experience_years} aria-invalid={!!errors.experience_years} className={errorRing(errors.experience_years)} onChange={e => update('experience_years', parseInt(e.target.value) || 0)} />
+                  <FieldError msg={errors.experience_years} />
+                </div>
+                <div>
+                  <Label>City *</Label>
+                  <Input value={form.city} aria-invalid={!!errors.city} className={errorRing(errors.city)} onChange={e => update('city', e.target.value)} placeholder="Delhi" />
+                  <FieldError msg={errors.city} />
+                </div>
                 <div>
                   <Label>State *</Label>
                   <Select value={form.state} onValueChange={v => update('state', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select State" /></SelectTrigger>
+                    <SelectTrigger aria-invalid={!!errors.state} className={errorRing(errors.state)}><SelectValue placeholder="Select State" /></SelectTrigger>
                     <SelectContent>{INDIAN_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
+                  <FieldError msg={errors.state} />
                 </div>
-                <div><Label>Consultation Fee (₹)</Label><Input type="number" min={0} value={form.consultation_fee} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} /></div>
+                <div>
+                  <Label>Consultation Fee (₹)</Label>
+                  <Input type="number" min={0} value={form.consultation_fee} aria-invalid={!!errors.consultation_fee} className={errorRing(errors.consultation_fee)} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} />
+                  <FieldError msg={errors.consultation_fee} />
+                </div>
+
               </div>
               <div><Label>Office Address</Label><Textarea value={form.office_address} onChange={e => update('office_address', e.target.value)} rows={2} /></div>
 
