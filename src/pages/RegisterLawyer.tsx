@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,12 +10,36 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { SPECIALIZATIONS, COURT_LEVELS, LANGUAGES, INDIAN_STATES, STATE_BAR_COUNCILS } from '@/data/lawyerOptions';
-import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2 } from 'lucide-react';
+import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2, AlertCircle, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SlugClaimSection } from '@/components/SlugClaimSection';
 import { SUBDOMAIN_ROOT } from '@/lib/slug';
 
 const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
+
+const DRAFT_KEY = 'lexlaw_lawyer_registration_draft';
+
+const EMPTY_FORM = {
+  name: '', email: '', phone: '+91', city: '', state: '', office_address: '',
+  experience_years: 0, consultation_fee: 500,
+  bar_council_number: '', state_bar_council: '',
+  specializations: [] as string[], court_levels: [] as string[], languages: ['English', 'Hindi'] as string[],
+  bio: '',
+  agree_accurate: false, agree_terms: false,
+};
+
+type FormState = typeof EMPTY_FORM;
+type Errors = Partial<Record<keyof FormState | 'certificate', string>>;
+
+const FieldError = ({ msg }: { msg?: string }) =>
+  msg ? (
+    <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+      <AlertCircle className="w-3 h-3 shrink-0" /> {msg}
+    </p>
+  ) : null;
+
+const errorRing = (msg?: string) => (msg ? 'border-destructive focus-visible:ring-destructive' : '');
+
 
 const RegisterLawyer = () => {
   const { toast } = useToast();
@@ -23,14 +47,10 @@ const RegisterLawyer = () => {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const [form, setForm] = useState({
-    name: '', email: '', phone: '+91', city: '', state: '', office_address: '',
-    experience_years: 0, consultation_fee: 500,
-    bar_council_number: '', state_bar_council: '',
-    specializations: [] as string[], court_levels: [] as string[], languages: ['English', 'Hindi'] as string[],
-    bio: '',
-    agree_accurate: false, agree_terms: false,
-  });
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [errors, setErrors] = useState<Errors>({});
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
 
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
   const [sanadFile, setSanadFile] = useState<File | null>(null);
@@ -40,14 +60,61 @@ const RegisterLawyer = () => {
   const [slugValid, setSlugValid] = useState(false);
   const [claimedSlug, setClaimedSlug] = useState<string | null>(null);
 
-  const update = (key: string, value: any) => setForm(prev => ({ ...prev, [key]: value }));
+  // Restore draft (once, on mount)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as { form?: Partial<FormState>; step?: number; slug?: string };
+        if (saved.form) {
+          setForm({ ...EMPTY_FORM, ...saved.form, agree_accurate: false, agree_terms: false });
+          if (typeof saved.step === 'number') setStep(Math.min(Math.max(saved.step, 0), 2));
+          if (saved.slug) setSlug(saved.slug);
+          setDraftRestored(true);
+        }
+      }
+    } catch {
+      /* ignore corrupt draft */
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  // Persist draft on change (files are not persistable)
+  useEffect(() => {
+    if (!draftLoaded || step === 3) return;
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step, slug }));
+    } catch {
+      /* storage full / disabled */
+    }
+  }, [form, step, slug, draftLoaded]);
+
+  const clearDraft = () => {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* noop */ }
+  };
+
+  const discardDraft = () => {
+    clearDraft();
+    setForm(EMPTY_FORM);
+    setSlug('');
+    setStep(0);
+    setErrors({});
+    setDraftRestored(false);
+  };
+
+  const update = (key: keyof FormState, value: any) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+    setErrors(prev => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
 
   const toggleArray = (key: 'specializations' | 'court_levels' | 'languages', val: string) => {
     setForm(prev => ({
       ...prev,
       [key]: prev[key].includes(val) ? prev[key].filter(v => v !== val) : [...prev[key], val],
     }));
+    setErrors(prev => (prev[key] ? { ...prev, [key]: undefined } : prev));
   };
+
 
   const ACCEPTED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
   const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -74,6 +141,7 @@ const RegisterLawyer = () => {
       return;
     }
     setter(file);
+    setErrors(prev => ({ ...prev, certificate: undefined }));
     onValid?.(file);
   };
 
@@ -84,31 +152,42 @@ const RegisterLawyer = () => {
   };
 
   const validateStep = () => {
+    const next: Errors = {};
     if (step === 0) {
-      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-      if (!form.name.trim() || !emailOk || !form.phone.match(/^\+91\d{10}$/) || !form.city.trim() || !form.state) {
-        toast({ title: 'Missing or Invalid Fields', description: 'Please complete all required fields. Phone must be +91 followed by 10 digits and email must be valid.', variant: 'destructive' });
-        return false;
-      }
+      if (!form.name.trim()) next.name = 'Full name is required';
+      const email = form.email.trim();
+      if (!email) next.email = 'Email is required';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Enter a valid email address';
+      if (!form.phone.trim() || form.phone.trim() === '+91') next.phone = 'Phone number is required';
+      else if (!/^\+91\d{10}$/.test(form.phone.trim())) next.phone = 'Use +91 followed by 10 digits (e.g. +919876543210)';
+      if (!form.city.trim()) next.city = 'City is required';
+      if (!form.state) next.state = 'Select your state';
+      if (form.experience_years < 0 || form.experience_years > 60) next.experience_years = 'Enter between 0 and 60 years';
+      if (form.consultation_fee < 0) next.consultation_fee = 'Fee cannot be negative';
     }
     if (step === 1) {
-      if (!form.bar_council_number.trim() || form.specializations.length === 0 || form.languages.length === 0) {
-        toast({ title: 'Missing Fields', description: 'Bar Council number, at least one specialization and language are required.', variant: 'destructive' });
-        return false;
-      }
+      if (!form.bar_council_number.trim()) next.bar_council_number = 'Bar Council registration number is required';
+      if (form.specializations.length === 0) next.specializations = 'Select at least one specialization';
+      if (form.languages.length === 0) next.languages = 'Select at least one language';
     }
     if (step === 2) {
-      if (!certificateFile) {
-        toast({ title: 'Certificate Required', description: 'Please upload your Bar Council certificate.', variant: 'destructive' });
-        return false;
-      }
-      if (!form.agree_accurate || !form.agree_terms) {
-        toast({ title: 'Agreement Required', description: 'Please check both agreement boxes.', variant: 'destructive' });
-        return false;
-      }
+      if (!certificateFile) next.certificate = 'Upload your Bar Council certificate to continue';
+      if (!form.agree_accurate) next.agree_accurate = 'Please confirm your details are accurate';
+      if (!form.agree_terms) next.agree_terms = 'Please accept the Terms and Privacy Policy';
+    }
+    setErrors(next);
+    const count = Object.values(next).filter(Boolean).length;
+    if (count > 0) {
+      toast({
+        title: count === 1 ? '1 field needs attention' : `${count} fields need attention`,
+        description: 'We highlighted them below.',
+        variant: 'destructive',
+      });
+      return false;
     }
     return true;
   };
+
 
   const handleNext = () => {
     if (validateStep()) setStep(s => s + 1);
@@ -176,6 +255,7 @@ const RegisterLawyer = () => {
           .catch((e) => console.warn('notify-lawyer-registration failed', e));
       }
 
+      clearDraft();
       setStep(3);
     } catch (err: any) {
       toast({ title: 'Submission Failed', description: err.message || 'Please try again.', variant: 'destructive' });
@@ -189,6 +269,18 @@ const RegisterLawyer = () => {
       <div className="max-w-3xl mx-auto px-4 py-12">
         <h1 className="font-serif text-3xl font-bold text-foreground mb-2">Register as a Lawyer</h1>
         <p className="text-muted-foreground mb-8">Join TheLexLaw and get discovered by clients through AI-powered referrals.</p>
+
+        {draftRestored && step < 3 && (
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
+            <p className="text-sm text-foreground flex-1">
+              We restored your saved draft. Files (certificate, photo) need to be re-uploaded.
+            </p>
+            <Button variant="outline" size="sm" onClick={discardDraft}>
+              <RotateCcw className="w-4 h-4 mr-2" /> Start fresh
+            </Button>
+          </div>
+        )}
+
 
         {/* Progress Bar */}
         <div className="flex items-center mb-10">
@@ -210,19 +302,45 @@ const RegisterLawyer = () => {
           <Card>
             <CardContent className="pt-6 space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
-                <div><Label>Full Name *</Label><Input value={form.name} onChange={e => update('name', e.target.value)} placeholder="Adv. Rajesh Kumar" /></div>
-                <div><Label>Email *</Label><Input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" /></div>
-                <div><Label>Phone / WhatsApp *</Label><Input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" /></div>
-                <div><Label>Years of Experience</Label><Input type="number" min={0} max={60} value={form.experience_years} onChange={e => update('experience_years', parseInt(e.target.value) || 0)} /></div>
-                <div><Label>City *</Label><Input value={form.city} onChange={e => update('city', e.target.value)} placeholder="Delhi" /></div>
+                <div>
+                  <Label>Full Name *</Label>
+                  <Input value={form.name} aria-invalid={!!errors.name} className={errorRing(errors.name)} onChange={e => update('name', e.target.value)} placeholder="Adv. Rajesh Kumar" />
+                  <FieldError msg={errors.name} />
+                </div>
+                <div>
+                  <Label>Email *</Label>
+                  <Input type="email" value={form.email} aria-invalid={!!errors.email} className={errorRing(errors.email)} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" />
+                  <FieldError msg={errors.email} />
+                </div>
+                <div>
+                  <Label>Phone / WhatsApp *</Label>
+                  <Input value={form.phone} aria-invalid={!!errors.phone} className={errorRing(errors.phone)} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" />
+                  <FieldError msg={errors.phone} />
+                </div>
+                <div>
+                  <Label>Years of Experience</Label>
+                  <Input type="number" min={0} max={60} value={form.experience_years} aria-invalid={!!errors.experience_years} className={errorRing(errors.experience_years)} onChange={e => update('experience_years', parseInt(e.target.value) || 0)} />
+                  <FieldError msg={errors.experience_years} />
+                </div>
+                <div>
+                  <Label>City *</Label>
+                  <Input value={form.city} aria-invalid={!!errors.city} className={errorRing(errors.city)} onChange={e => update('city', e.target.value)} placeholder="Delhi" />
+                  <FieldError msg={errors.city} />
+                </div>
                 <div>
                   <Label>State *</Label>
                   <Select value={form.state} onValueChange={v => update('state', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select State" /></SelectTrigger>
+                    <SelectTrigger aria-invalid={!!errors.state} className={errorRing(errors.state)}><SelectValue placeholder="Select State" /></SelectTrigger>
                     <SelectContent>{INDIAN_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                   </Select>
+                  <FieldError msg={errors.state} />
                 </div>
-                <div><Label>Consultation Fee (₹)</Label><Input type="number" min={0} value={form.consultation_fee} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} /></div>
+                <div>
+                  <Label>Consultation Fee (₹)</Label>
+                  <Input type="number" min={0} value={form.consultation_fee} aria-invalid={!!errors.consultation_fee} className={errorRing(errors.consultation_fee)} onChange={e => update('consultation_fee', parseInt(e.target.value) || 0)} />
+                  <FieldError msg={errors.consultation_fee} />
+                </div>
+
               </div>
               <div><Label>Office Address</Label><Textarea value={form.office_address} onChange={e => update('office_address', e.target.value)} rows={2} /></div>
 
@@ -257,7 +375,11 @@ const RegisterLawyer = () => {
           <Card>
             <CardContent className="pt-6 space-y-6">
               <div className="grid md:grid-cols-2 gap-4">
-                <div><Label>Bar Council Registration No. *</Label><Input value={form.bar_council_number} onChange={e => update('bar_council_number', e.target.value)} placeholder="D/1234/2020" /></div>
+                <div>
+                  <Label>Bar Council Registration No. *</Label>
+                  <Input value={form.bar_council_number} aria-invalid={!!errors.bar_council_number} className={errorRing(errors.bar_council_number)} onChange={e => update('bar_council_number', e.target.value)} placeholder="D/1234/2020" />
+                  <FieldError msg={errors.bar_council_number} />
+                </div>
                 <div>
                   <Label>State Bar Council</Label>
                   <Select value={form.state_bar_council} onValueChange={v => update('state_bar_council', v)}>
@@ -277,7 +399,9 @@ const RegisterLawyer = () => {
                     </div>
                   ))}
                 </div>
+                <FieldError msg={errors.specializations} />
               </div>
+
 
               <div>
                 <Label>Court Levels</Label>
@@ -301,7 +425,9 @@ const RegisterLawyer = () => {
                     </div>
                   ))}
                 </div>
+                <FieldError msg={errors.languages} />
               </div>
+
 
               <div>
                 <Label>Bio / About ({form.bio.length}/500)</Label>
@@ -318,13 +444,15 @@ const RegisterLawyer = () => {
               <div>
                 <Label>Bar Council Certificate * (PDF or Image, max 5MB)</Label>
                 <div className="mt-2">
-                  <label className="flex items-center gap-2 cursor-pointer border-2 border-dashed border-muted-foreground/30 rounded-lg p-6 hover:border-secondary transition-colors">
+                  <label className={`flex items-center gap-2 cursor-pointer border-2 border-dashed rounded-lg p-6 hover:border-secondary transition-colors ${errors.certificate ? 'border-destructive' : 'border-muted-foreground/30'}`}>
                     <Upload className="w-5 h-5 text-muted-foreground" />
                     <span className="text-sm text-muted-foreground">{certificateFile ? certificateFile.name : 'Click to upload certificate'}</span>
                     <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={e => pickFile(e, ACCEPTED_DOC_TYPES, setCertificateFile)} />
                   </label>
                 </div>
+                <FieldError msg={errors.certificate} />
               </div>
+
 
               <div>
                 <Label>Sanad / Enrollment Certificate (Optional)</Label>
@@ -346,15 +474,22 @@ const RegisterLawyer = () => {
               />
 
               <div className="space-y-3 pt-4 border-t">
-                <div className="flex items-start gap-2">
-                  <Checkbox checked={form.agree_accurate} onCheckedChange={v => update('agree_accurate', !!v)} />
-                  <span className="text-sm">I confirm all information provided is accurate and I am a practicing advocate enrolled with a State Bar Council.</span>
+                <div>
+                  <div className="flex items-start gap-2">
+                    <Checkbox checked={form.agree_accurate} aria-invalid={!!errors.agree_accurate} className={errors.agree_accurate ? 'border-destructive' : ''} onCheckedChange={v => update('agree_accurate', !!v)} />
+                    <span className="text-sm">I confirm all information provided is accurate and I am a practicing advocate enrolled with a State Bar Council.</span>
+                  </div>
+                  <FieldError msg={errors.agree_accurate} />
                 </div>
-                <div className="flex items-start gap-2">
-                  <Checkbox checked={form.agree_terms} onCheckedChange={v => update('agree_terms', !!v)} />
-                  <span className="text-sm">I agree to <a href="/terms-of-service" target="_blank" className="text-secondary underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" className="text-secondary underline">Privacy Policy</a>.</span>
+                <div>
+                  <div className="flex items-start gap-2">
+                    <Checkbox checked={form.agree_terms} aria-invalid={!!errors.agree_terms} className={errors.agree_terms ? 'border-destructive' : ''} onCheckedChange={v => update('agree_terms', !!v)} />
+                    <span className="text-sm">I agree to <a href="/terms-of-service" target="_blank" className="text-secondary underline">Terms of Service</a> and <a href="/privacy-policy" target="_blank" className="text-secondary underline">Privacy Policy</a>.</span>
+                  </div>
+                  <FieldError msg={errors.agree_terms} />
                 </div>
               </div>
+
             </CardContent>
           </Card>
         )}
