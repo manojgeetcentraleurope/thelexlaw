@@ -270,6 +270,18 @@ const RegisterLawyer = () => {
         <h1 className="font-serif text-3xl font-bold text-foreground mb-2">Register as a Lawyer</h1>
         <p className="text-muted-foreground mb-8">Join TheLexLaw and get discovered by clients through AI-powered referrals.</p>
 
+        {draftRestored && step < 3 && (
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border border-secondary/30 bg-secondary/10 p-4">
+            <p className="text-sm text-foreground flex-1">
+              We restored your saved draft. Files (certificate, photo) need to be re-uploaded.
+            </p>
+            <Button variant="outline" size="sm" onClick={discardDraft}>
+              <RotateCcw className="w-4 h-4 mr-2" /> Start fresh
+            </Button>
+          </div>
+        )}
+
+
         {/* Progress Bar */}
         <div className="flex items-center mb-10">
           {STEPS.map((label, i) => (
