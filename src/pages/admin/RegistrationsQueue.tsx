@@ -59,6 +59,7 @@ const RegistrationsQueue = () => {
   const handleVerify = async (reg: any) => {
     // Create lawyer in lawyers table
     const { error: lawyerError } = await supabase.from('lawyers').insert({
+      user_id: reg.user_id ?? null,
       name: reg.name,
       email: reg.email,
       phone: reg.phone,
@@ -76,7 +77,7 @@ const RegistrationsQueue = () => {
       is_verified: true,
       is_active: true,
       is_premium: false,
-    });
+    } as any);
 
     if (lawyerError) {
       toast({ title: 'Error', description: lawyerError.message, variant: 'destructive' });

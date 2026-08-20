@@ -24,12 +24,25 @@ export function useCurrentLawyer() {
   const [lawyer, setLawyer] = useState<CurrentLawyer | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const SELECT = 'id, name, email, phone, is_premium, premium_plan, premium_start_date, premium_end_date';
+
   const fetchLawyer = async (email: string) => {
-    const { data, error } = await supabase
-      .from('lawyers')
-      .select('id, name, email, phone, is_premium, premium_plan, premium_start_date, premium_end_date')
-      .ilike('email', email)
-      .maybeSingle();
+    // Link this account to its registration / directory row (idempotent, server-side).
+    await supabase.rpc('claim_lawyer_identity' as any).catch(() => undefined);
+
+    const uid = (await supabase.auth.getUser()).data.user?.id;
+
+    // Primary: match by account id. Fallback: legacy email match.
+    let data: any = null;
+    let error: any = null;
+    if (uid) {
+      const res = await (supabase.from('lawyers') as any).select(SELECT).eq('user_id', uid).maybeSingle();
+      data = res.data; error = res.error;
+    }
+    if (!data) {
+      const res = await supabase.from('lawyers').select(SELECT).ilike('email', email).maybeSingle();
+      data = res.data; error = res.error;
+    }
     if (error) {
       console.error('useCurrentLawyer', error);
       setLawyer(null);
