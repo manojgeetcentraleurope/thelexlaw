@@ -616,6 +616,7 @@ export type Database = {
           state: string
           state_bar_council: string | null
           updated_at: string
+          user_id: string | null
           whatsapp: string | null
         }
         Insert: {
@@ -651,6 +652,7 @@ export type Database = {
           state: string
           state_bar_council?: string | null
           updated_at?: string
+          user_id?: string | null
           whatsapp?: string | null
         }
         Update: {
@@ -686,6 +688,7 @@ export type Database = {
           state?: string
           state_bar_council?: string | null
           updated_at?: string
+          user_id?: string | null
           whatsapp?: string | null
         }
         Relationships: []
@@ -989,6 +992,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_lawyer_identity: {
+        Args: never
+        Returns: {
+          lawyer_id: string
+          registration_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
