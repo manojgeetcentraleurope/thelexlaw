@@ -46,6 +46,9 @@ const SignIn = () => {
   }, []);
 
   const routeByRole = async (userId: string, userEmail: string) => {
+    // Link this account to any lawyer registration / directory row created before sign-in.
+    try { await supabase.rpc('claim_lawyer_identity' as any); } catch { /* non-fatal */ }
+
     // 1. Admin?
     const { data: roleRow } = await supabase
       .from('user_roles')
@@ -62,7 +65,9 @@ const SignIn = () => {
     const { data: reg } = await supabase
       .from('lawyer_registrations')
       .select('id, status')
-      .ilike('email', userEmail)
+      .or(`user_id.eq.${userId},email.ilike.${userEmail}`)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
     if (reg) {

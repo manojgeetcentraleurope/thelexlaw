@@ -29,7 +29,7 @@ const EMPTY_FORM = {
 };
 
 type FormState = typeof EMPTY_FORM;
-type Errors = Partial<Record<keyof FormState | 'certificate', string>>;
+type Errors = Partial<Record<keyof FormState | 'certificate' | 'password', string>>;
 
 const FieldError = ({ msg }: { msg?: string }) =>
   msg ? (
@@ -59,6 +59,23 @@ const RegisterLawyer = () => {
   const [slug, setSlug] = useState('');
   const [slugValid, setSlugValid] = useState(false);
   const [claimedSlug, setClaimedSlug] = useState<string | null>(null);
+
+  // Auth-first: a real account is created (or signed into) before step 1 completes.
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [authEmailLocked, setAuthEmailLocked] = useState(false);
+  const [password, setPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      const u = data.session?.user;
+      if (u?.email) {
+        setAuthUserId(u.id);
+        setAuthEmailLocked(true);
+        setForm(prev => ({ ...prev, email: u.email as string }));
+      }
+    });
+  }, []);
 
   // Restore draft (once, on mount)
   useEffect(() => {
@@ -164,6 +181,10 @@ const RegisterLawyer = () => {
       if (!form.state) next.state = 'Select your state';
       if (form.experience_years < 0 || form.experience_years > 60) next.experience_years = 'Enter between 0 and 60 years';
       if (form.consultation_fee < 0) next.consultation_fee = 'Fee cannot be negative';
+      if (!authUserId) {
+        if (!password) (next as any).password = 'Create a password for your account';
+        else if (password.length < 8) (next as any).password = 'Password must be at least 8 characters';
+      }
     }
     if (step === 1) {
       if (!form.bar_council_number.trim()) next.bar_council_number = 'Bar Council registration number is required';
@@ -189,14 +210,73 @@ const RegisterLawyer = () => {
   };
 
 
-  const handleNext = () => {
-    if (validateStep()) setStep(s => s + 1);
+  /** Creates (or signs into) the lawyer's account before the form is submitted. */
+  const ensureAccount = async (): Promise<string | null> => {
+    if (authUserId) return authUserId;
+    const email = form.email.trim();
+    setAuthBusy(true);
+    try {
+      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/sign-in`,
+          data: { full_name: form.name.trim(), role: 'lawyer' },
+        },
+      });
+      let userId = signUpData?.user?.id ?? null;
+
+      if (signUpErr) {
+        // Existing account: sign in with the supplied password instead.
+        const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+        if (signInErr) {
+          setErrors(prev => ({
+            ...prev,
+            password: /invalid/i.test(signInErr.message)
+              ? 'An account with this email already exists — enter its password to continue.'
+              : signInErr.message,
+          }) as Errors);
+          toast({ title: 'Could not create your account', description: signInErr.message, variant: 'destructive' });
+          return null;
+        }
+        userId = signInData.user?.id ?? null;
+      }
+
+      if (!signUpData?.session && !signUpErr) {
+        // Sign in explicitly if signUp did not return a session.
+        const { data: si } = await supabase.auth.signInWithPassword({ email, password });
+        userId = si.user?.id ?? userId;
+      }
+
+      if (!userId) {
+        toast({ title: 'Could not create your account', description: 'Please try again.', variant: 'destructive' });
+        return null;
+      }
+      setAuthUserId(userId);
+      setAuthEmailLocked(true);
+      setPassword('');
+      toast({ title: 'Account ready', description: 'You are signed in — your registration will be linked to this account.' });
+      return userId;
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleNext = async () => {
+    if (!validateStep()) return;
+    if (step === 0 && !authUserId) {
+      const uid = await ensureAccount();
+      if (!uid) return;
+    }
+    setStep(s => s + 1);
   };
 
   const handleSubmit = async () => {
     if (!validateStep()) return;
     setLoading(true);
     try {
+      const userId = await ensureAccount();
+      if (!userId) { setLoading(false); return; }
       const timestamp = Date.now();
       let certificate_url = '';
       let sanad_url = '';
@@ -231,6 +311,7 @@ const RegisterLawyer = () => {
         sanad_url: sanad_url || null,
         profile_photo_url: profile_photo_url || null,
         status: 'pending',
+        user_id: userId,
       } as any).select('id').maybeSingle();
 
       if (error) throw error;
@@ -309,9 +390,25 @@ const RegisterLawyer = () => {
                 </div>
                 <div>
                   <Label>Email *</Label>
-                  <Input type="email" value={form.email} aria-invalid={!!errors.email} className={errorRing(errors.email)} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" />
+                  <Input type="email" value={form.email} disabled={authEmailLocked} aria-invalid={!!errors.email} className={errorRing(errors.email)} onChange={e => update('email', e.target.value)} placeholder="lawyer@example.com" />
                   <FieldError msg={errors.email} />
+                  {authEmailLocked && <p className="text-xs text-muted-foreground mt-1">Signed in — your registration is linked to this account.</p>}
                 </div>
+                {!authEmailLocked && (
+                  <div>
+                    <Label>Create Password *</Label>
+                    <Input
+                      type="password"
+                      value={password}
+                      aria-invalid={!!(errors as any).password}
+                      className={errorRing((errors as any).password)}
+                      onChange={e => { setPassword(e.target.value); setErrors(prev => ({ ...prev, password: undefined } as Errors)); }}
+                      placeholder="Min. 8 characters"
+                    />
+                    <FieldError msg={(errors as any).password} />
+                    <p className="text-xs text-muted-foreground mt-1">You'll use this to sign in and track your application.</p>
+                  </div>
+                )}
                 <div>
                   <Label>Phone / WhatsApp *</Label>
                   <Input value={form.phone} aria-invalid={!!errors.phone} className={errorRing(errors.phone)} onChange={e => update('phone', e.target.value)} placeholder="+919876543210" />
@@ -529,8 +626,8 @@ const RegisterLawyer = () => {
               <ArrowLeft className="w-4 h-4 mr-2" /> Previous
             </Button>
             {step < 2 ? (
-              <Button onClick={handleNext} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                Next <ArrowRight className="w-4 h-4 ml-2" />
+              <Button onClick={handleNext} disabled={authBusy} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                {authBusy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating account...</> : <>Next <ArrowRight className="w-4 h-4 ml-2" /></>}
               </Button>
             ) : (
               <Button onClick={handleSubmit} disabled={loading} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
