@@ -28,7 +28,7 @@ export function useCurrentLawyer() {
 
   const fetchLawyer = async (email: string) => {
     // Link this account to its registration / directory row (idempotent, server-side).
-    await supabase.rpc('claim_lawyer_identity' as any).catch(() => undefined);
+    try { await supabase.rpc('claim_lawyer_identity' as any); } catch { /* non-fatal */ }
 
     const uid = (await supabase.auth.getUser()).data.user?.id;
 

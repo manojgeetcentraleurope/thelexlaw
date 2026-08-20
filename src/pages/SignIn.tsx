@@ -47,7 +47,7 @@ const SignIn = () => {
 
   const routeByRole = async (userId: string, userEmail: string) => {
     // Link this account to any lawyer registration / directory row created before sign-in.
-    await supabase.rpc('claim_lawyer_identity' as any).catch(() => undefined);
+    try { await supabase.rpc('claim_lawyer_identity' as any); } catch { /* non-fatal */ }
 
     // 1. Admin?
     const { data: roleRow } = await supabase
