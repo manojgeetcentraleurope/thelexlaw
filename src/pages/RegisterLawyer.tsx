@@ -626,8 +626,8 @@ const RegisterLawyer = () => {
               <ArrowLeft className="w-4 h-4 mr-2" /> Previous
             </Button>
             {step < 2 ? (
-              <Button onClick={handleNext} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                Next <ArrowRight className="w-4 h-4 ml-2" />
+              <Button onClick={handleNext} disabled={authBusy} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                {authBusy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating account...</> : <>Next <ArrowRight className="w-4 h-4 ml-2" /></>}
               </Button>
             ) : (
               <Button onClick={handleSubmit} disabled={loading} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
