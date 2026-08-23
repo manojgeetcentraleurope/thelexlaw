@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { REGISTRATION_STATUS } from '@/lib/registrationStatus';
 import { Scale, ArrowLeft, CheckCircle, XCircle, Eye, FileText, Mail, Loader2 } from 'lucide-react';
 
 const RegistrationsQueue = () => {
