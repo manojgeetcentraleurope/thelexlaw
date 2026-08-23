@@ -87,11 +87,11 @@ const RegistrationsQueue = () => {
 
     // Update registration status
     const { error } = await supabase.from('lawyer_registrations')
-      .update({ status: 'verified', verified_at: new Date().toISOString() } as any)
+      .update({ status: REGISTRATION_STATUS.VERIFIED, verified_at: new Date().toISOString() } as any)
       .eq('id', reg.id);
 
     if (!error) {
-      setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'verified' } : r));
+      setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: REGISTRATION_STATUS.VERIFIED } : r));
       toast({ title: 'Verified!', description: `${reg.name} has been verified and added to the directory.` });
       // Auto-send approval email with magic sign-in link
       sendApprovalEmail(reg);
@@ -106,11 +106,11 @@ const RegistrationsQueue = () => {
     }
 
     const { error } = await supabase.from('lawyer_registrations')
-      .update({ status: 'rejected', rejection_reason: reason } as any)
+      .update({ status: REGISTRATION_STATUS.REJECTED, rejection_reason: reason } as any)
       .eq('id', id);
 
     if (!error) {
-      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, status: 'rejected', rejection_reason: reason } : r));
+      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, status: REGISTRATION_STATUS.REJECTED, rejection_reason: reason } : r));
       setExpandedId(null);
       toast({ title: 'Rejected', description: 'Registration has been rejected.' });
     }
@@ -118,17 +118,17 @@ const RegistrationsQueue = () => {
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
-      pending: 'bg-amber-100 text-amber-800',
-      verified: 'bg-green-100 text-green-800',
-      rejected: 'bg-red-100 text-red-800',
+      [REGISTRATION_STATUS.PENDING]: 'bg-amber-100 text-amber-800',
+      [REGISTRATION_STATUS.VERIFIED]: 'bg-green-100 text-green-800',
+      [REGISTRATION_STATUS.REJECTED]: 'bg-red-100 text-red-800',
     };
     return map[status] || 'bg-muted text-muted-foreground';
   };
 
   if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-secondary border-t-transparent rounded-full" /></div>;
 
-  const pending = registrations.filter(r => r.status === 'pending');
-  const others = registrations.filter(r => r.status !== 'pending');
+  const pending = registrations.filter(r => r.status === REGISTRATION_STATUS.PENDING);
+  const others = registrations.filter(r => r.status !== REGISTRATION_STATUS.PENDING);
 
   return (
     <div className="min-h-screen bg-background">
@@ -224,7 +224,7 @@ const RegistrationsQueue = () => {
                       <div className="flex items-center gap-2">
                         <Badge className={statusBadge(reg.status)}>{reg.status}</Badge>
                         {reg.rejection_reason && <span className="text-xs text-muted-foreground">Reason: {reg.rejection_reason}</span>}
-                        {reg.status === 'verified' && (
+                        {reg.status === REGISTRATION_STATUS.VERIFIED && (
                           <Button
                             size="sm"
                             variant="outline"
