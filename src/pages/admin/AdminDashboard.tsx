@@ -9,6 +9,7 @@ import {
   MessageSquare, ClipboardList, BarChart3, IndianRupee
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { REGISTRATION_STATUS } from '@/lib/registrationStatus';
 import { User } from '@supabase/supabase-js';
 
 interface DashboardStats {
@@ -132,7 +133,7 @@ const AdminDashboard = () => {
       }
 
       // Load registration and contact counts
-      const { count: regCount } = await supabase.from('lawyer_registrations').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+      const { count: regCount } = await supabase.from('lawyer_registrations').select('*', { count: 'exact', head: true }).eq('status', REGISTRATION_STATUS.PENDING);
       const { count: contactCount } = await supabase.from('contacts').select('*', { count: 'exact', head: true }).eq('status', 'new');
       setStats(prev => ({
         ...prev,

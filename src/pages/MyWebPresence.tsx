@@ -61,6 +61,8 @@ const MyWebPresence = () => {
       const { data: { session: s } } = await supabase.auth.getSession();
       setSession(s);
       if (s?.user) {
+        // Link this account to its registration / directory row (idempotent, server-side).
+        try { await supabase.rpc('claim_lawyer_identity' as any); } catch { /* non-fatal */ }
         const { data: roles } = await supabase
           .from('user_roles').select('role').eq('user_id', s.user.id).eq('role', 'admin');
         setIsAdmin(!!roles && roles.length > 0);
@@ -76,14 +78,15 @@ const MyWebPresence = () => {
     setLoading(true);
     const { data } = await supabase
       .from('lawyer_profiles')
-      .select('*, lawyer:lawyers(*), registration:lawyer_registrations(email)')
+      .select('*, lawyer:lawyers(*), registration:lawyer_registrations(user_id)')
       .eq('slug', slug)
       .maybeSingle();
 
-    // Ownership check: admin OR signed-in email matches the registration email
-    const userEmail = (session?.user?.email || '').toLowerCase();
-    const ownerEmail = ((data as any)?.registration?.email || '').toLowerCase();
-    const isOwner = isAdmin || (!!userEmail && !!ownerEmail && userEmail === ownerEmail);
+    // Ownership check: admin OR the registration/directory row belongs to this account.
+    const uid = session?.user?.id || '';
+    const regOwnerId = (data as any)?.registration?.user_id || '';
+    const lawyerOwnerId = (data as any)?.lawyer?.user_id || '';
+    const isOwner = isAdmin || (!!uid && (uid === regOwnerId || uid === lawyerOwnerId));
 
     if (!data) {
       toast({ title: 'Not found', description: 'No subdomain with that slug.', variant: 'destructive' });

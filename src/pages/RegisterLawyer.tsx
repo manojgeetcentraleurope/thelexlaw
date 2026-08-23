@@ -14,6 +14,7 @@ import { CheckCircle, ArrowLeft, ArrowRight, Upload, Loader2, AlertCircle, Rotat
 import { useNavigate } from 'react-router-dom';
 import { SlugClaimSection } from '@/components/SlugClaimSection';
 import { SUBDOMAIN_ROOT } from '@/lib/slug';
+import { REGISTRATION_STATUS } from '@/lib/registrationStatus';
 
 const STEPS = ['Profile', 'Specialization', 'Verification', 'Done'];
 
@@ -310,7 +311,7 @@ const RegisterLawyer = () => {
         certificate_url: certificate_url || null,
         sanad_url: sanad_url || null,
         profile_photo_url: profile_photo_url || null,
-        status: 'pending',
+        status: REGISTRATION_STATUS.PENDING,
         user_id: userId,
       } as any).select('id').maybeSingle();
 

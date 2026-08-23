@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
+import { REGISTRATION_STATUS } from '@/lib/registrationStatus';
 import { Loader2, Mail, Lock, User as UserIcon, Scale } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -71,7 +72,7 @@ const SignIn = () => {
       .maybeSingle();
 
     if (reg) {
-      if (reg.status === 'approved') {
+      if (reg.status === REGISTRATION_STATUS.VERIFIED) {
         // Link user_id if missing
         await supabase
           .from('lawyer_registrations')
