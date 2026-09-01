@@ -99,6 +99,17 @@ export const MobileHistoryDrawer = ({
         <div className="px-3 pb-4 overflow-y-auto flex-1 space-y-4">
           <div>
             <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+              <History className="w-3 h-3" /> Recent Chats
+            </p>
+            <ChatHistorySidebar
+              activeSessionId={activeSessionId}
+              onSelectSession={handleSelect}
+              refreshKey={refreshKey}
+            />
+          </div>
+
+          <div>
+            <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
               <Sparkles className="w-3 h-3" /> Quick Prompts
             </p>
             <div className="space-y-1">
@@ -113,17 +124,6 @@ export const MobileHistoryDrawer = ({
                 </button>
               ))}
             </div>
-          </div>
-
-          <div>
-            <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
-              <History className="w-3 h-3" /> Recent Chats
-            </p>
-            <ChatHistorySidebar
-              activeSessionId={activeSessionId}
-              onSelectSession={handleSelect}
-              refreshKey={refreshKey}
-            />
           </div>
         </div>
       </SheetContent>
