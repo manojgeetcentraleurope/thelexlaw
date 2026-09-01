@@ -208,7 +208,7 @@ const StudentHub = () => {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-foreground truncate">Adv. {mentor.name}</h3>
+                      <h3 className="font-semibold text-foreground truncate">{formatLawyerName(mentor.name)}</h3>
                       <div className="flex flex-wrap gap-1 mt-1">
                         {mentor.specializations.slice(0, 2).map((s, i) => (
                           <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full capitalize">{s}</span>

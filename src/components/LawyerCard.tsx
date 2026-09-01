@@ -1,7 +1,7 @@
 import { BadgeCheck, Crown, MapPin, Briefcase, Phone, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Lawyer } from '@/lib/lawyerService';
-import { generateWhatsAppLink } from '@/lib/lawyerService';
+import { generateWhatsAppLink, formatLawyerName } from '@/lib/lawyerService';
 import { Link } from 'react-router-dom';
 import { RequestCallbackDialog } from './RequestCallbackDialog';
 
@@ -20,14 +20,14 @@ export const LawyerCard = ({ lawyer, userQuery, onContactClick }: LawyerCardProp
   };
 
   return (
-    <div className="border border-border rounded-lg p-4 bg-card hover:shadow-md transition-shadow">
-      <div className="flex items-start gap-3">
+    <div className="w-full min-w-0 border border-border rounded-lg p-3 sm:p-4 bg-card hover:shadow-md transition-shadow">
+      <div className="flex items-start gap-3 min-w-0">
         {/* Avatar/Image */}
         <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
           {lawyer.profile_image ? (
             <img 
               src={lawyer.profile_image} 
-              alt={lawyer.name}
+              alt={formatLawyerName(lawyer.name)}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -40,8 +40,8 @@ export const LawyerCard = ({ lawyer, userQuery, onContactClick }: LawyerCardProp
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h4 className="font-semibold text-foreground truncate">
-              {lawyer.name}
+            <h4 className="font-semibold text-foreground break-words min-w-0">
+              {formatLawyerName(lawyer.name)}
             </h4>
             {lawyer.is_verified && (
               <BadgeCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />
@@ -88,24 +88,24 @@ export const LawyerCard = ({ lawyer, userQuery, onContactClick }: LawyerCardProp
       </div>
 
       {/* Actions — 1-click contact, profile is secondary */}
-      <div className="flex gap-2 mt-3">
+      <div className="flex flex-wrap gap-2 mt-3">
         <Button
           size="sm"
-          className="flex-1 gap-1 bg-green-600 hover:bg-green-700 text-primary-foreground"
+          className="flex-1 min-w-[120px] gap-1 bg-green-600 hover:bg-green-700 text-primary-foreground"
           onClick={handleContactClick}
         >
           <MessageCircle className="w-3.5 h-3.5" />
           WhatsApp
         </Button>
         {lawyer.phone && (
-          <a href={`tel:${lawyer.phone}`} onClick={onContactClick}>
+          <a href={`tel:${lawyer.phone}`} className="flex-1 min-w-[96px]" onClick={onContactClick}>
             <Button size="sm" variant="outline" className="w-full gap-1 border-primary/30 text-primary hover:bg-primary/5">
               <Phone className="w-3.5 h-3.5" />
               Call
             </Button>
           </a>
         )}
-        <Link to={`/lawyer/${lawyer.id}`}>
+        <Link to={`/lawyer/${lawyer.id}`} className="flex-1 min-w-[80px]">
           <Button variant="ghost" size="sm" className="w-full text-muted-foreground hover:text-foreground">
             Profile
           </Button>

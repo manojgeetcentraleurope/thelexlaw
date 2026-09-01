@@ -50,7 +50,7 @@ export const ChatMessage = ({ message, sessionId, persona, chatMode }: ChatMessa
         </div>
       )}
       
-      <div className={`max-w-[80%] ${isUser ? 'chat-bubble-user' : 'chat-bubble-assistant'}`}>
+      <div className={`min-w-0 max-w-[88%] sm:max-w-[80%] ${isUser ? 'chat-bubble-user' : 'chat-bubble-assistant'}`}>
         {isUser ? (
           <div className="whitespace-pre-wrap">{message.content}</div>
         ) : (
