@@ -213,3 +213,17 @@ export function generateWhatsAppLink(lawyer: Lawyer, userQuery?: string): string
 export function getDefaultWhatsAppLink(): string {
   return 'https://wa.me/919910508972?text=Hi%2C%20I%20need%20legal%20assistance.%20I%20found%20your%20contact%20on%20TheLexLaw.';
 }
+
+/**
+ * Display name for a lawyer, guaranteed to carry exactly one "Adv." prefix.
+ * Some stored names already include "Adv."/"Advocate", so strip it first.
+ */
+export function formatLawyerName(name: string): string {
+  const clean = (name || '').replace(/^\s*(adv\.?|advocate)\s+/i, '').trim();
+  return `Adv. ${clean}`;
+}
+
+/** Name without any honorific prefix. */
+export function stripAdvPrefix(name: string): string {
+  return (name || '').replace(/^\s*(adv\.?|advocate)\s+/i, '').trim();
+}
