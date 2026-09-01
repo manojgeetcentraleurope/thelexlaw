@@ -39,7 +39,7 @@ export const LawyerRecommendations = ({
     const otherLawyers = lawyers.filter(l => !l.is_premium);
 
     return (
-      <div className="mt-4 pt-4 border-t border-border">
+      <div className="mt-4 pt-4 border-t border-border min-w-0">
         <div className="flex items-center gap-2 mb-2">
           <Scale className="w-4 h-4 text-primary" />
           <h4 className="font-semibold text-foreground">
@@ -102,7 +102,7 @@ export const LawyerRecommendations = ({
   // Generic referral if no matches but legal context detected
   if (analysis.legalArea || analysis.needsReferral) {
     return (
-      <div className="mt-4 pt-4 border-t border-border">
+      <div className="mt-4 pt-4 border-t border-border min-w-0">
         <div className="bg-primary/5 rounded-lg p-4">
           <p className="text-sm text-muted-foreground mb-3">
             Need personalized legal advice from an expert advocate?

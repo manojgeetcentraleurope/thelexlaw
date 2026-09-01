@@ -228,6 +228,8 @@ const Chat = () => {
               </div>
             )}
 
+            <ChatWhatsAppCTA persona={persona} />
+
             {/* Mobile actions row above input */}
             <div className="md:hidden flex items-center gap-2 px-4 pt-2">
               <MobilePromptDrawer
@@ -260,7 +262,6 @@ const Chat = () => {
           </div>
         </div>
       </div>
-      <ChatWhatsAppCTA persona={persona} />
       <LanguageSelector
         open={langOpen}
         onSelect={(code) => { setLanguage(code); setLangOpen(false); }}
