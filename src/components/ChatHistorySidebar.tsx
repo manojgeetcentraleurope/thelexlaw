@@ -60,25 +60,25 @@ export const ChatHistorySidebar = ({
   };
 
   if (loading) {
-    return <p className="text-xs text-muted-foreground px-2 py-1">Loading…</p>;
+    return <p className="text-[11px] text-muted-foreground px-2 py-1">Loading…</p>;
   }
   if (sessions.length === 0) {
-    return <p className="text-xs text-muted-foreground px-2 py-1">No past chats yet.</p>;
+    return <p className="text-[11px] text-muted-foreground px-2 py-1">No past chats yet.</p>;
   }
 
   return (
-    <div className="space-y-0.5">
+    <div className="space-y-px">
       {sessions.map(s => {
         const isActive = s.id === activeSessionId;
         const isEditing = editingId === s.id;
         return (
           <div
             key={s.id}
-            className={`group flex items-center gap-1 px-2 py-1.5 rounded-md text-xs transition-colors ${
-              isActive ? 'bg-muted text-foreground' : 'hover:bg-muted/60 text-muted-foreground'
+            className={`group flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] leading-tight transition-colors ${
+              isActive ? 'bg-muted text-foreground' : 'hover:bg-muted/50 text-muted-foreground'
             }`}
           >
-            <MessageSquare className="w-3 h-3 shrink-0" />
+            <MessageSquare className="w-3 h-3 shrink-0 opacity-60" />
             {isEditing ? (
               <>
                 <input
@@ -89,7 +89,7 @@ export const ChatHistorySidebar = ({
                     if (e.key === 'Enter') handleRename(s.id);
                     if (e.key === 'Escape') setEditingId(null);
                   }}
-                  className="flex-1 bg-transparent outline-none border-b border-border px-0 py-0 text-xs"
+                  className="flex-1 bg-transparent outline-none border-b border-border px-0 py-0 text-[11px]"
                 />
                 <button onClick={() => handleRename(s.id)} className="p-0.5 hover:text-primary">
                   <Check className="w-3 h-3" />
