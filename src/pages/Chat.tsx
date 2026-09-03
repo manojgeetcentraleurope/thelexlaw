@@ -79,6 +79,7 @@ const Chat = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [documentName, setDocumentName] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -186,6 +187,8 @@ const Chat = () => {
                 onSendPrompt={sendMessage}
                 isLoading={isLoading}
                 refreshKey={historyVersion}
+                open={historyOpen}
+                onOpenChange={setHistoryOpen}
               />
               <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />
             </div>
@@ -231,6 +234,16 @@ const Chat = () => {
 
             {/* Mobile new-chat shortcut above input */}
             <div className="md:hidden flex items-center justify-end gap-2 px-4 pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs h-8"
+                onClick={() => setHistoryOpen(true)}
+                aria-label="Open recent chats"
+              >
+                <History className="w-3.5 h-3.5" />
+                Recent Chats
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
