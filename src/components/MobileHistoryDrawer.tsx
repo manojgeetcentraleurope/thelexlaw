@@ -13,6 +13,9 @@ interface MobileHistoryDrawerProps {
   onSendPrompt: (prompt: string) => void;
   isLoading: boolean;
   refreshKey: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }
 
 export const MobileHistoryDrawer = ({
@@ -23,8 +26,16 @@ export const MobileHistoryDrawer = ({
   onSendPrompt,
   isLoading,
   refreshKey,
+  open: openProp,
+  onOpenChange,
+  hideTrigger,
 }: MobileHistoryDrawerProps) => {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp !== undefined ? openProp : openState;
+  const setOpen = (v: boolean) => {
+    if (openProp === undefined) setOpenState(v);
+    onOpenChange?.(v);
+  };
 
   // Edge-swipe gesture: open drawer when user starts touch within 20px of left edge and swipes right >60px
   useEffect(() => {
@@ -79,11 +90,14 @@ export const MobileHistoryDrawer = ({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" aria-label="Open chat history">
-          <Menu className="w-4 h-4" />
-        </Button>
-      </SheetTrigger>
+      {!hideTrigger && (
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="sm" className="h-11 gap-1.5 px-2 md:hidden" aria-label="Open chat history">
+            <Menu className="w-4 h-4" />
+            <span className="text-xs">Chats</span>
+          </Button>
+        </SheetTrigger>
+      )}
       <SheetContent side="left" className="w-[85vw] max-w-sm p-0 flex flex-col">
         <SheetHeader className="p-4 border-b text-left">
           <SheetTitle className="font-serif text-base">{config.brandTitle}</SheetTitle>
