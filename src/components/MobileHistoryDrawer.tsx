@@ -13,6 +13,7 @@ interface MobileHistoryDrawerProps {
   onSendPrompt: (prompt: string) => void;
   isLoading: boolean;
   refreshKey: number;
+  quickPrompts?: string[];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   hideTrigger?: boolean;
@@ -26,6 +27,7 @@ export const MobileHistoryDrawer = ({
   onSendPrompt,
   isLoading,
   refreshKey,
+  quickPrompts,
   open: openProp,
   onOpenChange,
   hideTrigger,
@@ -127,7 +129,7 @@ export const MobileHistoryDrawer = ({
               <Sparkles className="w-3 h-3" /> Quick Prompts
             </p>
             <div className="space-y-1">
-              {config.quickPrompts.map((prompt) => (
+              {(quickPrompts ?? config.quickPrompts).map((prompt) => (
                 <button
                   key={prompt}
                   onClick={() => handlePrompt(prompt)}

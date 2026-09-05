@@ -19,6 +19,7 @@ import { usePersona } from '@/hooks/usePersona';
 import { useLanguage } from '@/hooks/useLanguage';
 import { getLanguage } from '@/config/languages';
 import { getPersonaConfig } from '@/config/personas';
+import { getQuickPrompts } from '@/config/quickPrompts';
 import type { ChatMode } from '@/components/ModeSelector';
 
 const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz', 'study', 'moot'];
@@ -29,6 +30,7 @@ const Chat = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const config = getPersonaConfig(persona);
   const lang = getLanguage(language);
+  const quickPrompts = getQuickPrompts(persona, language, config.quickPrompts);
 
   const urlMode = searchParams.get('mode');
   const initialMode: ChatMode | undefined =
@@ -141,7 +143,7 @@ const Chat = () => {
                 <Sparkles className="w-3 h-3" /> Quick Prompts
               </p>
               <div className="space-y-0.5">
-                {config.quickPrompts.map((prompt) => (
+                {quickPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     onClick={() => sendMessage(prompt)}
@@ -187,6 +189,7 @@ const Chat = () => {
                 onSendPrompt={sendMessage}
                 isLoading={isLoading}
                 refreshKey={historyVersion}
+                quickPrompts={quickPrompts}
                 open={historyOpen}
                 onOpenChange={setHistoryOpen}
               />
