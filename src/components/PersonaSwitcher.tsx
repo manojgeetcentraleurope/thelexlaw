@@ -1,4 +1,15 @@
+import { useState } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -14,19 +25,33 @@ import { logKpiEvent } from '@/lib/kpi';
 interface PersonaSwitcherProps {
   current: Persona;
   onChange: (next: Persona) => void;
+  /** When true, switching persona will close an in-progress conversation. */
+  hasActiveChat?: boolean;
 }
 
-export const PersonaSwitcher = ({ current, onChange }: PersonaSwitcherProps) => {
+export const PersonaSwitcher = ({ current, onChange, hasActiveChat }: PersonaSwitcherProps) => {
   const config = PERSONA_CONFIG[current];
   const Icon = config.brandIcon;
+  const [pending, setPending] = useState<Persona | null>(null);
 
-  const handleSelect = (next: Persona) => {
-    if (next === current) return;
+  const commit = (next: Persona) => {
     logKpiEvent('persona_switched', { from: current, to: next });
     onChange(next);
   };
 
+  const handleSelect = (next: Persona) => {
+    if (next === current) return;
+    if (hasActiveChat) {
+      setPending(next);
+      return;
+    }
+    commit(next);
+  };
+
+  const pendingLabel = pending ? PERSONA_CONFIG[pending].brandTitle : '';
+
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="h-11 md:h-7 gap-1.5 px-2 -ml-1 text-xs font-medium hover:bg-muted">
@@ -58,5 +83,28 @@ export const PersonaSwitcher = ({ current, onChange }: PersonaSwitcherProps) => 
         })}
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <AlertDialog open={!!pending} onOpenChange={(o) => { if (!o) setPending(null); }}>
+      <AlertDialogContent className="max-w-[92vw] sm:max-w-md rounded-lg">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-base">Switch to {pendingLabel}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Your current chat will be closed. It stays saved in Recent Chats.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2 sm:gap-2">
+          <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              if (pending) commit(pending);
+              setPending(null);
+            }}
+          >
+            Switch
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 };
