@@ -92,10 +92,36 @@ export async function createPaymentIntent(args: {
   return data.id as string;
 }
 
+/**
+ * Basic UPI UTR / RRN format check.
+ * NPCI UTRs are 12 digits. Some bank apps show a 16-22 char alphanumeric
+ * reference instead, so we allow that too — but reject free text, short
+ * strings, all-same-digit and obviously sequential junk.
+ */
+export function validateUtr(raw: string): { ok: true; utr: string } | { ok: false; error: string } {
+  const utr = raw.trim().toUpperCase().replace(/[\s-]/g, '');
+  if (!utr) return { ok: false, error: 'Enter the UTR / transaction ID from your UPI app.' };
+  if (!/^[0-9]{12}$/.test(utr) && !/^[A-Z0-9]{16,22}$/.test(utr)) {
+    return {
+      ok: false,
+      error:
+        'That does not look like a UPI reference. It should be the 12-digit UTR (or the 16-22 character reference your bank app shows).',
+    };
+  }
+  if (/^(\d)\1+$/.test(utr)) return { ok: false, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
+  if (utr === '123456789012' || utr === '012345678901') {
+    return { ok: false, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
+  }
+  return { ok: true, utr };
+}
+
 export async function submitUpiUtr(paymentId: string, utr: string) {
+  const check = validateUtr(utr);
+  if (!check.ok) throw new Error(check.error);
+
   const { error } = await supabase
     .from('payments')
-    .update({ status: 'submitted', upi_utr: utr.trim() })
+    .update({ status: 'submitted', upi_utr: check.utr })
     .eq('id', paymentId)
     .eq('status', 'pending');
   if (error) throw error;
@@ -104,3 +130,4 @@ export async function submitUpiUtr(paymentId: string, utr: string) {
     .invoke('notify-payment-submitted', { body: { payment_id: paymentId } })
     .catch((e) => console.warn('notify-payment-submitted failed', e));
 }
+
