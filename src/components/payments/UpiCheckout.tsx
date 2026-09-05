@@ -12,6 +12,7 @@ import {
   fetchProduct,
   formatINR,
   submitUpiUtr,
+  validateUtr,
   UPI_VPA,
   type Product,
   type ProductSlug,
@@ -44,6 +45,7 @@ export const UpiCheckout = ({
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState(defaultPhone);
   const [utr, setUtr] = useState('');
+  const [utrError, setUtrError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -225,14 +227,20 @@ export const UpiCheckout = ({
         <Input
           id="utr"
           value={utr}
-          onChange={(e) => setUtr(e.target.value)}
+          onChange={(e) => { setUtr(e.target.value); if (utrError) setUtrError(null); }}
+          aria-invalid={!!utrError}
+          maxLength={22}
           placeholder="e.g. 412345678912"
           inputMode="numeric"
           autoComplete="off"
         />
-        <p className="text-[11px] text-muted-foreground mt-1">
-          Found in your UPI app under transaction details.
-        </p>
+        {utrError ? (
+          <p className="text-[11px] text-destructive mt-1">{utrError}</p>
+        ) : (
+          <p className="text-[11px] text-muted-foreground mt-1">
+            12-digit UTR (or the 16-22 character reference your bank app shows), under transaction details.
+          </p>
+        )}
       </div>
 
       <Button onClick={handleSubmitUtr} disabled={submitting} className="w-full" size="lg">
