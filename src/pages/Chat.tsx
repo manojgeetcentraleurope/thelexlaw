@@ -168,7 +168,7 @@ const Chat = () => {
                   <PanelLeft className="w-4 h-4" />
                 </Button>
               )}
-              {!sidebarOpen && <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />}
+              {!sidebarOpen && <PersonaSwitcher current={persona} hasActiveChat={messages.length > 0} onChange={(p) => { clearChat(); setPersona(p); }} />}
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs" onClick={() => setLangOpen(true)}>
@@ -193,7 +193,7 @@ const Chat = () => {
                 open={historyOpen}
                 onOpenChange={setHistoryOpen}
               />
-              <PersonaSwitcher current={persona} onChange={(p) => { clearChat(); setPersona(p); }} />
+              <PersonaSwitcher current={persona} hasActiveChat={messages.length > 0} onChange={(p) => { clearChat(); setPersona(p); }} />
             </div>
             <div className="flex items-center gap-1">
               <Button
