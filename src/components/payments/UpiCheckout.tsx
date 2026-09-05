@@ -101,7 +101,7 @@ export const UpiCheckout = ({
     if (!paymentId) return;
     const check = validateUtr(utr);
     if (!check.ok) {
-      setUtrError(check.error);
+      setUtrError(check.error ?? 'Invalid UTR');
       toast({ title: 'Invalid UTR', description: check.error, variant: 'destructive' });
       return;
     }

@@ -98,19 +98,22 @@ export async function createPaymentIntent(args: {
  * reference instead, so we allow that too — but reject free text, short
  * strings, all-same-digit and obviously sequential junk.
  */
-export function validateUtr(raw: string): { ok: true; utr: string } | { ok: false; error: string } {
+export interface UtrCheck { ok: boolean; utr: string; error?: string }
+
+export function validateUtr(raw: string): UtrCheck {
   const utr = raw.trim().toUpperCase().replace(/[\s-]/g, '');
-  if (!utr) return { ok: false, error: 'Enter the UTR / transaction ID from your UPI app.' };
+  if (!utr) return { ok: false, utr, error: 'Enter the UTR / transaction ID from your UPI app.' };
   if (!/^[0-9]{12}$/.test(utr) && !/^[A-Z0-9]{16,22}$/.test(utr)) {
     return {
       ok: false,
+      utr,
       error:
         'That does not look like a UPI reference. It should be the 12-digit UTR (or the 16-22 character reference your bank app shows).',
     };
   }
-  if (/^(\d)\1+$/.test(utr)) return { ok: false, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
+  if (/^(\d)\1+$/.test(utr)) return { ok: false, utr, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
   if (utr === '123456789012' || utr === '012345678901') {
-    return { ok: false, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
+    return { ok: false, utr, error: 'That reference looks like a placeholder. Please paste the exact UTR from your UPI app.' };
   }
   return { ok: true, utr };
 }
