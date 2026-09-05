@@ -97,13 +97,16 @@ export const UpiCheckout = ({
 
   const handleSubmitUtr = async () => {
     if (!paymentId) return;
-    if (utr.trim().length < 6) {
-      toast({ title: 'Invalid UTR', description: 'Enter the 12-digit UTR / transaction ID from your UPI app.', variant: 'destructive' });
+    const check = validateUtr(utr);
+    if (!check.ok) {
+      setUtrError(check.error);
+      toast({ title: 'Invalid UTR', description: check.error, variant: 'destructive' });
       return;
     }
+    setUtrError(null);
     try {
       setSubmitting(true);
-      await submitUpiUtr(paymentId, utr);
+      await submitUpiUtr(paymentId, check.utr);
       setStep('done');
       onSuccess?.(paymentId);
     } catch (e: any) {
@@ -112,6 +115,7 @@ export const UpiCheckout = ({
       setSubmitting(false);
     }
   };
+
 
   const copyVpa = async () => {
     await navigator.clipboard.writeText(UPI_VPA);
