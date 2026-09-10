@@ -3,6 +3,7 @@ import { CheckCircle, Star, Zap, BarChart3, Shield, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
+import { getPremiumStatus, RENEWAL_WINDOW_DAYS } from '@/lib/premiumStatus';
 import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import type { ProductSlug } from '@/lib/payments';
 
