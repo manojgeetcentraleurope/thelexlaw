@@ -3,6 +3,7 @@ import { CheckCircle, Star, Zap, BarChart3, Shield, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
+import { getPremiumStatus, RENEWAL_WINDOW_DAYS } from '@/lib/premiumStatus';
 import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import type { ProductSlug } from '@/lib/payments';
 
@@ -45,6 +46,7 @@ const faqs = [
 
 const ForLawyers = () => {
   const { lawyer } = useCurrentLawyer();
+  const premiumStatus = getPremiumStatus(lawyer);
   return (
     <PageLayout>
       {/* Hero */}
@@ -124,19 +126,28 @@ const ForLawyers = () => {
                     </li>
                   ))}
                 </ul>
-                <CheckoutDialog
-                  productSlug={plan.slug}
-                  lawyerId={lawyer?.id}
-                  defaultEmail={lawyer?.email ?? ''}
-                  defaultName={lawyer?.name}
-                  defaultPhone={lawyer?.phone ?? ''}
-                  title={`Subscribe — ${plan.name}`}
-                  trigger={
-                    <Button className={`w-full mt-6 ${plan.highlight ? 'bg-secondary text-secondary-foreground hover:bg-secondary/90' : ''}`}>
-                      Subscribe via UPI
-                    </Button>
-                  }
-                />
+                {premiumStatus.blocksCheckout ? (
+                  <div className="w-full mt-6 rounded-md border border-secondary/40 bg-secondary/10 px-3 py-2.5 text-center">
+                    <p className="text-sm font-semibold text-foreground">Premium active</p>
+                    <p className="text-xs text-muted-foreground">
+                      Until {premiumStatus.endDateLabel} · renewal opens {RENEWAL_WINDOW_DAYS} days before
+                    </p>
+                  </div>
+                ) : (
+                  <CheckoutDialog
+                    productSlug={plan.slug}
+                    lawyerId={lawyer?.id}
+                    defaultEmail={lawyer?.email ?? ''}
+                    defaultName={lawyer?.name}
+                    defaultPhone={lawyer?.phone ?? ''}
+                    title={`${premiumStatus.isExpiringSoon ? 'Renew' : 'Subscribe'} — ${plan.name}`}
+                    trigger={
+                      <Button className={`w-full mt-6 ${plan.highlight ? 'bg-secondary text-secondary-foreground hover:bg-secondary/90' : ''}`}>
+                        {premiumStatus.isExpiringSoon ? 'Renew via UPI' : 'Subscribe via UPI'}
+                      </Button>
+                    }
+                  />
+                )}
               </div>
             ))}
           </div>
