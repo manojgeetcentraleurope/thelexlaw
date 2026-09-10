@@ -5,6 +5,7 @@ import { ArrowLeft, Sparkles, Crown, CheckCircle2, LogIn, UserPlus, Loader2 } fr
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { CheckoutDialog } from '@/components/payments/CheckoutDialog';
+import { getPremiumStatus, RENEWAL_WINDOW_DAYS } from '@/lib/premiumStatus';
 import { useAuth } from '@/hooks/useAuth';
 import { useCurrentLawyer } from '@/hooks/useCurrentLawyer';
 import { LawyerLeadsPanel } from '@/components/lawyer/LawyerLeadsPanel';
@@ -126,7 +127,8 @@ const LawyerDashboard = () => {
   }
 
   const lawyer = lawyerEarly;
-  const isPremiumActive = !!(lawyer.is_premium && (!lawyer.premium_end_date || new Date(lawyer.premium_end_date) >= new Date(new Date().toDateString())));
+  const premiumStatus = getPremiumStatus(lawyer);
+  const isPremiumActive = premiumStatus.isActive;
 
   return (
     <motion.div
@@ -235,11 +237,47 @@ const LawyerDashboard = () => {
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {lawyer?.premium_plan === 'lawyer_premium_yearly' ? 'Yearly plan' : 'Monthly plan'}
-                  {lawyer?.premium_end_date && (
-                    <> · renews / expires on <b>{new Date(lawyer.premium_end_date).toLocaleDateString('en-IN')}</b></>
+                  {premiumStatus.planLabel ?? 'Premium plan'}
+                  {premiumStatus.endDateLabel && (
+                    <> · active until <b>{premiumStatus.endDateLabel}</b></>
+                  )}
+                  {premiumStatus.daysRemaining !== null && !premiumStatus.isExpiringSoon && (
+                    <> · {premiumStatus.daysRemaining} days left</>
                   )}
                 </p>
+                {premiumStatus.isExpiringSoon ? (
+                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <p className="text-sm font-medium text-foreground">
+                      Expires in {premiumStatus.daysRemaining} day{premiumStatus.daysRemaining === 1 ? '' : 's'} — renew to stay listed on top.
+                    </p>
+                    <CheckoutDialog
+                      productSlug="lawyer_premium_yearly"
+                      lawyerId={lawyer?.id}
+                      defaultEmail={user?.email ?? ''}
+                      defaultName={lawyer?.name}
+                      defaultPhone={lawyer?.phone ?? ''}
+                      title="Renew — Premium Yearly"
+                      trigger={
+                        <Button size="sm" className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                          Renew ₹9,999/year
+                        </Button>
+                      }
+                    />
+                    <CheckoutDialog
+                      productSlug="lawyer_premium_monthly"
+                      lawyerId={lawyer?.id}
+                      defaultEmail={user?.email ?? ''}
+                      defaultName={lawyer?.name}
+                      defaultPhone={lawyer?.phone ?? ''}
+                      title="Renew — Premium Monthly"
+                      trigger={<Button size="sm" variant="outline">Renew monthly — ₹999/mo</Button>}
+                    />
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Renewal opens in the last {RENEWAL_WINDOW_DAYS} days before expiry — nothing to pay right now.
+                  </p>
+                )}
                 <ul className="text-xs text-foreground/80 mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1">
                   <li>✓ Priority in AI referrals</li>
                   <li>✓ Premium badge on your listing</li>
