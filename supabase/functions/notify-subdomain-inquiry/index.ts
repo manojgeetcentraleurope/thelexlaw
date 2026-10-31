@@ -12,6 +12,12 @@ const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
 const FROM_ADDRESS = "TheLexLaw <notify@thelexlaw.com>";
 
+// Mirror of src/lib/lawyerService.ts formatLawyerName — exactly one "Adv." prefix.
+function formatLawyerName(name: string): string {
+  const clean = (name || "").replace(/^\s*(adv\.?|advocate)\s+/i, "").trim();
+  return `Adv. ${clean}`;
+}
+
 async function sendEmail(to: string, subject: string, html: string) {
   const res = await fetch(`${GATEWAY_URL}/emails`, {
     method: "POST",
@@ -89,7 +95,7 @@ Deno.serve(async (req) => {
     // Build WhatsApp deep link for the lawyer to reply to client
     const clientWa = (inq.visitor_phone || "").replace(/[^0-9]/g, "");
     const waReplyMsg = encodeURIComponent(
-      `Hi ${inq.visitor_name}, this is Adv. ${lawyerName}. I received your inquiry via ${subdomainUrl} and would like to help.`,
+      `Hi ${inq.visitor_name}, this is ${formatLawyerName(lawyerName)}. I received your inquiry via ${subdomainUrl} and would like to help.`,
     );
     const waReplyLink = clientWa ? `https://wa.me/${clientWa.length === 10 ? "91" + clientWa : clientWa}?text=${waReplyMsg}` : "";
 
@@ -129,7 +135,7 @@ Deno.serve(async (req) => {
         </div>
         <div style="border:1px solid #e2e8f0;border-top:0;padding:24px;border-radius:0 0 8px 8px;background:#fff">
           <p>Hello <strong>${esc(inq.visitor_name)}</strong>,</p>
-          <p>Your inquiry has been received by <strong>Adv. ${esc(lawyerName)}</strong>. They will contact you within 2 hours.</p>
+          <p>Your inquiry has been received by <strong>${esc(formatLawyerName(lawyerName))}</strong>. They will contact you within 2 hours.</p>
           <div style="background:#f7fafc;padding:14px;margin:14px 0;border-radius:4px">
             <p style="margin:0 0 6px;font-size:12px;color:#4a5568;text-transform:uppercase;letter-spacing:.5px"><b>Your message</b></p>
             <p style="margin:0;white-space:pre-wrap">${esc(inq.inquiry_text)}</p>
@@ -156,7 +162,7 @@ Deno.serve(async (req) => {
     // Send client email
     if (inq.visitor_email) {
       try {
-        await sendEmail(inq.visitor_email, `Inquiry received by Adv. ${lawyerName}`, clientHtml);
+        await sendEmail(inq.visitor_email, `Inquiry received by ${formatLawyerName(lawyerName)}`, clientHtml);
         results.client = { status: "sent", at: new Date().toISOString() };
       } catch (e) {
         results.client = { status: "failed", at: new Date().toISOString(), error: String(e) };

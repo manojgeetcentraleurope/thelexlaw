@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { formatLawyerName } from '@/lib/lawyerService';
 import { Phone, MessageCircle, MapPin, Scale, Briefcase, Languages, Award, FileText, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SubdomainNotFound from './SubdomainNotFound';
@@ -104,7 +105,7 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
     // Fire-and-forget notifications (lawyer email + client confirmation)
     supabase.functions.invoke('notify-subdomain-inquiry', { body: { inquiry_id: inserted.id } }).catch(() => {});
     setSubmitting(false);
-    toast({ title: 'Inquiry received', description: `Adv. ${l.name} will contact you within 2 hours. Check your email for confirmation.` });
+    toast({ title: 'Inquiry received', description: `${formatLawyerName(l.name)} will contact you within 2 hours. Check your email for confirmation.` });
     setForm({ name: '', phone: '', email: '', message: '' });
   };
 
