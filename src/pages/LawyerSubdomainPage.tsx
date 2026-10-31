@@ -104,7 +104,7 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
     // Fire-and-forget notifications (lawyer email + client confirmation)
     supabase.functions.invoke('notify-subdomain-inquiry', { body: { inquiry_id: inserted.id } }).catch(() => {});
     setSubmitting(false);
-    toast({ title: 'Inquiry received', description: `Adv. ${l.name} will contact you within 2 hours. Check your email for confirmation.` });
+    toast({ title: 'Inquiry received', description: `${formatLawyerName(l.name)} will contact you within 2 hours. Check your email for confirmation.` });
     setForm({ name: '', phone: '', email: '', message: '' });
   };
 
