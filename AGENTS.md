@@ -1,0 +1,3 @@
+- Lawyer web-address rows link to the lawyer record via database triggers keyed on user_id (works in either approval order); never link in client code. Why: approval order varies.
+- Website inquiries copy into the lawyer's Client Leads via a database trigger; visitors insert without reading back (client-generated id). Why: visitors have no read access.
+- Every "Adv." prefix goes through formatLawyerName (edge functions keep a mirrored copy). Why: stored names may already include the prefix.

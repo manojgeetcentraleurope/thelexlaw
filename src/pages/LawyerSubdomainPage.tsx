@@ -92,7 +92,10 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
       return;
     }
     setSubmitting(true);
-    const { data: inserted, error } = await supabase.from('subdomain_inquiries').insert({
+    // Visitors cannot read inquiries back, so generate the id here instead of selecting it.
+    const inquiryId = crypto.randomUUID();
+    const { error } = await supabase.from('subdomain_inquiries').insert({
+      id: inquiryId,
       lawyer_profile_id: profile.id,
       lawyer_id: l.id,
       slug,
@@ -100,10 +103,10 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
       visitor_phone: form.phone.trim() || null,
       visitor_email: form.email.trim() || null,
       inquiry_text: form.message.trim(),
-    }).select('id').single();
+    });
     if (error) { setSubmitting(false); toast({ title: 'Failed', description: error.message, variant: 'destructive' }); return; }
     // Fire-and-forget notifications (lawyer email + client confirmation)
-    supabase.functions.invoke('notify-subdomain-inquiry', { body: { inquiry_id: inserted.id } }).catch(() => {});
+    supabase.functions.invoke('notify-subdomain-inquiry', { body: { inquiry_id: inquiryId } }).catch(() => {});
     setSubmitting(false);
     toast({ title: 'Inquiry received', description: `${formatLawyerName(l.name)} will contact you within 2 hours. Check your email for confirmation.` });
     setForm({ name: '', phone: '', email: '', message: '' });
