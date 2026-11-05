@@ -92,7 +92,10 @@ const LawyerSubdomainPage = ({ slug }: { slug: string }) => {
       return;
     }
     setSubmitting(true);
-    const { data: inserted, error } = await supabase.from('subdomain_inquiries').insert({
+    // Visitors cannot read inquiries back, so generate the id here instead of selecting it.
+    const inquiryId = crypto.randomUUID();
+    const { error } = await supabase.from('subdomain_inquiries').insert({
+      id: inquiryId,
       lawyer_profile_id: profile.id,
       lawyer_id: l.id,
       slug,
