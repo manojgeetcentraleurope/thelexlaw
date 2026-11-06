@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Persona } from '@/config/personas';
 import type { ChatMode } from '@/components/ModeSelector';
+import { createGuestChat, deleteGuestChat, isGuestChat, listGuestChats, loadGuestMessages, renameGuestChat, saveGuestMessage } from './guestChatHistory';
 
 const SESSION_ID_KEY = 'lexlaw_browser_session_id';
 
@@ -38,15 +39,15 @@ export const createChatSession = async (
   mode: ChatMode,
   firstMessage: string,
 ): Promise<string | null> => {
-  const sessionId = getBrowserSessionId();
   const { data: { user } } = await supabase.auth.getUser();
   const title = firstMessage.slice(0, 60).trim() || 'New Chat';
+  if (!user) return createGuestChat(persona, mode, title);
 
   const { data, error } = await supabase
     .from('chat_sessions')
     .insert({
-      user_id: user?.id ?? null,
-      session_id: user ? null : sessionId,
+      user_id: user.id,
+      session_id: null,
       title,
       persona,
       mode,
@@ -67,6 +68,10 @@ export const saveChatMessage = async (
   content: string,
   metadata?: Record<string, unknown>,
 ): Promise<void> => {
+  if (isGuestChat(sessionId)) {
+    saveGuestMessage(sessionId, role, content, metadata);
+    return;
+  }
   const { error } = await supabase.from('chat_messages').insert([{
     session_id: sessionId,
     role,
@@ -83,8 +88,9 @@ export const saveChatMessage = async (
 };
 
 export const listChatSessions = async (): Promise<ChatSessionRow[]> => {
-  const sessionId = getBrowserSessionId();
   const { data: { user } } = await supabase.auth.getUser();
+  const guestChats = listGuestChats();
+  if (!user) return guestChats;
 
   const query = supabase
     .from('chat_sessions')
@@ -92,23 +98,21 @@ export const listChatSessions = async (): Promise<ChatSessionRow[]> => {
     .order('updated_at', { ascending: false })
     .limit(50);
 
-  if (user) {
-    query.or(`user_id.eq.${user.id},session_id.eq.${sessionId}`);
-  } else {
-    query.eq('session_id', sessionId);
-  }
+  query.eq('user_id', user.id);
 
   const { data, error } = await query;
   if (error) {
     console.error('listChatSessions failed:', error);
-    return [];
+    return guestChats;
   }
-  return (data ?? []) as ChatSessionRow[];
+  return [...(data ?? []) as ChatSessionRow[], ...guestChats]
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, 50);
 };
 
 export const loadChatSessionMessages = async (
   sessionId: string,
 ): Promise<ChatMessageRow[]> => {
+  if (isGuestChat(sessionId)) return loadGuestMessages(sessionId);
   const { data, error } = await supabase
     .from('chat_messages')
     .select('id, session_id, role, content, metadata, created_at')
@@ -126,6 +130,7 @@ export const renameChatSession = async (
   sessionId: string,
   newTitle: string,
 ): Promise<boolean> => {
+  if (isGuestChat(sessionId)) { renameGuestChat(sessionId, newTitle); return true; }
   const { error } = await supabase
     .from('chat_sessions')
     .update({ title: newTitle.slice(0, 80) })
@@ -138,6 +143,7 @@ export const renameChatSession = async (
 };
 
 export const deleteChatSession = async (sessionId: string): Promise<boolean> => {
+  if (isGuestChat(sessionId)) { deleteGuestChat(sessionId); return true; }
   const { error } = await supabase
     .from('chat_sessions')
     .delete()
@@ -161,7 +167,7 @@ export const submitChatFeedback = async (
 ): Promise<boolean> => {
   const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.from('chat_feedback').insert([{
-    session_id: args.sessionId,
+    session_id: args.sessionId && !isGuestChat(args.sessionId) ? args.sessionId : null,
     message_client_id: args.messageClientId,
     rating: args.rating,
     content_excerpt: args.contentExcerpt.slice(0, 500),
