@@ -2,7 +2,8 @@
 // Uses real API authorization; never logs the session or keeps test chats.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { supabase } from '@/integrations/supabase/client';
+const apiUrl = import.meta.env.VITE_SUPABASE_URL;
+const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 let token: string;
 let owner: string;
@@ -15,9 +16,9 @@ beforeAll(() => {
 });
 
 async function request(table: string, method = 'GET', body?: unknown, signedIn = false) {
-  const response = await fetch(`${supabase.supabaseUrl}/rest/v1/${table}`, {
+  const response = await fetch(`${apiUrl}/rest/v1/${table}`, {
     method,
-    headers: { apikey: supabase.supabaseKey, Authorization: `Bearer ${signedIn ? token : supabase.supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+    headers: { apikey: apiKey, Authorization: `Bearer ${signedIn ? token : apiKey}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: response.status, data: await response.json().catch(() => null) };
