@@ -1,5 +1,5 @@
 # Security blockers
-- [ ] Restrict document generation records and admin profiles.
-- [ ] Enforce chat ownership while preserving private visitor history.
-- [ ] Restrict inquiry submission and updates without breaking Client Leads.
-- [ ] Run access-control regression tests and recheck the five findings.
+- [x] Restrict document generation records and admin profiles.
+- [x] Enforce chat ownership while preserving private visitor history.
+- [x] Restrict inquiry submission and updates; retain existing owner inbox and Client Leads trigger.
+- [x] Run access-control regression tests and recheck the five findings.
