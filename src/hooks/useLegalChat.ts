@@ -67,6 +67,13 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     setIsLoading(true);
     setError(null);
 
+    // Safety replies render before any network-backed history work.
+    const immediateResponse = getImmediateChatResponse(content);
+    if (immediateResponse) {
+      setMessages(prev => [...prev, { id: generateId(), role: 'assistant', content: immediateResponse, timestamp: new Date() }]);
+      setIsLoading(false);
+    }
+
     // KPI: chat activation (once per persona per session)
     logActivationOnce(persona);
 
@@ -84,11 +91,8 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
       saveChatMessage(sessionId, 'user', content).catch(() => {});
     }
 
-    const immediateResponse = getImmediateChatResponse(content);
     if (immediateResponse) {
-      setMessages(prev => [...prev, { id: generateId(), role: 'assistant', content: immediateResponse, timestamp: new Date() }]);
       if (sessionId) saveChatMessage(sessionId, 'assistant', immediateResponse).catch(() => {});
-      setIsLoading(false);
       return;
     }
 

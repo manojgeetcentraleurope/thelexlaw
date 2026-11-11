@@ -5,7 +5,7 @@
 - [x] Run access-control regression tests and recheck the five findings.
 
 # Chat safety and quick wins
-- [ ] Crisis-first response and conversation-wide referral suppression; non-legal refusal.
-- [ ] Device history notice, Home label, length cap/counter, and delayed waiting notice.
-- [ ] Cheque-bounce specialist matching without unrelated fallback.
-- [ ] Regression tests and 393px browser evidence.
+- [x] Crisis-first response and conversation-wide referral suppression; non-legal refusal.
+- [x] Device history notice, Home label, length cap/counter, and delayed waiting notice.
+- [x] Cheque-bounce specialist matching without unrelated fallback.
+- [x] Regression tests and 393px browser evidence.
