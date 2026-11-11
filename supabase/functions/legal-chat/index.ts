@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { getImmediateChatResponse, MAX_CHAT_MESSAGE_LENGTH } from "../_shared/chatSafety.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -177,6 +178,15 @@ serve(async (req) => {
 
   try {
     const { messages, documentContext, mode, persona, language } = await req.json();
+    if (!Array.isArray(messages) || !messages.length || messages.some(m => !m || !['user', 'assistant'].includes(m.role) || typeof m.content !== 'string') || messages.some(m => m.role === 'user' && m.content.length > MAX_CHAT_MESSAGE_LENGTH)) {
+      return new Response(JSON.stringify({ error: `Send a valid message of at most ${MAX_CHAT_MESSAGE_LENGTH} characters.` }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    const latestUser = [...messages].reverse().find(m => m.role === 'user');
+    const immediateResponse = latestUser ? getImmediateChatResponse(latestUser.content) : null;
+    if (immediateResponse) {
+      const data = JSON.stringify({ choices: [{ delta: { content: immediateResponse } }] });
+      return new Response(`data: ${data}\n\ndata: [DONE]\n\n`, { headers: { ...corsHeaders, 'Content-Type': 'text/event-stream' } });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
@@ -186,6 +196,7 @@ serve(async (req) => {
     // Resolve persona (default: client — largest audience)
     const personaKey: string = (typeof persona === "string" && SYSTEM_PROMPTS[persona]) ? persona : "client";
     let systemPrompt = SYSTEM_PROMPTS[personaKey];
+    systemPrompt += `\n\n## SCOPE AND SAFETY (override persona structure)\nOnly assist with Indian law, legal rights, legal study, and legal practice. For unrelated requests, politely decline in one or two sentences and offer legal help; never provide recipes or other non-legal content. For any suggestion of suicide, self-harm, or violence, start with a short warm line followed immediately by KIRAN 1800-599-0019 and emergency 112. Prioritize immediate safety and trusted human support, not legal tips; omit legal structure, disclaimers, referrals, and commercial pitches in crisis responses.`;
 
     // Layer mode instructions only for personas that use modes
     const modeKey = mode || "beginner";

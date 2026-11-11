@@ -5,6 +5,11 @@ export interface QueryAnalysis {
   legalArea: string | null;
   location: string | null;
   isUrgent: boolean;
+  specialistAreas?: string[];
+}
+
+export function isChequeBounceQuery(query: string): boolean {
+  return /\b(che(?:que|ck)\s+(?:bounce\w*|dishonou?r\w*)|(?:section|sec\.?)\s*138|138\s*(?:ni|n\.i\.|negotiable)|ni act|negotiable instruments)\b/i.test(query);
 }
 
 // Intent patterns for detecting lawyer need
@@ -121,6 +126,7 @@ function extractLocation(query: string): string | null {
  * Detect legal area from query
  */
 function detectLegalArea(query: string): string | null {
+  if (isChequeBounceQuery(query)) return 'criminal';
   const lowerQuery = query.toLowerCase();
   
   for (const [area, keywords] of Object.entries(LEGAL_AREA_KEYWORDS)) {
@@ -165,6 +171,7 @@ export function analyzeLegalQuery(userQuery: string): QueryAnalysis {
     legalArea,
     location,
     isUrgent
+    , ...(isChequeBounceQuery(userQuery) ? { specialistAreas: ['criminal', 'cheque-bounce', 'debt-recovery', 'cheque bounce', 'debt recovery'] } : {})
   };
 }
 

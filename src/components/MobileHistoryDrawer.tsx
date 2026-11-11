@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ChatHistorySidebar } from './ChatHistorySidebar';
 import type { PersonaConfig } from '@/config/personas';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 
 interface MobileHistoryDrawerProps {
   config: PersonaConfig;
@@ -32,6 +34,7 @@ export const MobileHistoryDrawer = ({
   onOpenChange,
   hideTrigger,
 }: MobileHistoryDrawerProps) => {
+  const { user, loading: authLoading } = useAuth();
   const [openState, setOpenState] = useState(false);
   const open = openProp !== undefined ? openProp : openState;
   const setOpen = (v: boolean) => {
@@ -117,6 +120,12 @@ export const MobileHistoryDrawer = ({
             <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
               <History className="w-3 h-3" /> Recent Chats
             </p>
+            {!authLoading && !user && (
+              <p className="text-xs text-muted-foreground mb-3">
+                Saved on this phone only. Sign in to keep it across devices.{' '}
+                <Link to="/sign-in" className="text-primary underline" onClick={() => setOpen(false)}>Sign in</Link>
+              </p>
+            )}
             <ChatHistorySidebar
               activeSessionId={activeSessionId}
               onSelectSession={handleSelect}

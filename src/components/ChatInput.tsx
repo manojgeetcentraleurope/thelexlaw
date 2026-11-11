@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ModeSelector, ChatMode } from './ModeSelector';
 import { getPersonaConfig, type Persona } from '@/config/personas';
+import { MAX_CHAT_MESSAGE_LENGTH } from '@/lib/chatSafety';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -127,7 +128,10 @@ export const ChatInput = ({
           <Textarea
             ref={textareaRef}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => setInput(e.target.value.slice(0, MAX_CHAT_MESSAGE_LENGTH))}
+            maxLength={MAX_CHAT_MESSAGE_LENGTH}
+            aria-label="Your message"
+            aria-describedby={input.length >= MAX_CHAT_MESSAGE_LENGTH * 0.9 ? 'chat-length-counter' : undefined}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             className="min-h-[44px] max-h-[150px] resize-none pr-4 py-3"
@@ -141,10 +145,17 @@ export const ChatInput = ({
           disabled={!input.trim() || isLoading}
           className="flex-shrink-0 h-10 w-10 gradient-hero shadow-gold hover:opacity-90 transition-opacity"
           size="icon"
+          aria-label="Send message"
         >
           <Send className="w-4 h-4" />
         </Button>
       </div>
+
+      {input.length >= MAX_CHAT_MESSAGE_LENGTH * 0.9 && (
+        <p id="chat-length-counter" role="status" className="text-xs text-muted-foreground mt-1 text-right">
+          {input.length.toLocaleString()} / {MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters
+        </p>
+      )}
 
       <p className="hidden sm:block text-xs text-muted-foreground mt-2 text-center">
         {config.inputFooter}

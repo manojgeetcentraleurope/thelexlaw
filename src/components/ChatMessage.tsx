@@ -13,9 +13,10 @@ interface ChatMessageProps {
   sessionId?: string | null;
   persona?: string;
   chatMode?: string;
+  hideLawyerRecommendations?: boolean;
 }
 
-export const ChatMessage = ({ message, sessionId, persona, chatMode }: ChatMessageProps) => {
+export const ChatMessage = ({ message, sessionId, persona, chatMode, hideLawyerRecommendations }: ChatMessageProps) => {
   const isUser = message.role === 'user';
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -61,7 +62,7 @@ export const ChatMessage = ({ message, sessionId, persona, chatMode }: ChatMessa
           </div>
         )}
         
-        {!isUser && message.lawyerRecommendation && (
+        {!isUser && !hideLawyerRecommendations && message.lawyerRecommendation && (
           <LawyerRecommendations
             lawyers={message.lawyerRecommendation.lawyers}
             userQuery={message.lawyerRecommendation.query}
