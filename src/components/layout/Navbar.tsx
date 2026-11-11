@@ -49,10 +49,11 @@ export const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3" aria-label="Home">
             <div className="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center shadow-gold">
               <Scale className="w-5 h-5 text-primary-foreground" />
             </div>
+            <span className="text-sm font-medium sm:hidden">Home</span>
             <div className="hidden sm:block">
               <h1 className="font-serif text-lg font-bold text-foreground leading-tight">
                 TheLexLaw <span className="text-secondary">India</span>

@@ -8,6 +8,7 @@ import {
   loadChatSessionMessages,
 } from '@/lib/chatHistory';
 import { logActivationOnce, logKpiEvent } from '@/lib/kpi';
+import { getImmediateChatResponse, isCrisisMessage, MAX_CHAT_MESSAGE_LENGTH } from '@/lib/chatSafety';
 
 export type ChatMode = 'beginner' | 'practice' | 'strategy' | 'quiz' | 'study' | 'moot';
 
@@ -50,6 +51,11 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
   const generateId = () => Math.random().toString(36).substring(2, 15);
 
   const sendMessage = useCallback(async (content: string) => {
+    if (!content.trim() || isLoading) return;
+    if (content.length > MAX_CHAT_MESSAGE_LENGTH) {
+      setError(`Please keep your message within ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters.`);
+      return;
+    }
     const userMessage: Message = {
       id: generateId(),
       role: 'user',
@@ -60,6 +66,13 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
     setError(null);
+
+    // Safety replies render before any network-backed history work.
+    const immediateResponse = getImmediateChatResponse(content);
+    if (immediateResponse) {
+      setMessages(prev => [...prev, { id: generateId(), role: 'assistant', content: immediateResponse, timestamp: new Date() }]);
+      setIsLoading(false);
+    }
 
     // KPI: chat activation (once per persona per session)
     logActivationOnce(persona);
@@ -78,10 +91,16 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
       saveChatMessage(sessionId, 'user', content).catch(() => {});
     }
 
+    if (immediateResponse) {
+      if (sessionId) saveChatMessage(sessionId, 'assistant', immediateResponse).catch(() => {});
+      return;
+    }
+
     // Analyze query for lawyer recommendations (fast, <50ms)
     const analysis = analyzeLegalQuery(content);
     const personaAllowsRecs = getPersonaConfig(persona).showLawyerRecommendations;
-    const baseShould = personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
+    const crisisConversation = messages.some(m => m.role === 'user' && isCrisisMessage(m.content));
+    const baseShould = !crisisConversation && personaAllowsRecs && shouldShowLawyerRecommendations(analysis);
 
     // De-duplicate: only show one lawyer card per legalArea per session
     const areaKey = analysis.legalArea ?? '__generic__';
@@ -244,7 +263,7 @@ export const useLegalChat = (persona: Persona = 'client', initialMode?: ChatMode
     } finally {
       setIsLoading(false);
     }
-  }, [messages, documentContext, chatMode, persona, activeSessionId, languagePromptName]);
+  }, [messages, documentContext, chatMode, persona, activeSessionId, languagePromptName, isLoading]);
 
   const clearChat = useCallback(() => {
     setMessages([]);

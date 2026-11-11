@@ -58,6 +58,16 @@ export async function fetchMatchingLawyers(analysis: QueryAnalysis): Promise<Law
   };
 
   try {
+    // Section 138 is a specialist handoff; never fall back to civil/property or location-only lawyers.
+    if (analysis.specialistAreas?.length) {
+      const specialistSelect = () => baseSelect().overlaps('specializations', analysis.specialistAreas ?? []);
+      if (analysis.location) {
+        const local = await run(specialistSelect().or(`city.ilike.%${analysis.location}%,state.ilike.%${analysis.location}%`));
+        if (local.length) return { lawyers: local, tier: 'area_location' };
+      }
+      const specialists = await run(specialistSelect());
+      return { lawyers: specialists, tier: specialists.length ? 'area' : 'none' };
+    }
     // Tier 1: specialization + location (most specific)
     if (analysis.legalArea && analysis.location) {
       const tier1 = await run(

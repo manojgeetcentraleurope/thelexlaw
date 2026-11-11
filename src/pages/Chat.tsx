@@ -21,6 +21,7 @@ import { getLanguage } from '@/config/languages';
 import { getPersonaConfig } from '@/config/personas';
 import { getQuickPrompts } from '@/config/quickPrompts';
 import type { ChatMode } from '@/components/ModeSelector';
+import { isCrisisMessage, WAIT_NOTICE_DELAY_MS } from '@/lib/chatSafety';
 
 const VALID_MODES: ChatMode[] = ['beginner', 'practice', 'strategy', 'quiz', 'study', 'moot'];
 
@@ -45,6 +46,15 @@ const Chat = () => {
   } = useLegalChat(persona, initialMode, lang.promptName);
 
   const [langOpen, setLangOpen] = useState(false);
+  const crisisConversation = messages.some(m => m.role === 'user' && isCrisisMessage(m.content));
+  const waitingForAnswer = isLoading && messages[messages.length - 1]?.role === 'user';
+  const [showWaitNotice, setShowWaitNotice] = useState(false);
+  useEffect(() => {
+    setShowWaitNotice(false);
+    if (!waitingForAnswer) return;
+    const timer = window.setTimeout(() => setShowWaitNotice(true), WAIT_NOTICE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [waitingForAnswer]);
 
   // Honor ?lang= passed from hero/shared links before prompting
   useEffect(() => {
@@ -224,16 +234,20 @@ const Chat = () => {
                     sessionId={activeSessionId}
                     persona={persona}
                     chatMode={chatMode}
+                    hideLawyerRecommendations={crisisConversation}
                   />
                 ))}
                 {isLoading && messages[messages.length - 1]?.role === 'user' && (
-                  <TypingIndicator />
+                  <div role="status" aria-live="polite">
+                    <TypingIndicator />
+                    {showWaitNotice && <p className="text-sm text-muted-foreground mt-2">Still working on your answer...</p>}
+                  </div>
                 )}
                 <div ref={messagesEndRef} />
               </div>
             )}
 
-            <ChatWhatsAppCTA persona={persona} />
+            {!crisisConversation && <ChatWhatsAppCTA persona={persona} />}
 
             {/* Mobile new-chat shortcut above input */}
             <div className="md:hidden flex items-center justify-end gap-2 px-4 pt-2">

@@ -3,3 +3,4 @@
 - Every "Adv." prefix goes through formatLawyerName (edge functions keep a mirrored copy). Why: stored names may already include the prefix.
 - Persist visitor chat history only in that browser; cloud chat sessions and messages require authenticated ownership. Why: a client-supplied browser ID is not authorization.
 - Public inquiry writes accept only visitor fields for a matching active lawyer website; only owners/admins update inbox fields. Why: public submissions must not grant control over recipients or delivery status.
+- Share deterministic chat safety and input rules between the browser and legal-chat endpoint via functions/_shared; crisis conversations suppress referrals even when restored. Why: safety must not depend on model output or network availability.
