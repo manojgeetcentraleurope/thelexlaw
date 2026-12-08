@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -49,6 +50,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -86,6 +88,7 @@ export type Database = {
           updated_at: string
           views_count: number | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           category_id?: string | null
@@ -147,6 +150,7 @@ export type Database = {
           lawyer_id: string | null
           user_query: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detected_area?: string | null
@@ -189,6 +193,7 @@ export type Database = {
           session_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_mode?: string | null
           content_excerpt?: string | null
@@ -230,6 +235,7 @@ export type Database = {
           role: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -267,6 +273,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -302,6 +309,7 @@ export type Database = {
           status: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           created_at?: string
@@ -337,6 +345,7 @@ export type Database = {
           inputs: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           document_type: string
           downloaded?: boolean | null
@@ -372,6 +381,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           contacted_at?: string | null
@@ -434,6 +444,7 @@ export type Database = {
           updated_at: string
           whatsapp_number: string | null
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           created_at?: string
@@ -511,7 +522,7 @@ export type Database = {
           profile_photo_url: string | null
           rejection_reason: string | null
           sanad_url: string | null
-          specializations: Json
+          specializations: NonNullable<Json>
           state: string
           state_bar_council: string | null
           status: string
@@ -520,6 +531,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           bar_council_number: string
           bio?: string | null
@@ -541,7 +553,7 @@ export type Database = {
           profile_photo_url?: string | null
           rejection_reason?: string | null
           sanad_url?: string | null
-          specializations?: Json
+          specializations?: NonNullable<Json>
           state: string
           state_bar_council?: string | null
           status?: string
@@ -571,7 +583,7 @@ export type Database = {
           profile_photo_url?: string | null
           rejection_reason?: string | null
           sanad_url?: string | null
-          specializations?: Json
+          specializations?: NonNullable<Json>
           state?: string
           state_bar_council?: string | null
           status?: string
@@ -619,6 +631,7 @@ export type Database = {
           user_id: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_referrals?: number
           bar_council_id?: string | null
@@ -719,6 +732,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_paise: number
           created_at?: string
@@ -799,6 +813,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_paise: number
           created_at?: string
@@ -833,6 +848,7 @@ export type Database = {
           lawyer_profile_id: string | null
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -874,6 +890,7 @@ export type Database = {
           whatsapp_sent_at: string | null
           whatsapp_status: string | null
         }
+        ComputedFields: never
         Insert: {
           case_value_inr?: number | null
           client_email_sent_at?: string | null
@@ -948,6 +965,7 @@ export type Database = {
           tool_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -973,6 +991,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -993,7 +1012,7 @@ export type Database = {
     }
     Functions: {
       claim_lawyer_identity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           lawyer_id: string
           registration_id: string
